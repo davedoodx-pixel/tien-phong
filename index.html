@@ -53,6 +53,7 @@
     </a>
     <nav class="nav" aria-label="Điều hướng chính">
       <a href="#kho">Kho biển số</a>
+      <a href="#bangiao">Bàn giao</a>
       <a href="#dichvu">Dịch vụ</a>
       <a href="#hoidap">Hỏi đáp</a>
       <a href="#lienhe">Liên hệ</a>
@@ -85,8 +86,9 @@
       </div>
       <div class="show" id="show">
         <div class="stage">
-          <img src="assets/car.webp" width="1400" height="1003" alt="Xe sang gắn biển số đẹp trong kho Tiên Phong" fetchpriority="high" />
+          <img src="assets/xe.webp" width="1300" height="940" alt="Xe ô tô gắn biển số đẹp, khung biển Tổng Kho Biển Số Đẹp" fetchpriority="high" />
           <button class="stage__plate" id="showPlate" type="button" hidden></button>
+          <small>Hình minh hoạ biển trên xe</small>
         </div>
         <div class="show__pick" id="showPick" hidden>
           <p id="showInfo"></p>
@@ -98,12 +100,12 @@
 
   <section class="quick" aria-label="Chọn nhanh">
     <div class="wrap quick__grid">
-      <button class="tile tile--pic" type="button" data-quick="vehicle:Xe con">
-        <img class="tile__car" src="assets/car.webp" width="1400" height="1003" alt="" loading="lazy" />
-        <span><b>Biển xe con</b><small data-count></small></span>
+      <button class="tile tile--pic" type="button" data-quick="vehicle:Ô tô">
+        <img src="assets/oto.webp" width="860" height="403" alt="" loading="lazy" />
+        <span><b>Biển ô tô</b><small data-count></small></span>
       </button>
-      <button class="tile tile--pic" type="button" data-quick="vehicle:Xe máy">
-        <img class="tile__moto" src="assets/moto.webp" width="560" height="665" alt="" loading="lazy" />
+      <button class="tile tile--pic tile--moto" type="button" data-quick="vehicle:Xe máy">
+        <div id="motoPlates" aria-hidden="true"></div>
         <span><b>Biển xe máy</b><small data-count></small></span>
       </button>
       <button class="tile" type="button" data-quick="beauty:Tứ quý"><i>8888</i><span><b>Tứ quý</b><small data-count></small></span></button>
@@ -153,9 +155,20 @@
     </div>
   </section>
 
+  <section class="deals" id="bangiao">
+    <div class="wrap">
+      <h2>Bàn giao biển cho khách</h2>
+      <div class="photos">
+        <figure><img src="assets/giao2.webp" width="1000" height="800" loading="lazy" alt="Tiên Phong bắt tay khách bên xe gắn biển 99B-339.93" /><figcaption>99B-339.93</figcaption></figure>
+        <figure><img src="assets/giao3.webp" width="900" height="720" loading="lazy" alt="Tiên Phong trao biển 99B-338.99 cho khách" /><figcaption>99B-338.99</figcaption></figure>
+        <figure><img src="assets/giao1.webp" width="900" height="720" loading="lazy" alt="Tiên Phong trao cặp biển 99B-337.77 cho khách" /><figcaption>99B-337.77</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
   <section class="service" id="dichvu">
     <div class="wrap service__in">
-      <img src="assets/showroom.webp" width="1400" height="700" loading="lazy" alt="Bảng hiệu Tổng kho biển số đẹp Tiên Phong" />
+      <img src="assets/doi.webp" width="720" height="710" loading="lazy" alt="Đội ngũ Tiên Phong trước bảng trưng bày biển số" />
       <div>
         <h2>Tiên Phong giúp gì cho bạn</h2>
         <article>
@@ -171,6 +184,11 @@
           <p>Được hướng dẫn hồ sơ và các bước cần làm theo đúng trường hợp của bạn.</p>
         </article>
       </div>
+    </div>
+    <div class="wrap photos photos--office">
+      <img src="assets/khach.webp" width="800" height="660" loading="lazy" alt="Đón khách tại văn phòng Tiên Phong" />
+      <img src="assets/nhom.webp" width="900" height="645" loading="lazy" alt="Đội ngũ Tiên Phong chung tay tại văn phòng" />
+      <img src="assets/hop.webp" width="600" height="450" loading="lazy" alt="Buổi họp tại văn phòng Tiên Phong" />
     </div>
   </section>
 
@@ -255,7 +273,7 @@
 
 <dialog class="modal" id="modal" aria-labelledby="mTitle">
   <button class="modal__x" id="modalX" type="button" aria-label="Đóng">×</button>
-  <div class="modal__plate"><div class="modal__car"><img src="assets/car.webp" width="1400" height="1003" alt="" loading="lazy" /><div id="mPlate"></div></div></div>
+  <div class="modal__plate"><div class="stage"><img src="assets/xe.webp" width="1300" height="940" alt="" loading="lazy" /><div class="stage__plate" id="mPlate"></div></div><small>Hình minh hoạ biển trên xe</small></div>
   <div class="modal__body">
     <h2 id="mTitle"></h2>
     <p class="modal__price" id="mPrice"></p>

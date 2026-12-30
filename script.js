@@ -104,11 +104,11 @@ function beautyTags(digits) {
   return tags.length ? tags : ["Độc lạ"];
 }
 
-// Loại xe theo sê-ri: 2 chữ cái = xe máy; B = xe khách; C = xe tải, bán tải; D = xe van
-const VEHICLES = ["Xe con", "Xe khách", "Xe tải, bán tải", "Xe van", "Xe máy"];
+// Loại biển: 2 chữ cái = xe máy; chữ H = biển vàng; còn lại (A, B, C, D…) đều là ô tô
+const VEHICLES = ["Ô tô", "Xe máy", "Biển vàng"];
 function vehicleOf(head) {
   if (head.length === 4) return "Xe máy";
-  return { B: "Xe khách", C: "Xe tải, bán tải", D: "Xe van" }[head[2]] || "Xe con";
+  return head[2] === "H" ? "Biển vàng" : "Ô tô";
 }
 
 // Mức ngân sách (triệu đồng): [tên, từ, đến dưới]
@@ -175,7 +175,7 @@ let visible = PAGE_SIZE;
 function plateHTML(p) {
   return p.vehicle === "Xe máy"
     ? `<span class="plate plate--moto"><span>${esc(p.head.slice(0, 2))}-${esc(p.head.slice(2))}</span><span>${esc(p.serial)}</span></span>`
-    : `<span class="plate plate--car">${esc(p.plate)}</span>`;
+    : `<span class="plate plate--car${p.vehicle === "Biển vàng" ? " plate--gold" : ""}">${esc(p.plate)}</span>`;
 }
 
 function cardHTML(p) {
@@ -223,10 +223,10 @@ function showPick(i) {
 }
 
 function renderShow() {
-  // Biển xe con hiếm nhất trước, mỗi đầu biển tối đa 2 để đa dạng
+  // Biển ô tô hiếm nhất trước, mỗi đầu biển tối đa 2 để đa dạng
   const rank = Object.keys(BEAUTY);
   const perHead = {};
-  picks = DATA.filter((p) => p.vehicle === "Xe con")
+  picks = DATA.filter((p) => p.vehicle === "Ô tô")
     .sort((a, b) => rank.indexOf(a.beauty) - rank.indexOf(b.beauty) || b.price - a.price)
     .filter((p) => (perHead[p.head] = (perHead[p.head] || 0) + 1) <= 2)
     .slice(0, 5);
@@ -238,6 +238,13 @@ function renderShow() {
   showPick(0);
 }
 
+function renderMotoTile() {
+  const rank = Object.keys(BEAUTY);
+  $("motoPlates").innerHTML = DATA.filter((p) => p.vehicle === "Xe máy")
+    .sort((a, b) => rank.indexOf(a.beauty) - rank.indexOf(b.beauty) || b.price - a.price)
+    .slice(0, 2).map(plateHTML).join("");
+}
+
 let autoplay = !matchMedia("(prefers-reduced-motion:reduce)").matches;
 setInterval(() => {
   if (autoplay && picks.length > 1 && !document.hidden && !$("show").matches(":hover,:focus-within")) showPick((pickAt + 1) % picks.length);
@@ -246,7 +253,7 @@ setInterval(() => {
 /* ====== TÌM & LỌC ====== */
 const oneOf = (values) => (p, set) => values(p).some((v) => set.has(v));
 const GROUPS = {
-  vehicle: { title: "Loại xe", param: "xe", options: () => VEHICLES, test: oneOf((p) => [p.vehicle]) },
+  vehicle: { title: "Loại biển", param: "xe", options: () => VEHICLES, test: oneOf((p) => [p.vehicle]) },
   beauty: { title: "Dạng biển", param: "dang", options: () => Object.keys(BEAUTY), test: oneOf((p) => p.tags) },
   budget: { title: "Ngân sách", param: "gia", options: () => BANDS.map((b) => b[0]), test: oneOf((p) => [p.band]) },
   region: { title: "Tỉnh thành", param: "tinh", options: regionsByCount, test: oneOf((p) => [p.region]) },
@@ -372,10 +379,10 @@ function openPlate(plate) {
   const p = DATA.find((x) => x.plate === plate);
   if (!p) return false;
   $("mPlate").innerHTML = plateHTML(p);
-  $("modal").classList.toggle("modal--car", p.vehicle === "Xe con");
+  $("modal").classList.toggle("modal--car", p.vehicle !== "Xe máy");
   $("mTitle").textContent = `Biển số ${p.plate}`;
   $("mPrice").textContent = priceText(p);
-  $("mMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Đặc điểm", BEAUTY[p.beauty][1]], ["Loại xe", p.vehicle], ["Tỉnh thành", p.region]]
+  $("mMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Đặc điểm", BEAUTY[p.beauty][1]], ["Loại biển", p.vehicle], ["Tỉnh thành", p.region]]
     .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
   setZalo($("mZalo"), plateMessage(p));
   $("mLead").onclick = () => goLead(p.plate);
@@ -477,6 +484,7 @@ async function load() {
     if (!DATA.length) throw new Error("Google Sheet không có biển hợp lệ");
     readURL();
     renderShow();
+    renderMotoTile();
     document.querySelectorAll("[data-quick]").forEach((b) => {
       const [g, v] = b.dataset.quick.split(":");
       const n = DATA.filter((p) => GROUPS[g].test(p, new Set([v]))).length;
