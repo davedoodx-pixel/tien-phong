@@ -167,6 +167,181 @@ document.addEventListener("click", (e) => {
   if (a) copy(a.dataset.msg).then((ok) => ok && toast("Đã sao chép tin nhắn. Bạn dán vào khung chat Zalo nhé."));
 });
 
+/* ====== BIỂN ĐÃ LƯU ====== */
+// Danh sách nằm trong máy của khách, không gửi đi đâu cho tới khi khách bấm Zalo
+const SAVED_KEY = "tienphong.bien-da-luu";
+let saved = readSaved();
+function readSaved() {
+  try {
+    const list = JSON.parse(localStorage.getItem(SAVED_KEY));
+    return Array.isArray(list) ? list.filter((x) => typeof x === "string") : [];
+  } catch { return []; }
+}
+const savedPlates = () => saved.map((s) => DATA.find((p) => p.plate === s)).filter(Boolean);
+
+function toggleSaved(plate) {
+  saved = readSaved(); // có thể vừa đổi ở thẻ trình duyệt khác
+  const add = !saved.includes(plate);
+  saved = add ? [...saved, plate] : saved.filter((s) => s !== plate);
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify(saved)); } catch { /* chế độ riêng tư: chỉ nhớ tới khi đóng trang */ }
+  renderSaved();
+  return add;
+}
+
+function renderSaved() {
+  const list = savedPlates();
+  $("savedCount").textContent = list.length;
+  $("savedCount").hidden = !list.length;
+  $("savedOpen").setAttribute("aria-label", `Biển đã lưu: ${list.length}`);
+  document.querySelectorAll("[data-save]").forEach((b) => b.setAttribute("aria-pressed", saved.includes(b.dataset.save)));
+  const on = saved.includes($("mSave").dataset.save);
+  $("mSave").lastElementChild.textContent = on ? "Đã lưu" : "Lưu biển";
+
+  const gone = DATA.length ? saved.length - list.length : 0;
+  $("savedNote").textContent = [
+    list.length ? `${list.length} biển. Gửi một lần để Tiên Phong báo tình trạng và giá.` : "Bấm hình trái tim trên biển bạn thích để lưu vào đây.",
+    gone ? `${gone} biển bạn từng lưu không còn trong kho.` : "",
+  ].filter(Boolean).join(" ");
+  $("savedList").innerHTML = list.map((p) => `<li>
+      <button class="saved__view" type="button" data-view="${esc(p.plate)}" aria-label="Xem chi tiết biển ${esc(p.plate)}">${plateHTML(p)}<span><b>${esc(priceText(p))}</b><small>${esc(p.beauty)}</small></span></button>
+      <button class="saved__del" type="button" data-unsave="${esc(p.plate)}" aria-label="Bỏ lưu biển ${esc(p.plate)}">×</button>
+    </li>`).join("");
+  $("savedSend").hidden = !list.length;
+  if (list.length) setZalo($("savedZalo"), savedMessage(list));
+}
+
+const savedMessage = (list) => list.length === 1 ? plateMessage(list[0])
+  : [`Mình quan tâm ${list.length} biển sau:`, ...list.map((p, i) => `${i + 1}. ${p.plate} (${priceText(p)})`), "Nhờ Tiên Phong tư vấn giúp ạ."].join("\n");
+
+/* ====== BIỂN TƯƠNG TỰ ====== */
+// Chấm điểm: cùng đuôi 3 số, cùng đuôi 2 số, cùng dạng, giá gần nhau, cùng tỉnh
+function similarTo(p) {
+  const digits = (x) => x.serial.replace(/\D/g, "");
+  const tail = (x, n) => digits(x).slice(-n);
+  const kind = (x) => (x.vehicle === "Xe máy" ? "moto" : "car");
+  const score = (x) => {
+    const gap = p.price && x.price ? Math.abs(x.price - p.price) / p.price : 1;
+    return (tail(x, 3) === tail(p, 3) ? 3 : 0) + (tail(x, 2) === tail(p, 2) ? 3 : 0)
+      + (x.beauty === p.beauty ? 1 : 0) + (x.vehicle === p.vehicle ? 1 : 0) + (x.region === p.region ? 0.5 : 0)
+      + 3 * Math.max(0, 1 - 2 * gap);
+  };
+  return DATA.filter((x) => x !== p && kind(x) === kind(p))
+    .map((x) => [score(x), x]).filter(([s]) => s >= 3)
+    .sort((a, b) => b[0] - a[0]).slice(0, 4).map(([, x]) => x);
+}
+
+/* ====== ẢNH CHIA SẺ ====== */
+const loadImage = (src) => new Promise((ok, fail) => {
+  const img = new Image();
+  img.onload = () => ok(img);
+  img.onerror = () => fail(new Error(`Không tải được ${src}`));
+  img.src = src;
+});
+
+function drawPlate(g, p, x, y, w, h) {
+  const r = h * 0.1, moto = p.vehicle === "Xe máy";
+  g.save();
+  g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = h * 0.18; g.shadowOffsetY = h * 0.06;
+  g.fillStyle = p.vehicle === "Biển vàng" ? "#f4c531" : "#f6f3ef";
+  g.beginPath(); roundRect(g, x, y, w, h, r); g.fill();
+  g.restore();
+  const m = h * (moto ? 0.03 : 0.045);
+  g.strokeStyle = "#222"; g.lineWidth = m;
+  g.beginPath(); roundRect(g, x + m * 1.4, y + m * 1.4, w - m * 2.8, h - m * 2.8, r * 0.7); g.stroke();
+  g.fillStyle = "#141414"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  const line = (text, size, base) => {
+    g.font = `700 ${size}px "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif`;
+    g.fillText(text, x + w / 2, y + base, w * (moto ? 0.8 : 0.9));
+  };
+  if (moto) { line(`${p.head.slice(0, 2)}-${p.head.slice(2)}`, h * 0.4, h * 0.43); line(p.serial, h * 0.52, h * 0.87); }
+  else line(p.plate, h * 0.86, h * 0.8);
+}
+
+function roundRect(g, x, y, w, h, r) { // ctx.roundRect chưa có trên iOS cũ
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+async function shareImage(p) {
+  const S = 1080, moto = p.vehicle === "Xe máy";
+  const label = `Biển số đẹp Tiên Phong ${p.beauty} ${p.region} ${priceText(p)}`;
+  const [bg, logo] = await Promise.all([
+    loadImage(moto ? "assets/marble.webp" : "assets/dau-trang-dt.webp"),
+    loadImage("assets/logo.webp"),
+    ...['700 80px "Barlow Semi Condensed"', '800 80px Montserrat', '500 30px "Be Vietnam Pro"', '700 30px "Be Vietnam Pro"'].map((f) => document.fonts.load(f, label).catch(() => {})),
+  ]);
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d");
+  g.fillStyle = "#0c0b0a"; g.fillRect(0, 0, S, S);
+  const fade = (y0, y1, from, to) => {
+    const f = g.createLinearGradient(0, y0, 0, y1);
+    f.addColorStop(0, from); f.addColorStop(1, to);
+    g.fillStyle = f; g.fillRect(0, Math.min(y0, y1), S, Math.abs(y1 - y0));
+  };
+  if (moto) {
+    const k = Math.max(S / bg.width, S / bg.height);
+    g.drawImage(bg, (S - bg.width * k) / 2, (S - bg.height * k) / 2, bg.width * k, bg.height * k);
+    fade(0, S, "rgba(12,11,10,.2)", "rgba(12,11,10,.75)");
+    drawPlate(g, p, 270, 240, 540, 400);
+  } else {
+    // Ảnh nền 980x733, tâm khung biển của xe giữa tại (490, 497.5), rộng 210
+    const k = S / bg.width, top = 40;
+    g.drawImage(bg, 0, top, S, bg.height * k);
+    fade(top, top + 330, "#0c0b0a", "rgba(12,11,10,0)");
+    fade(top + bg.height * k - 190, top + bg.height * k + 1, "rgba(12,11,10,0)", "#0c0b0a");
+    // Phóng nhẹ tấm biển để đọc rõ khi xem trên điện thoại
+    const w = 210 * k * 1.62, h = w / 4.35, cx = 490 * k, cy = top + 497.5 * k;
+    drawPlate(g, p, cx - w / 2, cy - h / 2, w, h);
+  }
+  // Thương hiệu
+  const lw = 170, lh = lw * logo.height / logo.width;
+  g.drawImage(logo, 56, 52, lw, lh);
+  g.textAlign = "left"; g.fillStyle = "#f1d5a6";
+  g.font = '800 38px Montserrat, sans-serif'; g.fillText("Biển số đẹp", 250, 86);
+  g.fillStyle = "#d5c9b8"; g.font = '500 27px "Be Vietnam Pro", sans-serif'; g.fillText("Tiên Phong Official", 250, 124);
+  // Giá, dạng biển, liên hệ
+  const gold = g.createLinearGradient(56, 0, 560, 0);
+  gold.addColorStop(0, "#c1935a"); gold.addColorStop(0.5, "#f0d2a0"); gold.addColorStop(1, "#c99b60");
+  g.fillStyle = gold; g.font = '800 84px Montserrat, sans-serif'; g.fillText(priceText(p), 56, 910);
+  g.fillStyle = "#f5efe6"; g.font = '500 32px "Be Vietnam Pro", sans-serif'; g.fillText(`${p.beauty} · ${p.region}`, 58, 966);
+  g.textAlign = "right";
+  g.fillStyle = "#d5c9b8"; g.font = '500 28px "Be Vietnam Pro", sans-serif'; g.fillText("Hotline / Zalo", S - 56, 832);
+  g.fillStyle = "#f1d5a6"; g.font = '700 58px "Barlow Semi Condensed", sans-serif';
+  g.fillText("0396.298.999", S - 56, 893); g.fillText("085.226.5555", S - 56, 954);
+  g.fillStyle = "#cfa468"; g.fillRect(56, 998, S - 112, 2);
+  g.textAlign = "center"; g.fillStyle = "#d5c9b8"; g.font = '500 28px "Be Vietnam Pro", sans-serif';
+  g.fillText("biensodeptienphong.com", S / 2, 1044);
+  return new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error("Không xuất được ảnh"))), "image/jpeg", 0.92));
+}
+
+let shareFile = null;
+async function openShare(p) {
+  shareFile = null;
+  $("shareImg").removeAttribute("src");
+  $("shareNote").textContent = "Đang tạo ảnh…";
+  $("shareSend").hidden = $("shareSave").hidden = true;
+  $("shareBox").dataset.plate = p.plate;
+  $("shareBox").showModal();
+  try {
+    const blob = await shareImage(p);
+    if ($("shareBox").dataset.plate !== p.plate || !$("shareBox").open) return; // khách đã đóng hoặc đổi biển
+    shareFile = new File([blob], `bien-so-${p.plate.replace(/[^0-9A-Z]/gi, "-")}.jpg`, { type: "image/jpeg" });
+    URL.revokeObjectURL($("shareSave").href);
+    $("shareImg").src = $("shareSave").href = URL.createObjectURL(blob);
+    $("shareImg").alt = `Biển ${p.plate}, ${priceText(p)}, hotline 0396.298.999 và 085.226.5555`;
+    $("shareSave").download = shareFile.name;
+    $("shareSave").hidden = false;
+    $("shareSend").hidden = !navigator.canShare?.({ files: [shareFile] });
+    $("shareNote").textContent = $("shareSend").hidden ? "Tải ảnh về rồi đăng lên Facebook, Zalo." : "Chia sẻ thẳng lên Facebook, Zalo hoặc nhấn giữ ảnh để lưu.";
+  } catch (err) {
+    console.error(err);
+    $("shareNote").textContent = "Chưa tạo được ảnh. Bạn đóng khung này rồi thử lại nhé.";
+  }
+}
+
 /* ====== HIỂN THỊ ====== */
 let DATA = [];
 let shown = [];
@@ -178,10 +353,13 @@ function plateHTML(p) {
     : `<span class="plate plate--car${p.vehicle === "Biển vàng" ? " plate--gold" : ""}">${esc(p.plate)}</span>`;
 }
 
+const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg>`;
+
 function cardHTML(p) {
   const msg = plateMessage(p);
   return `<article class="item">
     <button class="item__view" type="button" data-view="${esc(p.plate)}" aria-label="Xem chi tiết biển ${esc(p.plate)}">${plateHTML(p)}</button>
+    <button class="item__save heart" type="button" data-save="${esc(p.plate)}" aria-pressed="${saved.includes(p.plate)}" aria-label="Lưu biển ${esc(p.plate)}">${HEART}</button>
     <div class="item__body">
       <div>
         <div class="item__price">${esc(priceText(p))}</div>
@@ -389,10 +567,17 @@ function openPlate(plate) {
   $("mMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Đặc điểm", BEAUTY[p.beauty][1]], ["Loại biển", p.vehicle], ["Tỉnh thành", p.region]]
     .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
   setZalo($("mZalo"), plateMessage(p));
+  $("mSave").dataset.save = p.plate;
+  renderSaved();
+  $("mShare").onclick = () => openShare(p);
+  const near = similarTo(p);
+  $("mSimilar").hidden = !near.length;
+  $("mSimilarList").innerHTML = near.map((x) => `<button type="button" data-view="${esc(x.plate)}" aria-label="Xem biển ${esc(x.plate)}, ${esc(priceText(x))}">${plateHTML(x)}<b>${esc(priceText(x))}</b></button>`).join("");
   $("mLead").onclick = () => goLead(p.plate);
   $("mCopy").onclick = async () => toast((await copy(location.href)) ? "Đã sao chép link biển số." : "Không sao chép được, bạn hãy chép link trên thanh địa chỉ.");
   history.replaceState(null, "", `${location.pathname}${location.search}#plate=${encodeURIComponent(p.plate)}`);
   if (!$("modal").open) $("modal").showModal();
+  $("modal").scrollTop = 0;
   return true;
 }
 
@@ -405,7 +590,7 @@ function openFromHash() {
 
 /* ====== ĐỂ LẠI THÔNG TIN ====== */
 function goLead(plate) {
-  if ($("modal").open) $("modal").close();
+  ["modal", "savedBox"].forEach((id) => $(id).open && $(id).close());
   if (plate) $("leadPlate").value = plate;
   $("lienhe").scrollIntoView();
   $("leadName").focus({ preventScroll: true });
@@ -496,6 +681,7 @@ async function load() {
       b.hidden = !n;
     });
     apply();
+    renderSaved();
     openFromHash();
   } catch (err) {
     console.error(err);
@@ -519,7 +705,11 @@ $("leadHint").textContent = LEAD_ENDPOINT
 
 document.addEventListener("click", (e) => {
   const view = e.target.closest("[data-view]");
-  if (view) openPlate(view.dataset.view);
+  const save = e.target.closest("[data-save]");
+  const unsave = e.target.closest("[data-unsave]");
+  if (save) toast(toggleSaved(save.dataset.save) ? "Đã lưu biển. Bấm hình trái tim ở đầu trang để xem lại." : "Đã bỏ lưu biển.");
+  else if (unsave) { toggleSaved(unsave.dataset.unsave); $("savedX").focus(); }
+  else if (view) { if ($("savedBox").open) $("savedBox").close(); openPlate(view.dataset.view); }
   else if (e.target.closest("[data-reset]")) { clearAll(); apply(); }
   else if (e.target.closest("[data-reload]")) load();
   else if (e.target.closest("[data-request]")) goLead([$("q").value.trim(), ...Object.keys(GROUPS).flatMap((g) => [...picked[g]].map((v) => labelOf(g, v)))].filter(Boolean).join(", ").slice(0, 60));
@@ -560,7 +750,14 @@ $("filtersGo").addEventListener("click", () => {
 matchMedia("(min-width:961px)").addEventListener("change", (e) => { if (e.matches && $("filters").open) $("filters").close(); });
 $("dockCall").addEventListener("click", () => $("callBox").showModal());
 $("callX").addEventListener("click", () => $("callBox").close());
-["filters", "callBox", "modal"].forEach((id) => closeOnBackdrop($(id)));
+$("savedOpen").addEventListener("click", () => { saved = readSaved(); renderSaved(); $("savedBox").showModal(); });
+$("savedX").addEventListener("click", () => $("savedBox").close());
+$("savedLead").addEventListener("click", () => goLead(savedPlates().map((p) => p.plate).join(", ")));
+$("shareX").addEventListener("click", () => $("shareBox").close());
+$("shareSend").addEventListener("click", () => {
+  navigator.share({ files: [shareFile] }).catch((err) => { if (err.name !== "AbortError") toast("Máy chưa chia sẻ được, bạn bấm Tải ảnh nhé."); });
+});
+["filters", "callBox", "modal", "savedBox", "shareBox"].forEach((id) => closeOnBackdrop($(id)));
 
 $("more").addEventListener("click", () => { visible += PAGE_SIZE; renderList(); });
 $("leadForm").addEventListener("submit", submitLead);
