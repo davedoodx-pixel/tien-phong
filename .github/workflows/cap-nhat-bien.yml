@@ -1,0 +1,44 @@
+# Mỗi giờ đọc Google Sheet: biển mới thì tạo trang, biển đã xoá khỏi Sheet thì gỡ trang.
+# Chạy tay: tab Actions > Cập nhật trang biển số > Run workflow.
+name: Cập nhật trang biển số
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      cho_phep_xoa:
+        description: "Kho vừa bớt hơn một nửa số biển, vẫn gỡ các trang đó"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # lưu trang mới
+  pages: write # yêu cầu GitHub Pages xuất bản lại
+
+concurrency: cap-nhat-bien
+
+jobs:
+  cap-nhat:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock @napi-rs/canvas@1.2.1
+      - run: node tools/build-plates.mjs
+        env:
+          CHO_PHEP_XOA: ${{ inputs.cho_phep_xoa && '1' || '' }}
+      - name: Lưu thay đổi và xuất bản
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Kho không đổi"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Cập nhật trang biển số theo Google Sheet"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

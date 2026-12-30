@@ -12,13 +12,15 @@ const TOOLS = "Tiện ích";
 const DECODE = { slug: "dich-bien-so", name: "Dịch biển số", group: TOOLS };
 const FATE = { slug: "bien-so-hop-menh", name: "Biển số hợp mệnh", group: TOOLS };
 const FINE = { slug: "tra-cuu-phat-nguoi", name: "Tra cứu phạt nguội", group: TOOLS };
+const ALL = { slug: "danh-sach-bien", name: "Tất cả biển trong kho", group: "Loại xe" };
 const BLOG = { slug: "kinh-nghiem", name: "Kinh nghiệm chọn biển" };
+export const SITE_URL = SITE;
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 // Danh sách liên kết ở chân trang, dùng chung cho mọi trang
 const NEWS = "Kinh nghiệm";
 const groups = [...new Set([...PAGES.map((p) => p.group), TOOLS, NEWS])];
-const footerLinks = [...PAGES, DECODE, FATE, FINE, ...ARTICLES.slice(0, 5).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
+const footerLinks = [...PAGES, ALL, DECODE, FATE, FINE, ...ARTICLES.slice(0, 5).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
 const links = groups.map((g) => `
     <div><b>${g}</b>${footerLinks.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`).join("");
 
@@ -53,7 +55,7 @@ const stock = cut('<section class="stock"', "</section>");
 const contact = cut('<section class="contact"', "</section>");
 const tail = home.slice(home.indexOf('<footer class="footer">'));
 
-function page({ slug, title, desc, name, skip, main, scope, parent, ld = [], js }) {
+export function page({ slug, title, desc, name, skip, main, scope, parent, ld = [], js, attr = "", base = "", image, hidden }) {
   const url = SITE + slug;
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE },
@@ -67,12 +69,15 @@ function page({ slug, title, desc, name, skip, main, scope, parent, ld = [], js 
   h = swap(h, /<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${url}" />`);
   h = swap(h, /<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(title)}" />`);
   h = swap(h, /<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${esc(desc)}" />`);
+  if (image) h = swap(h, /<meta property="og:image" [^>]*>/, `<meta property="og:image" content="${SITE}${image}" />`);
+  if (base) h = swap(h, /<meta charset="UTF-8" \/>/, `<meta charset="UTF-8" />\n  <base href="${base}" />`);
+  if (hidden) h = swap(h, /<link rel="canonical"[^>]*>/, `<meta name="robots" content="noindex" />`);
   h = swap(h, /<\/head>/, `${[crumbs, ...ld].map((x) => `  <script type="application/ld+json">${JSON.stringify(x)}</script>\n`).join("")}</head>`);
-  writeFileSync(new URL(`${slug}.html`, root), `<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <!-- Tạo tự động bằng tools/build-pages.mjs, đừng sửa trực tiếp -->
 <html lang="vi">
 ${h}
-<body id="top"${scope ? ` data-scope="${scope}"` : ""}>
+<body id="top"${scope ? ` data-scope="${scope}"` : ""}${attr}>
 <a class="skip" href="#${skip}">Đến nội dung chính</a>
 
 ${here(local(header), slug, parent)}
@@ -83,7 +88,9 @@ ${main}
   ${contact}
 </main>
 
-${here(local(js ? tail.replace(/(<script src=")(script\.js)(\?v=\w+)/, `$1${js}$3"></script>\n$1$2$3`) : tail), slug, parent)}`);
+${here(local(js ? tail.replace(/(<script src=")(script\.js)(\?v=\w+)/, `$1${js}$3"></script>\n$1$2$3`) : tail), slug, parent)}`;
+  // Trang nằm trong thư mục con dùng <base>, nên link tới mục trong trang phải kèm tên trang
+  writeFileSync(new URL(`${slug}.html`, root), base ? html.replaceAll('href="#', `href="${slug}#`) : html);
 }
 
 // Đánh dấu trang đang xem; bài viết thì đánh dấu cả mục Kinh nghiệm
@@ -93,7 +100,7 @@ const here = (html, slug, parent) => {
   return parent ? mark(mark(clean, slug, "page"), parent.slug, "true") : mark(clean, slug, "page");
 };
 
-const crumb = (name, parent) => `<nav class="crumb" aria-label="Đường dẫn"><a href="./">Trang chủ</a> <span aria-hidden="true">›</span> ${parent ? `<a href="${parent.slug}">${parent.name}</a> <span aria-hidden="true">›</span> ` : ""}<span aria-current="page">${name}</span></nav>`;
+export const crumb = (name, parent) => `<nav class="crumb" aria-label="Đường dẫn"><a href="./">Trang chủ</a> <span aria-hidden="true">›</span> ${parent ? `<a href="${parent.slug}">${parent.name}</a> <span aria-hidden="true">›</span> ` : ""}<span aria-current="page">${name}</span></nav>`;
 
 // Bài viết nên đọc thêm ở mỗi nhóm trang
 const READ = { "Dạng biển": "cac-dang-bien-so-dep", "Loại xe": "chon-bien-so-theo-ngan-sach", "Tỉnh thành": "ky-hieu-bien-so-34-tinh-thanh" };
@@ -380,7 +387,20 @@ page({
   </section>`,
 });
 
+// Trang 404: biển đã gỡ hoặc vừa thêm thì script.js đưa về trang chủ, còn lại hiện lối đi tiếp
+page({
+  slug: "404", name: "Không tìm thấy trang", skip: "loi", base: "/", hidden: true, attr: ` data-lost="1"`,
+  title: "Không tìm thấy trang | Tiên Phong", desc: "Trang bạn tìm không còn hoặc đã đổi địa chỉ.",
+  main: `  <section class="lead-in lead-in--slim" id="loi">
+    <div class="wrap">
+      <h1>Không tìm thấy trang này</h1>
+      <p>Địa chỉ có thể đã đổi, hoặc biển số đã được gỡ khỏi kho.</p>
+      <div class="decoded__btns"><a class="btn btn--gold" href="./#kho">Xem kho biển số</a><a class="btn btn--zalo" data-zalo>Chat Zalo</a></div>
+    </div>
+  </section>`,
+});
+
 const urls = ["", ...PAGES.map((p) => p.slug), DECODE.slug, FATE.slug, FINE.slug, BLOG.slug, ...ARTICLES.map((a) => a.slug)];
 writeFileSync(new URL("sitemap.xml", root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
-writeFileSync(new URL("robots.txt", root), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
+writeFileSync(new URL("robots.txt", root), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\nSitemap: ${SITE}sitemap-bien.xml\n`);
 console.log(`Đã tạo ${urls.length - 1} trang, sitemap.xml và robots.txt`);

@@ -1,0 +1,196 @@
+/* TIÊN PHONG – đọc và phân loại kho biển.
+   Dùng chung cho website và công cụ tạo trang (tools/), nên không đụng tới giao diện ở đây.
+   Dữ liệu lấy từ Google Sheet: cột "Biển số" và "Giá khách", đơn vị triệu đồng. */
+"use strict";
+
+if (typeof module !== "undefined") Object.assign(globalThis, require("./y-nghia.js"));
+
+const SHEET_URL =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQGJYtpEuCETMz-ZDWaOAqComosxmBY3-FcfIgcP8Vo9g6ZehiCJZjquF_CkgLKLUary2_uaYW8ctT_/pub?output=csv";
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const searchKey = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9*]/g, "");
+
+/* ====== ĐỌC DỮ LIỆU ====== */
+// CSV chuẩn: hỗ trợ ô có dấu phẩy, dấu ngoặc kép và xuống dòng
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+
+  const heads = (rows.shift() || []).map((h) => h.replace(/^\uFEFF/, "").trim());
+  return rows.map((r) => Object.fromEntries(heads.map((h, i) => [h, (r[i] || "").trim()])));
+}
+
+function normalizePlate(raw) {
+  const s = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+  const m = s.match(/^(\d{2}[A-Z]{1,3})-?(\d{3})\.?(\d{2})$/); // thiếu dấu chấm vẫn nhận
+  return m ? `${m[1]}-${m[2]}.${m[3]}` : null;
+}
+
+// Mã biển theo 34 tỉnh thành sau sáp nhập
+const PROVINCES = {
+  "Hà Nội": "29 30 31 32 33 40", "TP HCM": "41 50 51 52 53 54 55 56 57 58 59 61 72",
+  "Bắc Ninh": "98 99", "Hải Phòng": "15 16 34", "Quảng Ninh": "14", "Hưng Yên": "89 17",
+  "Ninh Bình": "35 90 18", "Phú Thọ": "19 88 28", "Thái Nguyên": "20 97", "Lào Cai": "24 21",
+  "Tuyên Quang": "22 23", "Cao Bằng": "11", "Lạng Sơn": "12", "Lai Châu": "25", "Sơn La": "26",
+  "Điện Biên": "27", "Thanh Hoá": "36", "Nghệ An": "37", "Hà Tĩnh": "38", "Quảng Trị": "73 74",
+  "Huế": "75", "Đà Nẵng": "43 92", "Quảng Ngãi": "76 82", "Gia Lai": "77 81", "Đắk Lắk": "47 78",
+  "Khánh Hoà": "79 85", "Lâm Đồng": "48 49 86", "Đồng Nai": "39 60 93", "Tây Ninh": "62 70",
+  "Đồng Tháp": "63 66", "Vĩnh Long": "64 71 84", "Cần Thơ": "65 83 95", "An Giang": "67 68",
+  "Cà Mau": "69 94",
+};
+const REGION_BY_CODE = {};
+for (const [name, codes] of Object.entries(PROVINCES)) {
+  for (const code of codes.split(" ")) REGION_BY_CODE[code] = name;
+}
+
+// Dạng đẹp chỉ xét 5 số sau dấu gạch, không tính mã tỉnh.
+// Một biển có thể thuộc nhiều dạng; dạng đứng trước được ghi trên thẻ.
+const BEAUTY = {
+  "Ngũ quý": [/(\d)\1{4}/, "5 số giống nhau"],
+  "Tứ quý": [/(\d)\1{3}/, "4 số giống nhau liên tiếp"],
+  "Tam hoa": [/(\d)\1{2}/, "3 số giống nhau liên tiếp"],
+  "Sảnh tiến": [/01234|12345|23456|34567|45678|56789/, "Dãy 5 số tăng dần"],
+  "Lộc phát": [/68|86/, "Có cặp số 68 hoặc 86"],
+  "Thần tài": [/39|79/, "Có cặp số 39 hoặc 79"],
+  "Gánh": [/(\d)(?!\1)(\d)\2\1/, "Các số đối xứng nhau"],
+  "Độc lạ": [/./, "Dạng số riêng, dễ tạo dấu ấn"],
+};
+const REPEATS = ["Ngũ quý", "Tứ quý", "Tam hoa"];
+
+function beautyTags(digits) {
+  const all = Object.keys(BEAUTY).filter((b) => b !== "Độc lạ" && BEAUTY[b][0].test(digits));
+  const best = all.find((b) => REPEATS.includes(b)); // ngũ quý thì không tính thêm tứ quý, tam hoa
+  const tags = all.filter((b) => !REPEATS.includes(b) || b === best);
+  return tags.length ? tags : ["Độc lạ"];
+}
+
+// Loại biển: 2 chữ cái = xe máy; chữ H = biển vàng; còn lại (A, B, C, D…) đều là ô tô
+const VEHICLES = ["Ô tô", "Xe máy", "Biển vàng"];
+function vehicleOf(head) {
+  if (head.length >= 4) return "Xe máy";
+  return head[2] === "H" ? "Biển vàng" : "Ô tô";
+}
+
+// Mức ngân sách (triệu đồng): [tên, từ, đến dưới]
+const BANDS = [
+  ["Dưới 50 triệu", 0, 50],
+  ["50 – 100 triệu", 50, 100],
+  ["100 – 150 triệu", 100, 150],
+  ["150 – 200 triệu", 150, 200],
+  ["Từ 200 triệu", 200, Infinity],
+];
+
+function parsePrice(raw) {
+  const n = Number(String(raw || "").replace(",", "."));
+  return n > 0 ? n : 0; // 0 = chưa có giá → hiển thị "Liên hệ"
+}
+
+function priceText(p) {
+  const f = (n) => n.toLocaleString("vi-VN", { maximumFractionDigits: 3 });
+  if (!p.price) return "Liên hệ";
+  return p.price >= 1000 ? `${f(p.price / 1000)} tỷ` : `${f(p.price)} triệu`;
+}
+
+function toItem(row) {
+  const plate = normalizePlate(row["Biển số"]);
+  if (!plate) return null;
+  const [head, serial] = plate.split("-");
+  const digits = serial.replace(".", "");
+  const tags = beautyTags(digits);
+  const price = parsePrice(row["Giá khách"]);
+  return {
+    plate, head, serial, digits, tags, price,
+    key: searchKey(plate),
+    menh: hopMenh(digits),
+    beauty: tags[0],
+    region: REGION_BY_CODE[head.slice(0, 2)] || "Khác",
+    vehicle: vehicleOf(head),
+    band: price ? BANDS.find(([, min, max]) => price >= min && price < max)[0] : "",
+  };
+}
+
+// Toàn bộ biển hợp lệ trong file CSV; trùng biển thì dòng cuối trong Sheet được dùng
+const readStock = (csv) => [...new Map(parseCSV(csv).map(toItem).filter(Boolean).map((p) => [p.plate, p])).values()];
+
+// Trang riêng của mỗi biển: 99A-978.99 nằm ở /bien/99a-97899
+const plateSlug = (plate) => plate.toLowerCase().replace(".", "");
+const slugPlate = (slug) => normalizePlate(slug);
+
+/* ====== BIỂN TƯƠNG TỰ ====== */
+// Chấm điểm: cùng đuôi 3 số, cùng đuôi 2 số, cùng dạng, giá gần nhau, cùng tỉnh
+function similarTo(p, list, min = 3, max = 4) {
+  const digits = (x) => x.serial.replace(/\D/g, "");
+  const tail = (x, n) => digits(x).slice(-n);
+  const kind = (x) => (x.vehicle === "Xe máy" ? "moto" : "car");
+  const score = (x) => {
+    const gap = p.price && x.price ? Math.abs(x.price - p.price) / p.price : 1;
+    return (tail(x, 3) === tail(p, 3) ? 3 : 0) + (tail(x, 2) === tail(p, 2) ? 3 : 0)
+      + (x.beauty === p.beauty ? 1 : 0) + (x.vehicle === p.vehicle ? 1 : 0) + (x.region === p.region ? 0.5 : 0)
+      + 3 * Math.max(0, 1 - 2 * gap);
+  };
+  return list.filter((x) => x !== p && kind(x) === kind(p))
+    .map((x) => [score(x), x]).filter(([s]) => s >= min)
+    .sort((a, b) => b[0] - a[0]).slice(0, max).map(([, x]) => x);
+}
+
+/* ====== HÌNH BIỂN SỐ ====== */
+function plateHTML(p) {
+  return p.vehicle === "Xe máy"
+    ? `<span class="plate plate--moto"><span>${esc(p.head.slice(0, 2))}-${esc(p.head.slice(2))}</span><span>${esc(p.serial)}</span></span>`
+    : `<span class="plate plate--car${p.vehicle === "Biển vàng" ? " plate--gold" : ""}">${esc(p.plate)}</span>`;
+}
+
+// Biển gắn trên xe máy: ảnh xe có mặt biển trống, số nghiêng theo góc biển (xem .bike trong style.css)
+const bikeHTML = (p) => `<div class="bike"><img src="assets/xe-may.webp" width="1200" height="800" alt="" /><div class="bike__plate"><span>${esc(p.head.slice(0, 2))}-${esc(p.head.slice(2))}</span><span>${esc(p.serial)}</span></div></div>`;
+
+const carHTML = (p) => `<span class="car"><img src="assets/xe.webp" width="645" height="386" alt="" /><span class="car__plate">${plateHTML(p)}</span></span>`;
+
+
+const meanHTML = (list) => list.map((x) => `<li><b>${x.so}</b><span><strong>${esc(x.ten)}</strong>${esc(x.nghia)}</span></li>`).join("");
+
+// Dãy không có cụm quen thuộc: đọc hai số cuối
+function meaningsOf(digits) {
+  const list = dichSo(digits);
+  return list.length ? list : [...new Set(digits.slice(-2))].map((d) => ({ so: d, ten: `Số ${d}`, nghia: DIGITS[d][1] }));
+}
+
+function drawPlate(g, p, x, y, w, h) {
+  const r = h * 0.1, moto = p.vehicle === "Xe máy";
+  g.save();
+  g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = h * 0.18; g.shadowOffsetY = h * 0.06;
+  g.fillStyle = p.vehicle === "Biển vàng" ? "#f4c531" : "#f6f3ef";
+  g.beginPath(); roundRect(g, x, y, w, h, r); g.fill();
+  g.restore();
+  const m = h * (moto ? 0.03 : 0.045);
+  g.strokeStyle = "#222"; g.lineWidth = m;
+  g.beginPath(); roundRect(g, x + m * 1.4, y + m * 1.4, w - m * 2.8, h - m * 2.8, r * 0.7); g.stroke();
+  g.fillStyle = "#141414"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  const line = (text, size, base) => {
+    g.font = `700 ${size}px "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif`;
+    g.fillText(text, x + w / 2, y + base, w * (moto ? 0.8 : 0.9));
+  };
+  if (moto) { line(`${p.head.slice(0, 2)}-${p.head.slice(2)}`, h * 0.4, h * 0.43); line(p.serial, h * 0.52, h * 0.87); }
+  else line(p.plate, h * 0.86, h * 0.8);
+}
+
+function roundRect(g, x, y, w, h, r) { // ctx.roundRect chưa có trên iOS cũ
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+if (typeof module !== "undefined") module.exports = { SHEET_URL, esc, readStock, plateSlug, slugPlate, priceText, similarTo, BEAUTY, plateHTML, bikeHTML, carHTML, meanHTML, meaningsOf, drawPlate, roundRect };
