@@ -52,7 +52,63 @@ const LAW = "Luật Trật tự, an toàn giao thông đường bộ 2024";
 const TT79 = "Thông tư 79/2024/TT-BCA về đăng ký xe, được sửa đổi bởi các Thông tư 51/2025, 37/2026 và 62/2026/TT-BCA";
 const ND156 = "Nghị định 156/2024/NĐ-CP về đấu giá biển số xe";
 
+// Các bước có người thực hiện: [tên bước, mô tả, ai làm, kết quả]
+const steps = (list) => `<ol class="steps">${list.map(([name, text, who, done]) => `<li><div><h3>${name}</h3><p>${text}</p></div><dl><div><dt>Ai làm</dt><dd>${who}</dd></div><div><dt>Kết quả</dt><dd>${done}</dd></div></dl></li>`).join("")}</ol>`;
+const papers = (list) => `<div class="papers">${list.map(([name, items]) => `<section><h3>${name}</h3>${ul(...items)}</section>`).join("")}</div>`;
+
 export const ARTICLES = [
+  {
+    slug: "quy-trinh-giao-dich-bien-so", name: "Quy trình giao dịch tại Tiên Phong", art: [], car: "99A-123.45",
+    title: "Quy trình giao dịch biển số đấu giá tại Tiên Phong: 9 bước, hồ sơ | Tiên Phong",
+    desc: "Chín bước nhận biển số trúng đấu giá về tên bạn: ai làm bước nào, thanh toán khi nào, cá nhân và công ty cần chuẩn bị giấy tờ gì.",
+    h1: "Quy trình giao dịch biển số tại Tiên Phong",
+    lead: "Từ lúc chọn biển đến khi biển về định danh của bạn: chín bước, phần lớn thủ tục do Tiên Phong thực hiện.",
+    links: ["bien-so-o-to-dep", "bien-so-tu-quy", "bien-so-tam-hoa"],
+    legal: [`${LAW}, Điều 38`, `${TT79} (Điều 29 và 30)`, "Luật Thuế thu nhập cá nhân 2025, hiệu lực từ ngày 1/7/2026"],
+    body: [
+      ["Tóm tắt trước khi bắt đầu", ul(
+        "Quy trình áp dụng cho <b>biển số trúng đấu giá</b>, người mua là cá nhân hoặc doanh nghiệp.",
+        "Bạn <b>thanh toán khi ký hợp đồng công chứng</b> sang tên xe kèm biển số.",
+        "Tiên Phong lo các thủ tục đăng ký, thu hồi và sang tên <b>cho đến khi biển về định danh của bạn</b>.",
+        "Đăng ký biển lên xe riêng là bước cuối, <b>do bạn thực hiện</b>.")],
+      ["Vì sao cần một chiếc xe trung gian?", p(
+        "Luật không cho chuyển nhượng riêng biển số trúng đấu giá, chỉ cho chuyển nhượng <b>chiếc xe đã gắn biển</b>. Vì vậy biển được đăng ký lên một chiếc xe của Tiên Phong, rồi cả xe và biển được sang tên cho bạn.",
+        "Sau đó bạn bán lại chiếc xe, không kèm biển. Theo Thông tư 79/2024, khi chủ xe thu hồi đăng ký mà không chuyển biển theo xe thì số biển được giữ lại, để cấp khi chủ xe đăng ký một xe khác chưa có biển.")],
+      ["Chín bước giao dịch", steps([
+        ["Đăng ký biển lên xe trung gian", "Biển trúng đấu giá được đăng ký lên xe trung gian thuộc sở hữu của Tiên Phong.", "Tiên Phong", "Biển đã đăng ký trên xe trung gian"],
+        ["Ký hợp đồng công chứng", "Hai bên ký hợp đồng sang tên xe trung gian, ghi rõ kèm theo biển số trúng đấu giá.", "Tiên Phong và bạn", "Hợp đồng công chứng"],
+        ["Thanh toán", "Bạn thanh toán toàn bộ giá trị khi đã ký hợp đồng công chứng.", "Bạn", "Hoàn tất thanh toán"],
+        ["Thu hồi đăng ký xe đứng tên bên bán", "Làm thủ tục thu hồi đăng ký xe trung gian theo hợp đồng đã ký.", "Tiên Phong", "Chứng nhận thu hồi"],
+        ["Đăng ký xe sang tên bạn", "Xe trung gian được đăng ký đứng tên bạn, giữ nguyên biển số.", "Tiên Phong", "Đăng ký xe và biển đứng tên bạn"],
+        ["Bán lại xe trung gian", "Bạn bán lại xe cho Tiên Phong, không kèm biển số. Cá nhân lập hợp đồng mua bán, doanh nghiệp xuất hoá đơn GTGT.", "Bạn", "Hợp đồng hoặc hoá đơn bán xe"],
+        ["Thu hồi đăng ký xe đứng tên bạn", "Làm thủ tục thu hồi đăng ký xe trung gian theo hợp đồng hoặc hoá đơn bán lại.", "Tiên Phong", "Chứng nhận thu hồi"],
+        ["Biển về định danh của bạn", "Số biển được giữ lại theo mã định danh của bạn trên hệ thống đăng ký xe.", "Cơ quan đăng ký xe", "Biển thuộc định danh của bạn"],
+        ["Đăng ký biển lên xe của bạn", "Bạn làm thủ tục đăng ký xe và đề nghị cấp số biển đang được giữ. Xe cần đứng tên bạn và chưa có biển.", "Bạn", "Biển đã gắn trên xe của bạn"],
+      ])],
+      ["Hồ sơ cần cung cấp", papers([
+        ["Người mua đã kết hôn", ["Ảnh căn cước hai mặt của người mua", "Ảnh căn cước điện tử trên VNeID của người mua", "Ảnh căn cước hai mặt của vợ hoặc chồng", "Ảnh căn cước điện tử trên VNeID của vợ hoặc chồng", "Giấy chứng nhận kết hôn", "Chữ ký mẫu ghi rõ họ tên của cả hai vợ chồng"]],
+        ["Người mua độc thân", ["Ảnh căn cước hai mặt", "Ảnh căn cước điện tử trên VNeID", "Giấy xác nhận tình trạng hôn nhân", "Chữ ký mẫu ghi rõ họ tên"]],
+        ["Công ty", ["Ảnh giấy chứng nhận đăng ký doanh nghiệp", "Ảnh căn cước hai mặt của giám đốc"]],
+      ]) + p(
+        "Ảnh cần rõ nét, đủ bốn góc, không mờ và không loá sáng để hồ sơ không phải làm lại.",
+        "Đây đều là giấy tờ cá nhân quan trọng. Bạn chỉ gửi qua hai số của Tiên Phong là <b>0396.298.999</b> và <b>085.226.5555</b>, và gọi lại một trong hai số này để kiểm tra nếu có người khác yêu cầu.")],
+      ["Trách nhiệm của hai bên", table(["Tiên Phong", "Người mua"], [
+        ["Đăng ký biển lên xe trung gian", "Cung cấp đủ giấy tờ, ảnh rõ nét"],
+        ["Sang tên và thu hồi đăng ký xe trung gian", "Thanh toán khi ký hợp đồng công chứng"],
+        ["Theo hồ sơ đến khi biển về định danh của người mua", "Ký giấy tờ bán lại và bàn giao xe trung gian"],
+        ["Không phụ trách đăng ký biển lên xe riêng của người mua", "Tự đăng ký biển lên xe của mình"],
+      ])],
+      ["Thuế và lệ phí", p(
+        "Từ ngày 1/7/2026, thu nhập từ chuyển nhượng biển số trúng đấu giá chịu thuế thu nhập cá nhân 5% trên phần vượt 20 triệu đồng mỗi lần. Việc sang tên xe còn có lệ phí trước bạ và lệ phí đăng ký.",
+        "Trước khi ký, hai bên cần thống nhất giá đã gồm những khoản nào và ai là người nộp.")],
+      ["Nên ghi gì trong hợp đồng?", ul(
+        "Số biển đầy đủ và nội dung chuyển quyền sở hữu xe <b>kèm theo biển số trúng đấu giá</b>.",
+        "Việc bán lại xe trung gian <b>không kèm biển</b>, giá bán lại và thời điểm bàn giao.",
+        "Ai làm từng thủ tục, thời hạn hoàn thành, khoản thuế và lệ phí mỗi bên chịu.",
+        "Cách hoàn tiền nếu hồ sơ không được giải quyết và biển không về định danh của người mua.")
+        + p("Mỗi nơi có thể yêu cầu hồ sơ khác nhau đôi chút. Bạn nên hỏi trước cơ quan đăng ký xe nơi mình làm thủ tục về việc giữ biển và thời hạn giữ. Nếu cần xem cách sang tên thông thường, đọc bài <a href=\"mua-ban-xe-kem-bien-so-trung-dau-gia\">mua bán xe kèm biển số trúng đấu giá</a>.")],
+    ],
+  },
   {
     slug: "cac-dang-bien-so-dep", name: "Các dạng biển số đẹp", art: [["888.88"], ["567.89"], ["686.86"]],
     title: "Các dạng biển số đẹp và mức độ hiếm của từng dạng | Tiên Phong",

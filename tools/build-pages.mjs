@@ -18,7 +18,7 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g
 // Danh sách liên kết ở chân trang, dùng chung cho mọi trang
 const NEWS = "Kinh nghiệm";
 const groups = [...new Set([...PAGES.map((p) => p.group), TOOLS, NEWS])];
-const footerLinks = [...PAGES, DECODE, FATE, FINE, ...ARTICLES.slice(0, 4).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
+const footerLinks = [...PAGES, DECODE, FATE, FINE, ...ARTICLES.slice(0, 5).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
 const links = groups.map((g) => `
     <div><b>${g}</b>${footerLinks.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`).join("");
 
