@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
   <title>Tổng kho biển số đẹp Tiên Phong</title>
   <meta name="description" content="Kho biển số đẹp ô tô, xe máy toàn quốc: ngũ quý, tứ quý, tam hoa, sảnh tiến, lộc phát, thần tài. Tra cứu nhanh, tư vấn qua Zalo. Hotline 0396.298.999 – 085.226.5555." />
   <meta name="theme-color" content="#0c0b0a" />
@@ -26,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261230" />
 
   <script type="application/ld+json">
   {
@@ -62,6 +63,7 @@
       <span>Hotline</span>
       <a href="tel:0396298999">0396.298.999</a>
       <a href="tel:0852265555">085.226.5555</a>
+      <a class="btn btn--zalo topbar__zalo" data-zalo>Chat Zalo</a>
     </div>
   </div>
 </header>
@@ -71,7 +73,7 @@
     <div class="wrap hero__in">
       <div class="hero__text">
         <h1>Tổng kho biển số đẹp Tiên Phong</h1>
-        <p>Biển ô tô, xe máy toàn quốc. Tìm theo số bạn thích, tỉnh thành hoặc ngân sách. Ưng biển nào, nhắn Zalo để được tư vấn trực tiếp.</p>
+        <p>Biển ô tô, xe máy toàn quốc. <span>Tìm theo số bạn thích, tỉnh thành hoặc ngân sách.</span> Ưng biển nào, nhắn Zalo để được tư vấn trực tiếp.</p>
       </div>
       <div class="hero__find">
         <form class="search" id="heroForm" role="search">
@@ -89,7 +91,7 @@
     </div>
     <div class="show" id="show">
       <div class="scene">
-        <img src="assets/dau-trang.webp" width="1983" height="793" alt="Dàn xe sang gắn biển số đẹp trước thành phố về đêm" fetchpriority="high" />
+        <picture><source media="(max-width:640px)" srcset="assets/dau-trang-dt.webp" width="990" height="733" /><img src="assets/dau-trang.webp" width="1983" height="793" alt="Dàn xe sang gắn biển số đẹp trước thành phố về đêm" fetchpriority="high" /></picture>
         <button class="car__plate scene__mid" type="button" data-start="30D-888.68" hidden></button>
         <button class="car__plate scene__left" type="button" data-start="99B-666.58" hidden></button>
         <button class="car__plate scene__right" type="button" data-start="30N-119.95" hidden></button>
@@ -298,6 +300,6 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="script.js"></script>
+<script src="script.js?v=20261230"></script>
 </body>
 </html>
