@@ -470,9 +470,6 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
   .hero__note{margin-top:-26px;font-size:13px;text-wrap:balance}
 }
 @media (max-width:380px){
-  .lead-in .art:not(.art--car):has(.plate:nth-child(4)){grid-template-columns:auto auto}
-  .lead-in .art:has(.plate:nth-child(4)) .plate{font-size:22px!important}
-}
   .saved__view{gap:10px}
   .saved__view .plate{font-size:18px}
   .saved__view .plate--moto{font-size:14px}
