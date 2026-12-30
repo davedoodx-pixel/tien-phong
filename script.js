@@ -141,6 +141,7 @@ function toItem(row) {
   return {
     plate, head, serial, digits, tags, price,
     key: searchKey(plate),
+    menh: hopMenh(digits),
     beauty: tags[0],
     region: REGION_BY_CODE[head.slice(0, 2)] || "Khác",
     vehicle: vehicleOf(head),
@@ -438,13 +439,21 @@ function decode(raw, scroll) {
   const list = meaningsOf(p.digits), { sum, nut } = soNut(p.digits);
   $("dTitle").textContent = `Biển ${p.plate}: ${list.slice(0, 3).map((x) => x.ten.replace(/^(?!Thần|Ông)./, (c) => c.toLowerCase())).join(", ")}`;
   $("dList").innerHTML = meanHTML(list);
+  renderPoem(0);
   $("dDigits").innerHTML = [...p.digits].map((d) => `<li><b>${d}</b><span><strong>${DIGITS[d][0]}</strong>${esc(DIGITS[d][1])}</span></li>`).join("");
-  $("dMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Số nút", `${nut} nút (tổng ${sum})`], p.region && ["Mã tỉnh", `${p.head.slice(0, 2)}, ${p.region}`]]
+  $("dMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Số nút", `${nut} nút (tổng ${sum})`], hopMenh(p.digits).length && ["Hợp mệnh", hopMenh(p.digits).join(", ")], p.region && ["Mã tỉnh", `${p.head.slice(0, 2)}, ${p.region}`]]
     .filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
   setZalo($("dZalo"), `Mình muốn tìm biển tương tự ${p.plate}. Nhờ Tiên Phong tư vấn giúp ạ.`);
   $("decodeOut").hidden = false;
   renderDecodedStock();
   if (scroll) $("decodeOut").scrollIntoView();
+}
+
+// Bốn câu lục bát ghép từ các cụm số của biển (tho.js)
+let poemAt = 0;
+function renderPoem(at) {
+  poemAt = at;
+  $("dPoem").innerHTML = baiTho(decoded.digits, at).map((s) => `<span>${esc(s)}</span>`).join("");
 }
 
 function renderDecodedStock() {
@@ -460,9 +469,96 @@ if ($("decodeForm")) {
   $("decodeForm").addEventListener("submit", (e) => { e.preventDefault(); $("decodeQ").blur(); decode($("decodeQ").value, true); });
   document.querySelectorAll("[data-decode]").forEach((b) => b.addEventListener("click", () => decode(b.dataset.decode, true)));
   $("dCopy").addEventListener("click", async () => toast((await copy(location.href)) ? "Đã sao chép link kết quả." : "Không sao chép được, bạn hãy chép link trên thanh địa chỉ."));
+  $("dPoemNext").addEventListener("click", () => renderPoem(poemAt + 1));
+  $("dPoemCopy").addEventListener("click", async () => {
+    const text = [`Biển ${decoded.plate}`, ...[...$("dPoem").children].map((s) => s.textContent)].join("\n");
+    toast((await copy(text)) ? "Đã sao chép bài thơ." : "Không sao chép được, bạn chọn đoạn thơ rồi sao chép nhé.");
+  });
   renderStage(parsePlateInput("30K-686.79"));
   const first = new URLSearchParams(location.search).get("bien");
   if (first) { $("decodeQ").value = first; decode(first, true); }
+}
+
+/* ====== BIỂN HỢP MỆNH ====== */
+let myMenh = "";
+function showMenh(menh, year) {
+  myMenh = menh;
+  const { sinh, cung, tranh } = soTheoMenh(menh);
+  const born = year && menhCuaNam(year);
+  $("menhTitle").textContent = born ? `Sinh năm ${year} (${born.tuoi}): mệnh ${menh}` : `Người mệnh ${menh}`;
+  $("menhNote").textContent = born ? `Nạp âm ${born.napAm}. Sinh tháng 1 hoặc tháng 2 dương lịch, trước Tết, thì bạn nhập năm liền trước.` : "";
+  $("menhNums").innerHTML = [["Tương sinh", `${SINH[menh]} sinh ${menh}`, sinh], ["Cùng mệnh", `Hành ${menh}`, cung], ["Nên tránh", `${KHAC[menh]} khắc ${menh}`, tranh]]
+    .map(([t, why, nums]) => `<li><span><strong>${t}</strong>${why}</span>${nums.map((n) => `<b>${n}</b>`).join("")}</li>`).join("");
+  document.querySelectorAll("[data-menh]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.menh === menh));
+  setZalo($("menhZalo"), `Mình ${born ? `sinh năm ${year}, ` : ""}mệnh ${menh}, muốn tìm biển số hợp mệnh. Nhờ Tiên Phong tư vấn giúp ạ.`);
+  history.replaceState(null, "", `${location.pathname}?${born ? `nam=${year}` : `menh=${encodeURIComponent(menh)}`}`);
+  $("menhOut").hidden = false;
+  renderMenhStock();
+}
+
+function renderMenhStock() {
+  if (!myMenh || !DATA.length) return;
+  const fit = (p) => diemMenh(p.digits, myMenh).hop;
+  const list = DATA.filter((p) => p.menh.includes(myMenh)).sort((a, b) => fit(b) - fit(a) || b.price - a.price);
+  $("menhCount").textContent = list.length ? `${list.length} biển hợp mệnh ${myMenh} trong kho` : `Kho chưa có biển hợp mệnh ${myMenh}`;
+  $("menhList").innerHTML = list.slice(0, 12).map(cardHTML).join("");
+  $("menhAll").hidden = list.length <= 12;
+  $("menhAll").textContent = `Xem cả ${list.length} biển và lọc thêm`;
+  $("menhAll").href = `./?menh=${encodeURIComponent(myMenh)}#kho`;
+}
+
+if ($("menhForm")) {
+  const submit = (raw, scroll) => {
+    const year = Number(raw), ok = /^\d{4}$/.test(raw) && year >= 1920 && year <= new Date().getFullYear() + 1;
+    $("menhError").hidden = ok;
+    $("menhQ").setAttribute("aria-invalid", !ok);
+    if (!ok) return;
+    $("menhQ").value = raw;
+    showMenh(menhCuaNam(year).menh, year);
+    if (scroll) $("menhOut").scrollIntoView();
+  };
+  $("menhForm").addEventListener("submit", (e) => { e.preventDefault(); $("menhQ").blur(); submit($("menhQ").value.trim(), true); });
+  document.querySelectorAll("[data-menh]").forEach((b) => b.addEventListener("click", () => {
+    $("menhQ").value = "";
+    $("menhError").hidden = true;
+    showMenh(b.dataset.menh);
+    $("menhOut").scrollIntoView();
+  }));
+  const u = new URLSearchParams(location.search);
+  if (u.get("nam")) { $("menhQ").value = u.get("nam"); submit(u.get("nam").trim(), true); }
+  else if (MENH.includes(u.get("menh"))) showMenh(u.get("menh"));
+}
+
+/* ====== TRA CỨU PHẠT NGUỘI ====== */
+// Cổng của Cục CSGT chỉ trả kết quả sau khi chủ xe xác thực qua VNeTraffic, nên trang này
+// chỉ chuẩn bị biển số đúng dạng và dẫn tới kênh chính thức. Biển số không gửi đi đâu.
+if ($("fineForm")) {
+  let typed = "";
+  const setFine = (raw, scroll) => {
+    const p = parsePlateInput(raw), ok = !!p?.head;
+    $("fineError").hidden = ok;
+    $("fineQ").setAttribute("aria-invalid", !ok);
+    if (!ok) return;
+    typed = p.plate.replace(/[^0-9A-Z]/g, "");
+    $("fineQ").value = p.plate;
+    renderStage(p);
+    $("fineTitle").textContent = `Tra phạt nguội cho biển ${p.plate}`;
+    $("fineCode").innerHTML = `Khi được hỏi biển số, bạn nhập liền: <b>${typed}</b>`;
+    $("fineCopy").hidden = false;
+    $("fineCar").hidden = p.vehicle === "Xe máy"; // xe máy không đăng kiểm định kỳ
+    if (scroll) $("tra").scrollIntoView();
+  };
+  $("fineForm").addEventListener("submit", (e) => { e.preventDefault(); $("fineQ").blur(); setFine($("fineQ").value, true); });
+  $("fineCopy").addEventListener("click", async () => toast((await copy(typed)) ? `Đã sao chép ${typed}.` : "Không sao chép được, bạn nhập tay giúp nhé."));
+  document.querySelectorAll("[data-official]").forEach((a) => a.addEventListener("click", () => {
+    if (typed) copy(typed).then((ok) => ok && toast(`Đã sao chép ${typed}. Bạn dán vào ô biển số nhé.`));
+  }));
+  // Điện thoại chỉ cần nút tải ứng dụng đúng hệ máy
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), android = /Android/.test(navigator.userAgent);
+  if (ios || android) $(ios ? "getAndroid" : "getIos").hidden = true;
+  renderStage(parsePlateInput("30K-686.79"));
+  const first = new URLSearchParams(location.search).get("bien");
+  if (first) { $("fineQ").value = first; setFine(first, true); }
 }
 
 /* ====== BIỂN GẮN TRÊN XE Ở ĐẦU TRANG ====== */
@@ -524,6 +620,7 @@ const GROUPS = {
   beauty: { title: "Dạng biển", param: "dang", options: () => Object.keys(BEAUTY), test: oneOf((p) => p.tags) },
   budget: { title: "Ngân sách", param: "gia", options: () => BANDS.map((b) => b[0]), test: oneOf((p) => [p.band]) },
   region: { title: "Tỉnh thành", param: "tinh", options: regionsByCount, test: oneOf((p) => [p.region]) },
+  menh: { title: "Hợp mệnh", param: "menh", options: () => MENH, label: (v) => `Mệnh ${v}`, test: oneOf((p) => p.menh) },
   avoid: { title: "Tránh số", param: "tranh", options: () => ["4", "7"], label: (v) => `Không có số ${v}`, test: (p, set) => ![...set].some((d) => p.digits.includes(d)) },
 };
 const picked = Object.fromEntries(Object.keys(GROUPS).map((g) => [g, new Set()]));
@@ -560,7 +657,8 @@ function renderGroups(match) {
         const on = picked[g].has(v);
         return `<button class="opt" type="button" data-opt="${g}:${esc(v)}" aria-pressed="${on}"${n || on ? "" : " disabled"}>${esc(labelOf(g, v))}<span>${n}</span></button>`;
       }).join(" ");
-    return opts && `<fieldset><legend>${def.title}</legend><div class="opts">${opts}</div></fieldset>`;
+    const help = g === "menh" ? ` <a href="bien-so-hop-menh">Xem mệnh theo năm sinh</a>` : "";
+    return opts && `<fieldset><legend>${def.title}</legend><div class="opts">${opts}${help}</div></fieldset>`;
   }).join("");
   if (focus) [...$("groups").querySelectorAll("[data-opt]")].find((b) => b.dataset.opt === focus)?.focus({ preventScroll: true });
 }
@@ -747,8 +845,8 @@ function openPlate(plate) {
   addSeen(p.plate);
   $("mTitle").textContent = `Biển số ${p.plate}`;
   $("mPrice").textContent = priceText(p);
-  $("mMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Đặc điểm", BEAUTY[p.beauty][1]], ["Loại biển", p.vehicle], ["Tỉnh thành", p.region]]
-    .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  $("mMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Đặc điểm", BEAUTY[p.beauty][1]], ["Loại biển", p.vehicle], ["Tỉnh thành", p.region], p.menh.length && ["Hợp mệnh", p.menh.join(", ")]]
+    .filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
   setZalo($("mZalo"), plateMessage(p));
   $("mSave").dataset.save = p.plate;
   renderSaved();
@@ -863,6 +961,7 @@ async function load() {
     if (list) readURL();
     renderScope();
     renderDecodedStock();
+    renderMenhStock();
     renderShow();
     renderMotoTile();
     document.querySelectorAll("[data-quick]").forEach((b) => {

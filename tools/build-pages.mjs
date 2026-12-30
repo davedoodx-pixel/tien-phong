@@ -6,15 +6,19 @@ import { PAGES } from "./pages.mjs";
 import { ARTICLES, UPDATED } from "./articles.mjs";
 
 const root = new URL("../", import.meta.url);
-const { DIGITS, PHRASES } = createRequire(import.meta.url)("../y-nghia.js");
+const { DIGITS, PHRASES, MENH, HANH_SO, SINH, KHAC, soTheoMenh, menhCuaNam } = createRequire(import.meta.url)("../y-nghia.js");
 const SITE = "https://biensodeptienphong.com/";
-const DECODE = { slug: "dich-bien-so", name: "Dịch biển số", group: "Kinh nghiệm" };
+const TOOLS = "Tiện ích";
+const DECODE = { slug: "dich-bien-so", name: "Dịch biển số", group: TOOLS };
+const FATE = { slug: "bien-so-hop-menh", name: "Biển số hợp mệnh", group: TOOLS };
+const FINE = { slug: "tra-cuu-phat-nguoi", name: "Tra cứu phạt nguội", group: TOOLS };
 const BLOG = { slug: "kinh-nghiem", name: "Kinh nghiệm chọn biển" };
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 // Danh sách liên kết ở chân trang, dùng chung cho mọi trang
-const groups = [...new Set([...PAGES.map((p) => p.group), DECODE.group])];
-const footerLinks = [...PAGES, DECODE, ...ARTICLES.slice(0, 4).map((a) => ({ ...a, group: DECODE.group })), { slug: BLOG.slug, name: "Tất cả bài viết", group: DECODE.group }];
+const NEWS = "Kinh nghiệm";
+const groups = [...new Set([...PAGES.map((p) => p.group), TOOLS, NEWS])];
+const footerLinks = [...PAGES, DECODE, FATE, FINE, ...ARTICLES.slice(0, 4).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
 const links = groups.map((g) => `
     <div><b>${g}</b>${footerLinks.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`).join("");
 
@@ -49,7 +53,7 @@ const stock = cut('<section class="stock"', "</section>");
 const contact = cut('<section class="contact"', "</section>");
 const tail = home.slice(home.indexOf('<footer class="footer">'));
 
-function page({ slug, title, desc, name, skip, main, scope, parent, ld = [] }) {
+function page({ slug, title, desc, name, skip, main, scope, parent, ld = [], js }) {
   const url = SITE + slug;
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE },
@@ -79,7 +83,7 @@ ${main}
   ${contact}
 </main>
 
-${here(local(tail), slug, parent)}`);
+${here(local(js ? tail.replace(/(<script src=")(script\.js)(\?v=\w+)/, `$1${js}$3"></script>\n$1$2$3`) : tail), slug, parent)}`);
 }
 
 // Đánh dấu trang đang xem; bài viết thì đánh dấu cả mục Kinh nghiệm
@@ -126,15 +130,15 @@ ${p.body.map(([h, ps]) => `      <article><h2>${h}</h2>${ps.map((t) => `<p>${t}<
 
 const twos = Object.entries(PHRASES).sort(([a], [b]) => b.length - a.length || a.localeCompare(b));
 page({
-  slug: DECODE.slug, name: DECODE.name, skip: "dich",
-  title: "Dịch biển số xe: ý nghĩa con số, số nút | Tiên Phong",
-  desc: "Nhập biển số ô tô, xe máy để xem ý nghĩa theo cách đọc dân gian, dạng biển, tổng số nút và các biển tương tự đang có trong kho.",
+  slug: DECODE.slug, name: DECODE.name, skip: "dich", js: "tho.js",
+  title: "Dịch biển số xe: ý nghĩa, số nút và thơ theo biển | Tiên Phong",
+  desc: "Nhập biển số ô tô, xe máy để xem ý nghĩa theo cách đọc dân gian, tổng số nút, biển hợp mệnh nào và bốn câu thơ lục bát theo đúng con số.",
   main: `  <section class="lead-in" id="dich">
     <div class="wrap lead-in__in">
       <div>
         ${crumb(DECODE.name)}
         <h1>Dịch ý nghĩa biển số xe</h1>
-        <p>Nhập biển số đang đi hoặc biển bạn định chọn để xem ý nghĩa theo cách đọc dân gian.</p>
+        <p>Nhập biển số đang đi hoặc biển bạn định chọn để xem ý nghĩa theo cách đọc dân gian, kèm bốn câu thơ theo đúng con số.</p>
         <form class="search" id="decodeForm" role="search">
           <label class="sr" for="decodeQ">Nhập biển số</label>
           <input id="decodeQ" name="bien" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" maxlength="16" placeholder="Ví dụ: 30K-686.79" />
@@ -151,6 +155,11 @@ page({
     <div class="wrap decoded__in">
       <div>
         <h2 id="dTitle"></h2>
+        <figure class="poem">
+          <figcaption>Thơ theo biển</figcaption>
+          <p id="dPoem"></p>
+          <div><button type="button" id="dPoemNext">Bài khác</button><button type="button" id="dPoemCopy">Sao chép</button></div>
+        </figure>
         <ul class="mean" id="dList"></ul>
         <dl id="dMeta"></dl>
         <p class="decoded__note">Ý nghĩa theo cách đọc dân gian, để tham khảo.</p>
@@ -184,6 +193,128 @@ page({
     <div class="wrap related">
       <h2>Xem theo dạng biển</h2>
       <div>${PAGES.filter((p) => p.group === "Dạng biển").map((x) => `<a href="${x.slug}">${x.name}</a>`).join("")}</div>
+    </div>
+  </section>`,
+});
+
+/* ====== BIỂN HỢP MỆNH ====== */
+const nums = (list) => list.join(", ");
+const years = (m) => Array.from({ length: 61 }, (_, i) => 1950 + i).filter((y) => menhCuaNam(y).menh === m);
+page({
+  slug: FATE.slug, name: FATE.name, skip: "menh",
+  title: "Biển số xe hợp mệnh: tra theo năm sinh | Tiên Phong",
+  desc: "Nhập năm sinh để biết mệnh Kim, Mộc, Thuỷ, Hoả hay Thổ, con số hợp, con số nên tránh và các biển số hợp mệnh đang có trong kho.",
+  main: `  <section class="lead-in" id="menh">
+    <div class="wrap lead-in__in">
+      <div>
+        ${crumb(FATE.name)}
+        <h1>Tìm biển số hợp mệnh</h1>
+        <p>Nhập năm sinh âm lịch để biết mệnh, con số nên chọn và những biển hợp đang có trong kho.</p>
+        <form class="search" id="menhForm">
+          <label class="sr" for="menhQ">Năm sinh âm lịch</label>
+          <input id="menhQ" name="nam" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go" maxlength="4" placeholder="Ví dụ: 1990" />
+          <button class="btn btn--gold" type="submit">Xem mệnh</button>
+        </form>
+        <p class="lead__error" id="menhError" role="alert" hidden>Bạn nhập năm sinh gồm 4 số, ví dụ 1990.</p>
+      </div>
+      <div class="fates" role="group" aria-label="Hoặc chọn mệnh">
+        <p>Đã biết mệnh? Chọn luôn:</p>
+        ${MENH.map((m) => `<button type="button" data-menh="${m}" aria-pressed="false"><strong>${m}</strong><small>hợp số ${nums([...soTheoMenh(m).sinh, ...soTheoMenh(m).cung].sort())}</small></button>`).join("")}
+      </div>
+    </div>
+  </section>
+
+  <section class="decoded" id="menhOut" aria-live="polite" hidden>
+    <div class="wrap">
+      <h2 id="menhTitle"></h2>
+      <p class="decoded__note" id="menhNote"></p>
+      <ul class="fate-nums" id="menhNums"></ul>
+      <div class="decoded__stock">
+        <h2 id="menhCount">Đang tìm biển hợp mệnh…</h2>
+        <div class="list" id="menhList"></div>
+        <div class="decoded__btns"><a class="btn btn--line" id="menhAll" hidden></a><a class="btn btn--zalo" id="menhZalo">Nhờ tìm biển hợp mệnh</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="prose">
+    <div class="wrap">
+      <h2>Bảng số hợp theo mệnh</h2>
+      <div class="table"><table><thead><tr><th>Mệnh</th><th>Số tương sinh</th><th>Số cùng mệnh</th><th>Số nên tránh</th></tr></thead><tbody>${MENH.map((m) => { const s = soTheoMenh(m); return `<tr><th>${m}</th><td>${nums(s.sinh)} (${SINH[m]})</td><td>${nums(s.cung)}</td><td>${nums(s.tranh)} (${KHAC[m]})</td></tr>`; }).join("")}</tbody></table></div>
+      <h2>Năm sinh nào thuộc mệnh nào?</h2>
+      <div class="table"><table><thead><tr><th>Mệnh</th><th>Năm sinh âm lịch, từ 1950 đến 2010</th></tr></thead><tbody>${MENH.map((m) => `<tr><th>${m}</th><td>${nums(years(m))}</td></tr>`).join("")}</tbody></table></div>
+    </div>
+    <div class="wrap prose__in">
+      <article><h2>Cách tính biển hợp mệnh</h2><p>Mỗi con số thuộc một hành: ${["Thuỷ", "Thổ", "Mộc", "Kim", "Hoả"].map((h) => `${nums(HANH_SO.flatMap((x, i) => (x === h ? [i] : [])))} thuộc ${h}`).join("; ")}. Trang này coi một biển là hợp mệnh khi có ít nhất ba trong năm số tương sinh hoặc cùng mệnh, và không có số khắc mệnh.</p></article>
+      <article><h2>Vì sao nơi khác tính khác?</h2><p>Có nhiều cách xếp con số vào ngũ hành. Chúng tôi dùng cách xếp cửu cung thường gặp khi chọn biển số; riêng số 0 có nơi xếp vào Thổ thay vì Thuỷ. Nếu bạn có thầy riêng, cứ gửi các số thầy dặn, chúng tôi tìm theo.</p></article>
+      <article><h2>Có nên chọn biển theo mệnh?</h2><p>Đây là quan niệm dân gian, để bạn thêm yên tâm và vui khi cầm lái. Hãy chọn biển bạn thấy dễ nhớ và vừa ngân sách trước, rồi dùng mệnh để cân nhắc giữa vài biển cùng thích.</p></article>
+    </div>
+    <div class="wrap related">
+      <h2>Xem thêm</h2>
+      <div><a href="${DECODE.slug}">${DECODE.name}</a>${PAGES.filter((p) => p.group === "Dạng biển").map((x) => `<a href="${x.slug}">${x.name}</a>`).join("")}</div>
+    </div>
+  </section>`,
+});
+
+/* ====== TRA CỨU PHẠT NGUỘI ====== */
+page({
+  slug: FINE.slug, name: FINE.name, skip: "tra",
+  title: "Tra cứu phạt nguội ô tô, xe máy ở kênh chính thức | Tiên Phong",
+  desc: "Nhập biển số rồi mở đúng kênh tra cứu phạt nguội chính thức: VNeTraffic, trang Cục CSGT, Cục Đăng kiểm. Kèm cách nộp phạt và tránh lừa đảo.",
+  main: `  <section class="lead-in">
+    <div class="wrap lead-in__in">
+      <div>
+        ${crumb(FINE.name)}
+        <h1>Tra cứu phạt nguội</h1>
+        <p>Nhập biển số, chúng tôi chuẩn bị sẵn và đưa bạn đến đúng kênh chính thức. Kết quả do cơ quan nhà nước trả về, website này không lưu biển số của bạn.</p>
+        <form class="search" id="fineForm">
+          <label class="sr" for="fineQ">Biển số xe</label>
+          <input id="fineQ" name="bien" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" maxlength="16" placeholder="Ví dụ: 30K-686.79" />
+          <button class="btn btn--gold" type="submit">Tra cứu</button>
+        </form>
+        <p class="lead__error" id="fineError" role="alert" hidden>Bạn nhập đủ cả biển, ví dụ 30K-686.79 hoặc 29-K1 666.68.</p>
+      </div>
+      <div class="stage" id="stage"></div>
+    </div>
+  </section>
+
+  <section class="decoded" id="tra">
+    <div class="wrap">
+      <h2 id="fineTitle">Tra phạt nguội ở đâu?</h2>
+      <p class="fine__code"><span id="fineCode">Các kênh dưới đây đều miễn phí.</span> <button class="btn btn--line" type="button" id="fineCopy" hidden>Sao chép</button></p>
+      <div class="fine">
+        <article>
+          <h3>Ứng dụng VNeTraffic</h3>
+          <p>Cách nhanh nhất trên điện thoại. Đăng nhập bằng tài khoản định danh mức 2, mục tra cứu vi phạm, nhập biển số.</p>
+          <div><a class="btn btn--gold" id="getAndroid" data-official href="https://play.google.com/store/apps/details?id=com.ots.c08.vnetraffic&amp;hl=vi" target="_blank" rel="noopener">Mở trên Google Play</a><a class="btn btn--gold" id="getIos" data-official href="https://apps.apple.com/vn/app/vnetraffic/id6475181815" target="_blank" rel="noopener">Mở trên App Store</a></div>
+        </article>
+        <article>
+          <h3>Trang của Cục CSGT</h3>
+          <p>Chọn loại xe, dán biển số rồi bấm tra cứu. Trang sẽ yêu cầu bạn xác thực qua VNeTraffic trước khi xem kết quả.</p>
+          <div><a class="btn btn--line" data-official href="https://csgt.bocongan.gov.vn/tra-cuu-phat-nguoi" target="_blank" rel="noopener">Mở trang Cục CSGT</a></div>
+        </article>
+        <article id="fineCar">
+          <h3>Trang của Cục Đăng kiểm</h3>
+          <p>Dành cho ô tô, dùng số tem đăng kiểm. Trang cho biết xe có đang bị cảnh báo do chưa xử lý vi phạm hay không.</p>
+          <div><a class="btn btn--line" data-official href="https://app.vr.org.vn/ptpublic/ThongtinptPublic.aspx" target="_blank" rel="noopener">Mở trang Đăng kiểm</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="prose">
+    <div class="wrap prose__in">
+      <article><h2>Xe có vi phạm thì làm gì?</h2><p>Xem đơn vị giải quyết và số điện thoại ghi trong kết quả rồi liên hệ để được hướng dẫn. Khi đã có quyết định xử phạt, bạn nộp tiền trong 10 ngày kể từ ngày nhận quyết định, trừ khi quyết định ghi thời hạn dài hơn. Nộp chậm bị tính thêm 0,05% mỗi ngày trên số tiền chưa nộp.</p></article>
+      <article><h2>Nộp phạt trên mạng</h2><p>Mở <a href="https://dichvucong.gov.vn/" target="_blank" rel="noopener">Cổng Dịch vụ công Quốc gia</a>, đăng nhập bằng VNeID, chọn Thanh toán trực tuyến, rồi mục nộp phạt vi phạm giao thông. Bạn cần số quyết định hoặc số biên bản.</p></article>
+      <article><h2>Tránh tin nhắn lừa đảo</h2><p>Cục CSGT khuyến cáo không bấm đường link trong tin nhắn báo phạt nguội. Hãy tự mở ứng dụng VNeTraffic để kiểm tra, và không đưa mật khẩu, mã OTP hay thông tin thẻ cho bất kỳ ai.</p></article>
+      <article><h2>Vì sao không hiện kết quả ngay tại đây?</h2><p>Hệ thống của Cục CSGT chỉ cho xem kết quả sau khi xác thực danh tính. Website tư nhân không có quyền truy cập trực tiếp, nên chúng tôi dẫn bạn tới nguồn gốc thay vì đưa kết quả có thể sai hoặc cũ.</p></article>
+      <article><h2>Vừa vi phạm, bao lâu thì có thông báo?</h2><p>Cơ quan công an có 10 ngày kể từ ngày phát hiện để xác minh, gửi thông báo và cập nhật lên hệ thống. Tra chưa thấy hôm nay chưa chắc là không có, bạn nên kiểm tra lại sau đó.</p></article>
+      <article><h2>Sắp mua bán xe?</h2><p>Nên tra phạt nguội trước khi đặt cọc hoặc sang tên để tránh vướng lúc đăng kiểm và làm thủ tục. Xem thêm bài <a href="mua-ban-xe-kem-bien-so-trung-dau-gia">mua bán xe kèm biển trúng đấu giá</a>.</p></article>
+    </div>
+    <div class="wrap"><p class="post__note">Thông tin tổng hợp tính đến ngày ${UPDATED.split("-").reverse().join("/")} từ hướng dẫn của cơ quan công an trên báo chí, có thể thay đổi. Tiên Phong không thu phí và không xử lý phạt nguội thay bạn.</p></div>
+    <div class="wrap related">
+      <h2>Xem thêm</h2>
+      <div><a href="${DECODE.slug}">${DECODE.name}</a><a href="${FATE.slug}">${FATE.name}</a><a href="bien-so-dinh-danh">Biển số định danh là gì</a><a href="mau-bien-so-xe">Ý nghĩa màu biển số xe</a></div>
     </div>
   </section>`,
 });
@@ -249,7 +380,7 @@ page({
   </section>`,
 });
 
-const urls = ["", ...PAGES.map((p) => p.slug), DECODE.slug, BLOG.slug, ...ARTICLES.map((a) => a.slug)];
+const urls = ["", ...PAGES.map((p) => p.slug), DECODE.slug, FATE.slug, FINE.slug, BLOG.slug, ...ARTICLES.map((a) => a.slug)];
 writeFileSync(new URL("sitemap.xml", root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(new URL("robots.txt", root), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 console.log(`Đã tạo ${urls.length - 1} trang, sitemap.xml và robots.txt`);

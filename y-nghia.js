@@ -90,4 +90,37 @@ function soNut(d) {
   return { sum, nut: sum ? sum % 10 || 10 : 0 };
 }
 
-if (typeof module !== "undefined") module.exports = { DIGITS, PHRASES, dichSo, soNut };
+/* ====== MỆNH NGŨ HÀNH ====== */
+// Số thuộc hành theo cách xếp cửu cung, riêng số 0 xếp vào Thuỷ như phần lớn cách xem hiện nay
+const MENH = ["Kim", "Mộc", "Thuỷ", "Hoả", "Thổ"];
+const HANH_SO = ["Thuỷ", "Thuỷ", "Thổ", "Mộc", "Mộc", "Thổ", "Kim", "Kim", "Thổ", "Hoả"];
+const SINH = { Kim: "Thổ", "Mộc": "Thuỷ", "Thuỷ": "Kim", "Hoả": "Mộc", "Thổ": "Hoả" }; // hành sinh ra mệnh
+const KHAC = { Kim: "Hoả", "Mộc": "Kim", "Thuỷ": "Thổ", "Hoả": "Thuỷ", "Thổ": "Mộc" }; // hành khắc mệnh
+const soCuaHanh = (hanh) => HANH_SO.flatMap((h, i) => (h === hanh ? [String(i)] : []));
+
+// Số tương sinh, cùng mệnh và nên tránh của một mệnh
+const soTheoMenh = (menh) => ({ sinh: soCuaHanh(SINH[menh]), cung: soCuaHanh(menh), tranh: soCuaHanh(KHAC[menh]) });
+
+// Đếm số hợp và số khắc trong dãy số của biển
+function diemMenh(d, menh) {
+  const { sinh, cung, tranh } = soTheoMenh(menh);
+  const dem = (list) => [...d].filter((x) => list.includes(x)).length;
+  return { hop: dem(sinh) + dem(cung), khac: dem(tranh) };
+}
+
+// Biển hợp mệnh: ít nhất 3 số hợp và không có số khắc
+const hopMenh = (d) => MENH.filter((m) => { const { hop, khac } = diemMenh(d, m); return hop >= 3 && !khac; });
+
+// Năm âm lịch sang can chi và mệnh (nạp âm)
+const NAP_AM = ["Hải Trung Kim", "Lư Trung Hoả", "Đại Lâm Mộc", "Lộ Bàng Thổ", "Kiếm Phong Kim", "Sơn Đầu Hoả", "Giản Hạ Thuỷ", "Thành Đầu Thổ", "Bạch Lạp Kim", "Dương Liễu Mộc",
+  "Tuyền Trung Thuỷ", "Ốc Thượng Thổ", "Tích Lịch Hoả", "Tùng Bách Mộc", "Trường Lưu Thuỷ", "Sa Trung Kim", "Sơn Hạ Hoả", "Bình Địa Mộc", "Bích Thượng Thổ", "Kim Bạch Kim",
+  "Phú Đăng Hoả", "Thiên Hà Thuỷ", "Đại Trạch Thổ", "Thoa Xuyến Kim", "Tang Đố Mộc", "Đại Khê Thuỷ", "Sa Trung Thổ", "Thiên Thượng Hoả", "Thạch Lựu Mộc", "Đại Hải Thuỷ"];
+const CAN = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
+const CHI = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+function menhCuaNam(nam) {
+  const i = (((nam - 1984) % 60) + 60) % 60; // 1984 là năm Giáp Tý
+  const napAm = NAP_AM[i >> 1];
+  return { tuoi: `${CAN[i % 10]} ${CHI[i % 12]}`, napAm, menh: napAm.split(" ").pop() };
+}
+
+if (typeof module !== "undefined") module.exports = { DIGITS, PHRASES, dichSo, soNut, MENH, HANH_SO, SINH, KHAC, soTheoMenh, diemMenh, hopMenh, menhCuaNam };
