@@ -205,37 +205,38 @@ function showNotice(html) {
 }
 
 /* ====== BIỂN GẮN TRÊN XE Ở ĐẦU TRANG ====== */
+const cars = [1, 2, 3, 4, 5].map((n) => document.querySelector(`#show .car--${n} .car__plate`));
 let picks = [];
-let pickAt = 0;
+let pickAt = 0; // số lần đã gắn biển, dùng để biết xe và biển kế tiếp
 
-function showPick(i) {
-  pickAt = i;
-  const p = picks[i];
-  const btn = $("showPlate");
+function mountPlate(btn, p) {
   btn.innerHTML = plateHTML(p);
   btn.dataset.view = p.plate;
-  btn.setAttribute("aria-label", `Xem chi tiết biển ${p.plate}`);
+  btn.setAttribute("aria-label", `Xem chi tiết biển ${p.plate}, ${priceText(p)}`);
+  btn.hidden = false;
   btn.classList.remove("on");
   void btn.offsetWidth; // chạy lại hiệu ứng gắn biển
   btn.classList.add("on");
-  $("showInfo").innerHTML = `${esc(p.beauty)} · ${esc(p.region)} · <b>${esc(priceText(p))}</b>`;
-  [...$("showThumbs").children].forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+}
+
+function nextPlate() {
+  mountPlate(cars[pickAt % cars.length], picks[pickAt % picks.length]);
+  pickAt++;
 }
 
 function renderShow() {
-  // Biển ô tô hiếm nhất trước, mỗi đầu biển tối đa 2 để đa dạng
+  // Biển ô tô hiếm nhất trước, mỗi đầu biển tối đa 3 để đa dạng
   const rank = Object.keys(BEAUTY);
   const perHead = {};
   picks = DATA.filter((p) => p.vehicle === "Ô tô")
     .sort((a, b) => rank.indexOf(a.beauty) - rank.indexOf(b.beauty) || b.price - a.price)
-    .filter((p) => (perHead[p.head] = (perHead[p.head] || 0) + 1) <= 2)
-    .slice(0, 5);
-  $("showPlate").hidden = $("showPick").hidden = !picks.length;
+    .filter((p) => (perHead[p.head] = (perHead[p.head] || 0) + 1) <= 3)
+    .slice(0, 16);
+  $("showNote").hidden = !picks.length;
+  pickAt = 0;
   if (!picks.length) return;
-  $("showThumbs").innerHTML = picks
-    .map((p, i) => `<button type="button" data-pick="${i}" aria-label="Xem biển ${esc(p.plate)} trên xe">${plateHTML(p)}</button>`)
-    .join("");
-  showPick(0);
+  for (let i = 0; i < Math.min(cars.length, picks.length); i++) nextPlate();
+  $("tilePlate").innerHTML = plateHTML(picks[picks.length - 1]);
 }
 
 function renderMotoTile() {
@@ -245,10 +246,10 @@ function renderMotoTile() {
     .slice(0, 2).map(plateHTML).join("");
 }
 
-let autoplay = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+const autoplay = !matchMedia("(prefers-reduced-motion:reduce)").matches;
 setInterval(() => {
-  if (autoplay && picks.length > 1 && !document.hidden && !$("show").matches(":hover,:focus-within")) showPick((pickAt + 1) % picks.length);
-}, 4000);
+  if (autoplay && picks.length > cars.length && !document.hidden && !$("show").matches(":hover,:focus-within")) nextPlate();
+}, 3500);
 
 /* ====== TÌM & LỌC ====== */
 const oneOf = (values) => (p, set) => values(p).some((v) => set.has(v));
@@ -379,6 +380,10 @@ function openPlate(plate) {
   const p = DATA.find((x) => x.plate === plate);
   if (!p) return false;
   $("mPlate").innerHTML = plateHTML(p);
+  // Mỗi biển luôn đi với một mẫu xe cố định
+  const n = [...p.serial].reduce((sum, d) => sum + (Number(d) || 0), 0) % cars.length + 1;
+  $("mCar").className = `car car--${n}`;
+  $("mCar").firstElementChild.src = `assets/xe-${n}.webp`;
   $("modal").classList.toggle("modal--car", p.vehicle !== "Xe máy");
   $("mTitle").textContent = `Biển số ${p.plate}`;
   $("mPrice").textContent = priceText(p);
@@ -521,12 +526,11 @@ document.addEventListener("click", (e) => {
   else if (e.target.closest("[data-request]")) goLead([$("q").value.trim(), ...Object.keys(GROUPS).flatMap((g) => [...picked[g]].map((v) => labelOf(g, v)))].filter(Boolean).join(", ").slice(0, 60));
 });
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-opt],[data-find],[data-quick],[data-pick]");
+  const b = e.target.closest("[data-opt],[data-find],[data-quick]");
   if (!b) return;
   if (b.dataset.opt) toggle(b.dataset.opt);
   else if (b.dataset.find) find(b.dataset.find);
-  else if (b.dataset.quick) find("", b.dataset.quick);
-  else { autoplay = false; showPick(Number(b.dataset.pick)); }
+  else find("", b.dataset.quick);
 });
 $("heroForm").addEventListener("submit", (e) => {
   e.preventDefault();
