@@ -28,6 +28,11 @@ const post = (a, tag = "h3") => `<a class="post-card" href="${a.slug}">${art(a)}
 let home = readFileSync(new URL("index.html", root), "utf8");
 home = home.replace(/<!-- links -->[\s\S]*?<!-- \/links -->/, `<!-- links -->${links}\n    <!-- /links -->`);
 home = home.replace(/<!-- posts -->[\s\S]*?<!-- \/posts -->/, `<!-- posts -->\n${ARTICLES.slice(0, 3).map((a) => `        ${post(a)}`).join("\n")}\n        <!-- /posts -->`);
+// Bảng "Loại biển" ở đầu trang và danh sách trong menu
+const byGroup = (g) => `<div><b>${g}</b>${PAGES.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`;
+const kinds = [...new Set(PAGES.map((p) => p.group))].map(byGroup).join("");
+home = home.replace(/<!-- kinds -->[\s\S]*?<!-- \/kinds -->/, `<!-- kinds -->${kinds}<!-- /kinds -->`);
+home = home.replace(/<!-- menu -->[\s\S]*?<!-- \/menu -->/, `<!-- menu -->${kinds}<div><b>Bài viết</b>${ARTICLES.map((a) => `<a href="${a.slug}">${a.name}</a>`).join("")}</div><!-- /menu -->`);
 writeFileSync(new URL("index.html", root), home);
 
 const cut = (from, to) => {
@@ -36,7 +41,7 @@ const cut = (from, to) => {
   return home.slice(i, j + to.length);
 };
 // Liên kết tới các mục chỉ có ở trang chủ
-const local = (html, keep) => html.replace(/href="#(top|kho|bangiao|dichvu|hoidap)"/g, (m, id) => (keep.includes(id) ? m : `href="./${id === "top" ? "" : `#${id}`}"`));
+const local = (html) => html.replace(/href="#(top|kho|bangiao|dichvu|hoidap)"/g, (m, id) => `href="./${id === "top" ? "" : `#${id}`}"`);
 
 const head = cut("<head>", "</head>");
 const header = cut('<header class="topbar">', "</header>");
@@ -44,7 +49,7 @@ const stock = cut('<section class="stock"', "</section>");
 const contact = cut('<section class="contact"', "</section>");
 const tail = home.slice(home.indexOf('<footer class="footer">'));
 
-function page({ slug, title, desc, name, skip, main, scope, keep, parent, ld = [] }) {
+function page({ slug, title, desc, name, skip, main, scope, parent, ld = [] }) {
   const url = SITE + slug;
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE },
@@ -66,7 +71,7 @@ ${h}
 <body id="top"${scope ? ` data-scope="${scope}"` : ""}>
 <a class="skip" href="#${skip}">Đến nội dung chính</a>
 
-${local(header, keep)}
+${here(local(header), slug, parent)}
 
 <main>
 ${main}
@@ -74,8 +79,15 @@ ${main}
   ${contact}
 </main>
 
-${local(tail, keep)}`);
+${here(local(tail), slug, parent)}`);
 }
+
+// Đánh dấu trang đang xem; bài viết thì đánh dấu cả mục Kinh nghiệm
+const here = (html, slug, parent) => {
+  const clean = html.replace(/ aria-current="page"/g, "");
+  const mark = (h, s, v) => h.replaceAll(`<a href="${s}">`, `<a href="${s}" aria-current="${v}">`);
+  return parent ? mark(mark(clean, slug, "page"), parent.slug, "true") : mark(clean, slug, "page");
+};
 
 const crumb = (name, parent) => `<nav class="crumb" aria-label="Đường dẫn"><a href="./">Trang chủ</a> <span aria-hidden="true">›</span> ${parent ? `<a href="${parent.slug}">${parent.name}</a> <span aria-hidden="true">›</span> ` : ""}<span aria-current="page">${name}</span></nav>`;
 
@@ -84,7 +96,7 @@ const READ = { "Dạng biển": "cac-dang-bien-so-dep", "Loại xe": "chon-bien-
 for (const p of PAGES) {
   const related = [...PAGES.filter((x) => x !== p && x.group === p.group), ...PAGES.filter((x) => x.group !== p.group)].slice(0, 6);
   page({
-    ...p, skip: "kho", keep: ["kho"],
+    ...p, skip: "kho",
     main: `  <section class="lead-in">
     <div class="wrap lead-in__in">
       <div>
@@ -114,7 +126,7 @@ ${p.body.map(([h, ps]) => `      <article><h2>${h}</h2>${ps.map((t) => `<p>${t}<
 
 const twos = Object.entries(PHRASES).sort(([a], [b]) => b.length - a.length || a.localeCompare(b));
 page({
-  slug: DECODE.slug, name: DECODE.name, skip: "dich", keep: [],
+  slug: DECODE.slug, name: DECODE.name, skip: "dich",
   title: "Dịch biển số xe: ý nghĩa con số, số nút | Tiên Phong",
   desc: "Nhập biển số ô tô, xe máy để xem ý nghĩa theo cách đọc dân gian, dạng biển, tổng số nút và các biển tương tự đang có trong kho.",
   main: `  <section class="lead-in" id="dich">
@@ -185,7 +197,7 @@ for (const a of ARTICLES) {
   const next = [...others.slice(at), ...others.slice(0, at)].slice(0, 3);
   const parts = a.legal ? [...a.body, ["Căn cứ pháp lý", `<ul>${a.legal.map((x) => `<li>${x}</li>`).join("")}</ul><p class="post__note">Nội dung tổng hợp theo quy định tính đến ngày ${day}, để bạn tham khảo. Quy định có thể thay đổi, hãy hỏi cơ quan đăng ký xe nơi bạn làm thủ tục trước khi quyết định.</p>`]] : a.body;
   page({
-    ...a, skip: "bai", keep: [], parent: BLOG,
+    ...a, skip: "bai", parent: BLOG,
     ld: [{ "@context": "https://schema.org", "@type": "Article", headline: a.h1, description: a.desc, inLanguage: "vi", datePublished: UPDATED, dateModified: UPDATED, image: `${SITE}assets/og-image.jpg`, author: org, publisher: org, mainEntityOfPage: SITE + a.slug }],
     main: `  <section class="lead-in">
     <div class="wrap lead-in__in">
@@ -221,7 +233,7 @@ ${parts.map(([h, html], i) => `        <h2 id="muc-${i + 1}">${h}</h2>\n        
   });
 }
 page({
-  slug: BLOG.slug, name: BLOG.name, skip: "bai", keep: [],
+  slug: BLOG.slug, name: BLOG.name, skip: "bai",
   title: "Kinh nghiệm chọn và mua bán biển số xe đẹp | Tiên Phong",
   desc: "Các dạng biển đẹp, ký hiệu tỉnh thành, biển số định danh, đấu giá và sang tên xe kèm biển: viết ngắn gọn, có căn cứ rõ ràng.",
   main: `  <section class="lead-in lead-in--slim">

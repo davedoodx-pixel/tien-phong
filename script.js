@@ -12,7 +12,7 @@ const ZALO_URL = "https://zalo.me/0396298999";
 // Để trống: biểu mẫu soạn sẵn tin nhắn và mở Zalo cho khách gửi.
 const LEAD_ENDPOINT = "";
 
-const PAGE_SIZE = 24;
+const PAGE_SIZE = matchMedia("(min-width:961px)").matches ? 36 : 24;
 
 /* ====== TIỆN ÍCH ====== */
 const $ = (id) => document.getElementById(id);
@@ -570,7 +570,7 @@ function renderTags() {
   $("tags").innerHTML = tags.map(([k, t]) => `<button type="button" data-opt="${esc(k)}" aria-label="Bỏ lọc ${esc(t)}">${esc(t)} ×</button>`).join("") +
     (tags.length > 1 ? `<button type="button" data-reset>Xoá tất cả</button>` : "");
   $("tags").hidden = !tags.length;
-  $("filtersOpen").textContent = tags.length ? `Bộ lọc (${tags.length})` : "Bộ lọc";
+  $("filtersText").textContent = tags.length ? `Bộ lọc (${tags.length})` : "Bộ lọc";
 }
 
 // Lưu bộ lọc vào địa chỉ trang để khách gửi link hoặc tải lại không bị mất
@@ -610,11 +610,13 @@ function apply() {
 
   visible = PAGE_SIZE;
   $("count").textContent = shown.length === POOL.length ? `${POOL.length} biển` : `${shown.length} trong ${POOL.length} biển`;
+  $("qClear").hidden = !$("q").value;
   $("filtersGo").textContent = shown.length ? `Xem ${shown.length} biển` : "Không có biển phù hợp";
   renderGroups(match);
   renderTags();
   renderList();
   saveURL();
+  if (!$("filters").hidden) pinFinder(); // danh sách vừa đổi: quay về đầu kết quả, thanh tìm kiếm vẫn ở trên cùng
   showNotice(shown.length ? "" : `<p>Kho chưa có biển khớp với lựa chọn của bạn. Để lại yêu cầu, chúng tôi tìm giúp.</p>
     <button class="btn btn--gold" type="button" data-request>Gửi yêu cầu tìm biển</button>
     <button class="btn btn--line" type="button" data-reset>Xoá lọc</button>`);
@@ -638,10 +640,100 @@ function find(q, key) {
   $("q").value = q;
   if (key) toggle(key);
   else apply();
-  $("kho").scrollIntoView();
+  showResults();
+}
+
+/* ====== THANH TÌM KIẾM & BẢNG LỌC ====== */
+// Thanh tìm kiếm dính dưới đầu trang. Bảng lọc bật ra khi bấm vào ô tìm hoặc nút Bộ lọc,
+// và tự ẩn khi bấm tìm, bấm ra ngoài hoặc nhấn Esc.
+const root = document.documentElement;
+const small = matchMedia("(max-width:640px)");
+const setBar = (hide) => root.classList.toggle("bar-off", hide);
+
+function pinFinder() {
+  const bar = document.querySelector(".topbar");
+  const top = root.classList.contains("bar-off") ? parseFloat(getComputedStyle(bar).paddingTop) : bar.offsetHeight;
+  scrollTo({ top: $("loc").parentElement.querySelector("h2").getBoundingClientRect().bottom + scrollY - top + 1, behavior: "instant" });
+}
+
+function openFinder(focusQ) {
+  if ($("filters").hidden) {
+    $("filters").hidden = false;
+    $("loc").classList.add("open");
+    root.classList.add("finding");
+    $("filtersOpen").setAttribute("aria-expanded", true);
+    if (small.matches) setBar(true); // nhường chỗ cho bảng lọc trên điện thoại
+    // Chưa cuộn tới kho thì đưa thanh tìm kiếm lên trên cùng
+    if ($("results").getBoundingClientRect().top > $("loc").offsetHeight) pinFinder();
+    $("filters").scrollTop = 0;
+  }
+  if (focusQ) $("q").focus({ preventScroll: true });
+}
+
+function closeFinder() {
+  if (!$("filters") || $("filters").hidden) return;
+  $("filters").hidden = true;
+  $("loc").classList.remove("open");
+  root.classList.remove("finding");
+  $("filtersOpen").setAttribute("aria-expanded", false);
+}
+
+function showResults() {
+  closeFinder();
+  clearTimeout(apply.t);
+  document.activeElement?.blur(); // đóng bàn phím điện thoại
+  pinFinder();
+}
+
+// Bàn phím điện thoại đang mở: thu bảng lọc lại để không bị che nút xem kết quả
+window.visualViewport?.addEventListener("resize", () => {
+  const v = visualViewport;
+  if (v.scale === 1 && v.height < innerHeight - 100) root.style.setProperty("--vh", `${v.height}px`);
+  else root.style.removeProperty("--vh");
+});
+
+// Điện thoại: cuộn xuống thì ẩn đầu trang cho rộng, cuộn lên thì hiện lại
+let lastY = scrollY;
+addEventListener("scroll", () => {
+  const y = scrollY, move = y - lastY;
+  $("toTop").hidden = y < innerHeight * 1.5;
+  if (Math.abs(move) < 8) return;
+  lastY = y;
+  if (!root.classList.contains("finding")) setBar(small.matches && move > 0 && y > 240);
+}, { passive: true });
+$("toTop").addEventListener("click", () => scrollTo({ top: 0 }));
+
+/* ====== BIỂN VỪA XEM ====== */
+const SEEN_KEY = "tienphong.bien-vua-xem";
+const readSeen = () => {
+  try {
+    const list = JSON.parse(localStorage.getItem(SEEN_KEY));
+    return Array.isArray(list) ? list.filter((x) => typeof x === "string") : [];
+  } catch { return []; }
+};
+let seen = readSeen();
+
+function renderSeen() {
+  if (!$("recent")) return;
+  const list = seen.map((s) => DATA.find((p) => p.plate === s)).filter(Boolean);
+  $("recent").hidden = !list.length;
+  $("recentList").innerHTML = list.map((x) => `<button type="button" data-view="${esc(x.plate)}" aria-label="Xem lại biển ${esc(x.plate)}, ${esc(priceText(x))}">${plateHTML(x)}<b>${esc(priceText(x))}</b></button>`).join("");
+}
+
+function addSeen(plate) {
+  seen = [plate, ...readSeen().filter((s) => s !== plate)].slice(0, 8);
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch { /* chế độ riêng tư: chỉ nhớ tới khi đóng trang */ }
+  renderSeen();
 }
 
 /* ====== CHI TIẾT ====== */
+// Chuyển sang biển trước, biển sau trong danh sách đang xem
+let stepAt = -1;
+function step(by) {
+  const p = shown[stepAt + by];
+  if (stepAt >= 0 && p) openPlate(p.plate);
+}
+
 function openPlate(plate) {
   const p = DATA.find((x) => x.plate === plate);
   if (!p) return false;
@@ -649,6 +741,10 @@ function openPlate(plate) {
   $("mPlate").innerHTML = moto ? "" : plateHTML(p);
   $("mBike").innerHTML = moto ? bikeHTML(p) : "";
   $("modal").classList.toggle("modal--moto", moto);
+  stepAt = shown.indexOf(p);
+  $("mPrev").hidden = stepAt < 1;
+  $("mNext").hidden = stepAt < 0 || stepAt >= shown.length - 1;
+  addSeen(p.plate);
   $("mTitle").textContent = `Biển số ${p.plate}`;
   $("mPrice").textContent = priceText(p);
   $("mMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Đặc điểm", BEAUTY[p.beauty][1]], ["Loại biển", p.vehicle], ["Tỉnh thành", p.region]]
@@ -679,7 +775,7 @@ function openFromHash() {
 
 /* ====== ĐỂ LẠI THÔNG TIN ====== */
 function goLead(plate) {
-  ["modal", "savedBox"].forEach((id) => $(id).open && $(id).close());
+  ["modal", "savedBox", "callBox", "menu"].forEach((id) => $(id).open && $(id).close());
   if (plate) $("leadPlate").value = plate;
   $("lienhe").scrollIntoView();
   $("leadName").focus({ preventScroll: true });
@@ -777,7 +873,9 @@ async function load() {
     });
     apply();
     renderSaved();
+    renderSeen();
     openFromHash();
+    if (list && location.hash === "#loc") openFinder();
   } catch (err) {
     console.error(err);
     if (!list) return;
@@ -823,33 +921,67 @@ $("heroForm")?.addEventListener("submit", (e) => {
   find($("heroQ").value.trim());
 });
 if ($("list")) {
-  $("searchForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    apply();
-    $("q").blur(); // đóng bàn phím điện thoại
-  });
+  $("searchForm").addEventListener("submit", (e) => { e.preventDefault(); apply(); showResults(); });
   $("q").addEventListener("input", () => {
+    openFinder();
+    $("qClear").hidden = !$("q").value;
     clearTimeout(apply.t);
     apply.t = setTimeout(apply, 200);
   });
+  $("q").addEventListener("click", () => openFinder());
+  $("q").addEventListener("focus", (e) => e.target.matches(":focus-visible") && openFinder());
+  $("qClear").addEventListener("click", () => { $("q").value = ""; apply(); $("q").focus({ preventScroll: true }); });
   $("sort").addEventListener("change", apply);
   $("more").addEventListener("click", () => { visible += PAGE_SIZE; renderList(); });
-  $("filtersOpen").addEventListener("click", () => $("filters").showModal());
-  $("filtersX").addEventListener("click", () => $("filters").close());
-  $("filtersGo").addEventListener("click", () => {
-    $("filters").close();
-    $("kho").scrollIntoView();
+  $("filtersOpen").addEventListener("click", () => ($("filters").hidden ? openFinder() : closeFinder()));
+  $("filtersGo").addEventListener("click", showResults);
+  // Bấm vào lớp nền mờ hoặc chỗ khác trên trang
+  document.addEventListener("pointerdown", (e) => { if (e.target === $("loc") || !$("loc").contains(e.target)) closeFinder(); });
+  $("loc").addEventListener("focusout", (e) => { if (e.relatedTarget && !$("loc").contains(e.relatedTarget)) closeFinder(); });
+  $("loc").addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || $("filters").hidden) return;
+    e.preventDefault();
+    closeFinder();
+    $("filtersOpen").focus({ preventScroll: true });
   });
-  matchMedia("(min-width:961px)").addEventListener("change", (e) => { if (e.matches && $("filters").open) $("filters").close(); });
 }
 
-// Bộ lọc: cột bên trái trên máy tính, bảng trượt từ dưới lên trên điện thoại
 const closeOnBackdrop = (dlg) => dlg.addEventListener("click", (e) => {
   const r = dlg.getBoundingClientRect();
   if (dlg.open && e.target === dlg && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) dlg.close();
 });
-$("dockCall").addEventListener("click", () => $("callBox").showModal());
+
+/* ====== MENU & LIÊN HỆ ====== */
+$("menuOpen").addEventListener("click", () => $("menu").showModal());
+$("menuX").addEventListener("click", () => $("menu").close());
+$("menu").addEventListener("click", (e) => e.target.closest("a") && $("menu").close());
+const showKinds = (open) => { $("kinds").hidden = !open; $("kindsOpen").setAttribute("aria-expanded", open); };
+$("kindsOpen").addEventListener("click", () => showKinds($("kinds").hidden));
+document.addEventListener("pointerdown", (e) => e.target.closest(".kinds") || showKinds(false));
+document.querySelector(".kinds").addEventListener("focusout", (e) => e.relatedTarget && !e.relatedTarget.closest(".kinds") && showKinds(false));
+document.querySelector(".kinds").addEventListener("keydown", (e) => { if (e.key === "Escape") { showKinds(false); $("kindsOpen").focus(); } });
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-contact]")) {
+    if ($("menu").open) $("menu").close();
+    $("callBox").showModal();
+  }
+  // Nút Lọc biển: trang có kho thì mở bảng lọc tại chỗ, trang khác thì sang trang chủ
+  if (e.target.closest("[data-filter]") && $("list")) { e.preventDefault(); openFinder(); }
+});
 $("callX").addEventListener("click", () => $("callBox").close());
+$("callLead").addEventListener("click", () => goLead());
+
+$("mPrev").addEventListener("click", () => step(-1));
+$("mNext").addEventListener("click", () => step(1));
+$("modal").addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+// Vuốt ngang trên hình để chuyển biển
+let touchX = null;
+const pic = document.querySelector(".modal__plate");
+pic.addEventListener("touchstart", (e) => { touchX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+pic.addEventListener("touchend", (e) => {
+  const dx = touchX === null ? 0 : e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+});
 $("savedOpen").addEventListener("click", () => { saved = readSaved(); renderSaved(); $("savedBox").showModal(); });
 $("savedX").addEventListener("click", () => $("savedBox").close());
 $("savedLead").addEventListener("click", () => goLead(savedPlates().map((p) => p.plate).join(", ")));
@@ -857,7 +989,7 @@ $("shareX").addEventListener("click", () => $("shareBox").close());
 $("shareSend").addEventListener("click", () => {
   navigator.share({ files: [shareFile] }).catch((err) => { if (err.name !== "AbortError") toast("Máy chưa chia sẻ được, bạn bấm Tải ảnh nhé."); });
 });
-["filters", "callBox", "modal", "savedBox", "shareBox"].forEach((id) => $(id) && closeOnBackdrop($(id)));
+["menu", "callBox", "modal", "savedBox", "shareBox"].forEach((id) => $(id) && closeOnBackdrop($(id)));
 
 $("leadForm").addEventListener("submit", submitLead);
 
