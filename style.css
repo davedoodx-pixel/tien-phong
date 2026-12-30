@@ -753,3 +753,12 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
   .compare .plate{font-size:clamp(14px,4.2vw,26px)}
   .compare td>b{font-size:18px}
 }
+
+/* Lưu, tạo ảnh cho cả nhóm đang lọc */
+.bulk{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.bulk[hidden],.share__step[hidden]{display:none}
+.share__step{display:flex;align-items:center;justify-content:center;gap:18px;font-weight:600}
+.share__step button{width:46px;height:46px;border:1px solid #665742;border-radius:50%;background:none;color:var(--gold-hi);font-size:26px;line-height:1;cursor:pointer}
+.share__step button:hover{border-color:var(--gold)}
+.compare__pick{max-height:236px;overflow-y:auto}
+@media (max-width:760px){.bulk .btn{flex:1 1 auto}}
