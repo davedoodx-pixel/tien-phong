@@ -1,463 +1,419 @@
-/***********************
- * TIÊN PHONG - (CLEAN PRO)
- * - Load data from Google Sheet (TSV/CSV)
- * - Auto set beauty from digits (no beauty column needed)
- * - Filters / Sort / Hide sold
- * - Detail modal + share link (#plate=...)
- * - Zalo one tap (prefill)
- * - Back to top
- ************************/
+/* TIÊN PHONG – kho biển số đẹp
+   Dữ liệu lấy từ Google Sheet (cột "Biển số" và "Giá khách", đơn vị triệu đồng). */
+"use strict";
 
 /* ====== CẤU HÌNH ====== */
 const SHEET_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQGJYtpEuCETMz-ZDWaOAqComosxmBY3-FcfIgcP8Vo9g6ZehiCJZjquF_CkgLKLUary2_uaYW8ctT_/pub?output=csv";
+const PHONE = "0396298999";
+const ZALO_URL = `https://zalo.me/${PHONE}`;
 
-const ZALO_PHONE = "0396298999";
-const ZALO_BASE  = `https://zalo.me/${ZALO_PHONE}`;
-const HOTLINE    = "0396298999";
+// Dán link Apps Script (…/exec) vào đây để thông tin khách tự lưu vào Google Sheet.
+// Xem hướng dẫn trong google-apps-script/lead-form.gs.
+// Để trống: biểu mẫu soạn sẵn tin nhắn và mở Zalo cho khách gửi.
+const LEAD_ENDPOINT = "";
 
-/* ====== DOM HELPERS ====== */
+const PAGE_SIZE = 24;
+
+/* ====== TIỆN ÍCH ====== */
 const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const searchKey = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9*]/g, "");
 
-function normalize(s){
-  return (s || "")
-    .toString().trim().toLowerCase()
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function toast(text) {
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.add("on");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove("on"), 3500);
 }
 
-function digitsOnly(plate){
-  return (plate || "").replace(/\D/g, "");
-}
-function normalizeSearch(str) {
-  return (str || "")
-    .toLowerCase()              // bỏ hoa thường
-    .replace(/[^a-z0-9]/g, "");  // xoá toàn bộ ký tự đặc biệt
-}
-/* ====== REGION RULE ====== */
-function detectRegion(plate){
-  if (plate.startsWith("98") || plate.startsWith("99")) return "Bắc Ninh";
-  if (plate.startsWith("30") || plate.startsWith("29")) return "Hà Nội";
-  if (plate.startsWith("50") || plate.startsWith("51")) return "TP HCM";
-  return "Khác";
-}
-function detectVehicle(plate){
-  plate = plate.trim().toUpperCase();
-
-  const prefix = plate.split("-")[0].trim();
-  const letters = prefix.slice(2).replace(/[^A-Z]/g, "");
-
-  if (letters.length === 2) return "Xe máy";
-
-  return "Ô tô";
-}
-/* ====== BEAUTY AUTO ====== */
-function beautyFromDigits(d){
-  if (/(\d)\1{4}/.test(d)) return "Ngũ quý";
-  if (/(\d)\1{3}/.test(d)) return "Tứ quý";
-  if (/(\d)\1{2}/.test(d)) return "Tam hoa";
-  if (/(01234|12345|23456|34567|45678|56789)/.test(d)) return "Sảnh tiến";
-  if (/(68|86)/.test(d)) return "Lộc phát";
-  if (/(39|79)/.test(d)) return "Thần tài";
-  if (/(\d)(\d)\2\1/.test(d)) return "Gánh";
-  return "Độc lạ";
-}
-
-function beautyDesc(beauty){
-  const map = {
-    "Ngũ quý": "5 số giống nhau (độ hiếm cao).",
-    "Tứ quý": "4 số giống nhau, rất dễ nhớ.",
-    "Tam hoa": "3 số giống nhau, đẹp và cân đối.",
-    "Sảnh tiến": "Dãy số tiến (12345, 56789…).",
-    "Lộc phát": "Có 68/86 (lộc phát).",
-    "Thần tài": "Có 39/79 (thần tài).",
-    "Gánh": "Dạng đối xứng ABBA (cân đối).",
-    "Độc lạ": "Dạng đẹp theo gu riêng, dễ tạo dấu ấn."
-  };
-  return map[beauty] || "Dạng đẹp theo gu riêng.";
-}
-
-function priceByBeauty(beauty){
-  switch (beauty) {
-    case "Ngũ quý": return 650;
-    case "Tứ quý":  return 420;
-    case "Tam hoa": return 260;
-    case "Sảnh tiến": return 230;
-    case "Thần tài": return 190;
-    case "Lộc phát": return 180;
-    case "Gánh": return 160;
-    default: return 140;
-  }
-}
-
-// ưu tiên giá sheet, thiếu thì fallback theo beauty
-function getPriceMillion(p){
-  const sheetPrice = Number(p.priceMillion || 0);
-  if (sheetPrice > 0) return sheetPrice;
-  return priceByBeauty(p.beauty);
-}
-
-/* ====== GOOGLE SHEET LOAD ====== */
-async function fetchText(url){
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error("Không tải được dữ liệu Google Sheet");
-  return await res.text();
-}
-
-// Tự nhận biết TSV hoặc CSV
-function parseTable(text){
-  const raw = (text || "").trim();
-  if (!raw) return [];
-
-  const lines = raw.split(/\r?\n/);
-  const delimiter = lines[0].includes("\t") ? "\t" : ",";
-
-  const headers = lines[0].split(delimiter).map(s => s.trim());
-  const rows = [];
-
-  for (let i = 1; i < lines.length; i++){
-    const cols = lines[i].split(delimiter).map(s => (s ?? "").trim());
-    const obj = {};
-    headers.forEach((h, idx) => obj[h] = cols[idx] ?? "");
-    rows.push(obj);
-  }
-
-  return rows;
-}
-
-function normalizePlate(plate){
-  // chuẩn hoá đơn giản: bỏ khoảng trắng, viết hoa, thêm dấu - nếu thiếu
-  let s = (plate || "").trim().toUpperCase().replace(/\s+/g, "");
-  // dạng 30M933.89 => 30M-933.89
-  const m = s.match(/^([0-9]{2}[A-Z]{1,3})(\d{3}\.\d{2})$/);
-  if (m) s = `${m[1]}-${m[2]}`;
-  return s;
-}
-
-function isPlate(s){
-  return /^[0-9]{2}[A-Z]{1,3}-\d{3}\.\d{2}$/.test(s);
-}
-
-async function loadFromSheet(){
-  const text = await fetchText(SHEET_URL);
-  const rows = parseTable(text);
-
-  // map sheet rows => items
-  const items = rows
-.map(r => {
-  const plate = normalizePlate(r["Biển số"]);
-  if (!plate || !isPlate(plate)) return null;
-
-  const digits = digitsOnly(plate);
-  const beauty = beautyFromDigits(digits);
-  const region = detectRegion(plate);
-  const priceMillion = Number(r["Giá khách"] || 0);
-
-  return {
-    plate,
-    digits,
-    beauty,
-    region,
-    vehicle: detectVehicle(plate),
-    priceMillion,
-    sold: false
-  };
-})
-    .filter(Boolean);
-
-  // loại trùng theo plate (plate cuối cùng sẽ đè)
-  const map = new Map();
-  items.forEach(p => map.set(p.plate, p));
-  return Array.from(map.values());
-}
-
-/* ====== ZALO ONE TAP ====== */
-function setZaloOneTap(text){
-  const a = $("zaloOneTap");
-  if (!a) return;
-  a.href = `${ZALO_BASE}?text=${encodeURIComponent(text)}`;
-}
-
-// khi chạm vào card: cập nhật “zalo 1 chạm” theo biển đó
-function updateOneTapForPlate(p){
-  const price = getPriceMillion(p);
-  const priceText = price > 0 ? `${price} triệu` : "Liên hệ";
-  const msg = `Mình quan tâm biển ${p.plate} (${priceText}). Cho mình xin tư vấn giúp ạ.`;
-  setZaloOneTap(msg);
-}
-
-/* ====== MODAL ====== */
-function openModal(p){
-  $("mPlate").textContent = p.plate;
-  $("mMeta").textContent = `${p.region} • ${p.vehicle} • ${p.beauty}`;
-
-  const price = getPriceMillion(p);
-  $("mPrice").textContent = price > 0 ? `${price} triệu` : "Liên hệ";
-
-  $("mDesc").textContent = `${beautyDesc(p.beauty)} ${p.sold ? "Biển này đã bán." : "Biển này đang còn hàng, bạn có thể liên hệ để giữ chỗ."}`;
-
-  const badges = [];
-  badges.push(p.sold
-    ? `<span class="badge badge--sold">ĐÃ BÁN</span>`
-    : `<span class="badge badge--available">CÒN HÀNG</span>`);
-  badges.push(`<span class="badge badge--available">${p.beauty}</span>`);
-  $("mBadges").innerHTML = badges.join("");
-
-  // nút chat zalo trong modal
-  const msg = `Mình quan tâm biển ${p.plate}. Cho mình xin giá & tư vấn giúp ạ.`;
-  $("mZalo").href = `${ZALO_BASE}?text=${encodeURIComponent(msg)}`;
-
-  // hash share
-  const hash = `#plate=${encodeURIComponent(p.plate)}`;
-  history.replaceState(null, "", hash);
-
-  $("mCopy").onclick = async () => {
-    const url = location.href;
-    try{
-      await navigator.clipboard.writeText(url);
-      alert("Đã copy link: " + url);
-    }catch{
-      alert("Copy không được. Link: " + url);
-    }
-  };
-
-  $("modal").classList.remove("hidden");
-
-  // cập nhật one tap theo biển đang xem
-  updateOneTapForPlate(p);
-}
-
-function closeModal(){
-  $("modal").classList.add("hidden");
-  if (location.hash.startsWith("#plate=")) history.replaceState(null, "", "#");
-}
-
-/* ====== DATA + RENDER ====== */
-let DATA = [];
-
-function setHint(text){ const el = $("hint"); if (el) el.textContent = text || "Đang hiển thị tất cả."; }
-function setCount(n){ const el = $("count"); if (el) el.textContent = String(n); }
-
-function render(list){
-  const wrap = $("list");
-  const empty = $("empty");
-  if (!wrap) return;
-
-  wrap.innerHTML = "";
-  setCount(list.length);
-
-  if (!list.length){
-    empty && empty.classList.remove("hidden");
-    return;
-  }
-  empty && empty.classList.add("hidden");
-
-  list.forEach(p => {
-    const card = document.createElement("div");
-    card.className = "item" + (p.sold ? " sold" : "");
-
-    const price = getPriceMillion(p);
-    const priceText = price > 0 ? `${price} triệu` : "Liên hệ";
-
-    card.innerHTML = `
-      <div class="item__top">
-        <div>
-          <div class="plate">${p.plate}</div>
-          <div class="tags">
-            <span>${p.region}</span><span>•</span>
-            <span>${p.vehicle}</span><span>•</span>
-            <span>${p.beauty}</span>
-          </div>
-        </div>
-  
-      </div>
-
-      <div class="item__bottom">
-        <div class="price">${priceText}</div>
-        <div class="actions">
-          <button class="btn btn--ghost" data-view="${p.plate}">Xem chi tiết</button>
-          ${
-            p.sold
-              ? `<span class="muted">Đã bán</span>`
-              : `<a class="btn btn--primary" href="${ZALO_BASE}?text=${encodeURIComponent(`Mình quan tâm biển ${p.plate} (${priceText}). Cho mình xin tư vấn giúp ạ.`)}" target="_blank">Chat Zalo</a>`
-          }
-        </div>
-      </div>
-    `;
-
-    // chạm card => cập nhật zalo 1 chạm
-card.addEventListener("click", function(e) {
-
-  // Nếu bấm vào nút thì không làm gì
-  if (e.target.closest(".btn") || e.target.tagName === "A") {
-    return;
-  }
-
-  // Còn lại thì mở chi tiết
-  openModal(p);
-});
-    wrap.appendChild(card);
-  });
-
-  wrap.querySelectorAll("button[data-view]").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation(); // không trigger card click
-      const plate = btn.dataset.view;
-      const p = DATA.find(x => x.plate === plate);
-      if (p) openModal(p);
-    });
-  });
-}
-function normalizeText(str) {
-  return (str || "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "") // bỏ dấu
-    .replace(/\s+/g, "")             // bỏ khoảng trắng
-    .replace(/\./g, "");             // bỏ dấu chấm
-}
-/* ====== FILTER/SORT ====== */
-function apply(){
-const qRaw = $("q")?.value || "";
-const q = normalizeSearch(qRaw);  const region = $("region")?.value || "";
-  const vehicle = $("vehicle")?.value || "";
-  const beauty = $("beauty")?.value || "";
-  const sort = $("sort")?.value || "";
-
-  let out = DATA.filter(p => {
-
-  if (q) {
-    const plateNormalized = normalizeSearch(p.plate);
-    const digitNormalized = normalizeSearch(p.digits);
-
-    if (
-      !plateNormalized.includes(q) &&
-      !digitNormalized.includes(q)
-    ) {
-      return false;
-    }
-  }
-if (region && normalizeRegion(p.region) !== normalizeRegion(region))
-  return false;    if (vehicle && p.vehicle !== vehicle) return false;
-    if (beauty && p.beauty !== beauty) return false;
-
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
     return true;
-  });
-
-  if (sort === "plateAsc") out.sort((a,b)=>a.plate.localeCompare(b.plate));
-  if (sort === "plateDesc") out.sort((a,b)=>b.plate.localeCompare(a.plate));
-  if (sort === "priceAsc") out.sort((a,b)=>getPriceMillion(a) - getPriceMillion(b));
-  if (sort === "priceDesc") out.sort((a,b)=>getPriceMillion(b) - getPriceMillion(a));
-
-  const applied = [];
-  if (qRaw) applied.push(`Từ khóa: "${qRaw}"`);
-  if (region) applied.push(`Khu vực: ${region}`);
-  if (vehicle) applied.push(`Loại: ${vehicle}`);
-  if (beauty) applied.push(`Dạng: ${beauty}`);
-
-  setHint(applied.length ? applied.join(" • ") : "Đang hiển thị tất cả.");
-  render(out);
-}
-function normalizeRegion(region) {
-  const r = normalize(region)
-    .replace(/\s+/g, "")
-    .replace(/\./g, "");
-
-  if (r.includes("hanoi")) return "hanoi";
-
-  if (
-    r.includes("hochiminh") ||
-    r.includes("tphcm") ||
-    r === "hcm"
-  ) return "hcm";
-
-  if (r.includes("bacninh")) return "bacninh";
-
-  return r;
-}
-/* ====== EVENTS + INIT ====== */
-function bindEvents(){
-  // link liên hệ
-  const zaloFab = $("zaloFab");   if (zaloFab) zaloFab.href = ZALO_BASE;
-  const zaloBtnTop = $("zaloBtnTop"); if (zaloBtnTop) zaloBtnTop.href = ZALO_BASE;
-  const callBtn = $("callBtn");   if (callBtn) callBtn.href = `tel:${HOTLINE}`;
-  const callFab = $("callFab");   if (callFab) callFab.href = `tel:${HOTLINE}`;
-
-  // default one tap text
-  setZaloOneTap("Mình muốn tư vấn biển số đẹp. Nhờ bạn hỗ trợ giúp ạ.");
-
-  $("btnSearch")?.addEventListener("click", apply);
-  $("btnReset")?.addEventListener("click", () => {
-    if ($("q")) $("q").value = "";
-    if ($("region")) $("region").value = "";
-    if ($("vehicle")) $("vehicle").value = "";
-    if ($("beauty")) $("beauty").value = "";
-    if ($("sort")) $("sort").value = "";
-    setHint("Đang hiển thị tất cả.");
-    render(DATA);
-  });
-
-  ["region","vehicle","beauty","sort"].forEach(id => {
-    const el = $(id);
-    if (!el) return;
-    el.addEventListener("change", apply);
-  });
-
-  $("q")?.addEventListener("input", () => {
-    clearTimeout(window.__tp_t);
-    window.__tp_t = setTimeout(apply, 200);
-  });
-
-  // modal close
-  $("modalClose")?.addEventListener("click", closeModal);
-  $("modalX")?.addEventListener("click", closeModal);
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
-  });
-
-  // back to top (safe)
-  const backToTop = $("backToTop");
-  if (backToTop) {
-    window.addEventListener("scroll", () => {
-      backToTop.style.display = window.scrollY > 300 ? "flex" : "none";
-    });
-    backToTop.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+  } catch {
+    return false;
   }
 }
 
-async function boot(){
-  try{
-    DATA = await loadFromSheet();
-  }catch(err){
+/* ====== ĐỌC DỮ LIỆU ====== */
+// CSV chuẩn: hỗ trợ ô có dấu phẩy, dấu ngoặc kép và xuống dòng
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+
+  const heads = (rows.shift() || []).map((h) => h.replace(/^\uFEFF/, "").trim());
+  return rows.map((r) => Object.fromEntries(heads.map((h, i) => [h, (r[i] || "").trim()])));
+}
+
+function normalizePlate(raw) {
+  const s = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+  const m = s.match(/^(\d{2}[A-Z]{1,3})-?(\d{3}\.\d{2})$/);
+  return m ? `${m[1]}-${m[2]}` : null;
+}
+
+// Mã biển theo 34 tỉnh thành sau sáp nhập
+const PROVINCES = {
+  "Hà Nội": "29 30 31 32 33 40", "TP HCM": "41 50 51 52 53 54 55 56 57 58 59 61 72",
+  "Bắc Ninh": "98 99", "Hải Phòng": "15 16 34", "Quảng Ninh": "14", "Hưng Yên": "89 17",
+  "Ninh Bình": "35 90 18", "Phú Thọ": "19 88 28", "Thái Nguyên": "20 97", "Lào Cai": "24 21",
+  "Tuyên Quang": "22 23", "Cao Bằng": "11", "Lạng Sơn": "12", "Lai Châu": "25", "Sơn La": "26",
+  "Điện Biên": "27", "Thanh Hoá": "36", "Nghệ An": "37", "Hà Tĩnh": "38", "Quảng Trị": "73 74",
+  "Huế": "75", "Đà Nẵng": "43 92", "Quảng Ngãi": "76 82", "Gia Lai": "77 81", "Đắk Lắk": "47 78",
+  "Khánh Hoà": "79 85", "Lâm Đồng": "48 49 86", "Đồng Nai": "39 60 93", "Tây Ninh": "62 70",
+  "Đồng Tháp": "63 66", "Vĩnh Long": "64 71 84", "Cần Thơ": "65 83 95", "An Giang": "67 68",
+  "Cà Mau": "69 94",
+};
+const REGION_BY_CODE = {};
+for (const [name, codes] of Object.entries(PROVINCES)) {
+  for (const code of codes.split(" ")) REGION_BY_CODE[code] = name;
+}
+
+// Dạng đẹp chỉ xét 5 số sau dấu gạch, không tính mã tỉnh
+const BEAUTY = {
+  "Ngũ quý": [/(\d)\1{4}/, "5 số giống nhau"],
+  "Tứ quý": [/(\d)\1{3}/, "4 số giống nhau liên tiếp"],
+  "Tam hoa": [/(\d)\1{2}/, "3 số giống nhau liên tiếp"],
+  "Sảnh tiến": [/01234|12345|23456|34567|45678|56789/, "Dãy 5 số tăng dần"],
+  "Lộc phát": [/68|86/, "Có cặp số 68 hoặc 86"],
+  "Thần tài": [/39|79/, "Có cặp số 39 hoặc 79"],
+  "Gánh": [/(\d)(\d)\2\1/, "Các số đối xứng nhau"],
+  "Độc lạ": [/./, "Dạng số riêng, dễ tạo dấu ấn"],
+};
+
+function parsePrice(raw) {
+  const n = Number(String(raw || "").replace(",", "."));
+  return n > 0 ? n : 0; // 0 = chưa có giá → hiển thị "Liên hệ"
+}
+
+function priceText(p) {
+  const f = (n) => n.toLocaleString("vi-VN", { maximumFractionDigits: 3 });
+  if (!p.price) return "Liên hệ báo giá";
+  return p.price >= 1000 ? `${f(p.price / 1000)} tỷ` : `${f(p.price)} triệu`;
+}
+
+function toItem(row) {
+  const plate = normalizePlate(row["Biển số"]);
+  if (!plate) return null;
+  const [head, serial] = plate.split("-");
+  const digits = serial.replace(".", "");
+  return {
+    plate, head, serial,
+    key: searchKey(plate),
+    beauty: Object.keys(BEAUTY).find((b) => BEAUTY[b][0].test(digits)),
+    region: REGION_BY_CODE[head.slice(0, 2)] || "Khác",
+    vehicle: head.length === 4 ? "Xe máy" : "Ô tô",
+    price: parsePrice(row["Giá khách"]),
+  };
+}
+
+/* ====== ZALO ====== */
+// Zalo không phải lúc nào cũng nhận nội dung điền sẵn, nên ta sao chép tin nhắn
+// để khách dán vào khung chat.
+const plateMessage = (p) =>
+  `Mình quan tâm biển ${p.plate}${p.price ? ` (${priceText(p)})` : ""}. Nhờ Tiên Phong tư vấn giúp ạ.`;
+const zaloLink = (msg) => `${ZALO_URL}?text=${encodeURIComponent(msg)}`;
+
+function setZalo(a, msg) {
+  a.href = zaloLink(msg);
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.dataset.msg = msg;
+}
+
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-msg]");
+  if (a) copy(a.dataset.msg).then((ok) => ok && toast("Đã sao chép tin nhắn. Bạn dán vào khung chat Zalo nhé."));
+});
+
+/* ====== HIỂN THỊ ====== */
+let DATA = [];
+let shown = [];
+let visible = PAGE_SIZE;
+let beauty = "";
+
+function plateHTML(p) {
+  return p.vehicle === "Xe máy"
+    ? `<span class="plate plate--moto"><span>${esc(p.head.slice(0, 2))}-${esc(p.head.slice(2))}</span><span>${esc(p.serial)}</span></span>`
+    : `<span class="plate plate--car">${esc(p.plate)}</span>`;
+}
+
+function cardHTML(p) {
+  const msg = plateMessage(p);
+  return `<article class="item">
+    <button class="item__view" type="button" data-view="${esc(p.plate)}" aria-label="Xem chi tiết biển ${esc(p.plate)}">${plateHTML(p)}</button>
+    <div class="item__body">
+      <div class="item__price">${esc(priceText(p))}</div>
+      <div class="item__meta">${esc(p.beauty)} · ${esc(p.vehicle)} · ${esc(p.region)}</div>
+      <a class="btn btn--line" href="${esc(zaloLink(msg))}" data-msg="${esc(msg)}" target="_blank" rel="noopener">Hỏi qua Zalo</a>
+    </div>
+  </article>`;
+}
+
+function renderList() {
+  $("list").innerHTML = shown.slice(0, visible).map(cardHTML).join("");
+  const left = shown.length - visible;
+  $("more").hidden = left <= 0;
+  $("more").textContent = `Xem thêm ${Math.min(left, PAGE_SIZE)} biển`;
+}
+
+function showNotice(html) {
+  $("notice").innerHTML = html;
+  $("notice").hidden = !html;
+}
+
+function renderChips() {
+  const count = {};
+  DATA.forEach((p) => (count[p.beauty] = (count[p.beauty] || 0) + 1));
+  $("chips").innerHTML = ["", ...Object.keys(BEAUTY).filter((b) => count[b])]
+    .map((b) => `<button class="chip" type="button" data-beauty="${b}" aria-pressed="${b === beauty}">${b || "Tất cả"}<span>${b ? count[b] : DATA.length}</span></button>`)
+    .join("");
+}
+
+function renderRegions() {
+  const count = {};
+  DATA.forEach((p) => (count[p.region] = (count[p.region] || 0) + 1));
+  const names = Object.keys(count).sort((a, b) => (a === "Khác") - (b === "Khác") || count[b] - count[a]);
+  $("region").innerHTML = `<option value="">Tất cả</option>` +
+    names.map((n) => `<option value="${n}">${n} (${count[n]})</option>`).join("");
+}
+
+function renderShowcase() {
+  const rank = Object.keys(BEAUTY);
+  const top = DATA.filter((p) => p.vehicle === "Ô tô")
+    .sort((a, b) => rank.indexOf(a.beauty) - rank.indexOf(b.beauty) || b.price - a.price)
+    .slice(0, 3);
+  $("showcase").innerHTML = top
+    .map((p) => `<button type="button" data-view="${esc(p.plate)}" aria-label="Xem chi tiết biển ${esc(p.plate)}">${plateHTML(p)}</button>`)
+    .join("");
+}
+
+/* ====== TÌM & LỌC ====== */
+function matcher(raw) {
+  const q = searchKey(raw);
+  if (!q.replace(/\*/g, "")) return () => true;
+  if (!q.includes("*")) return (p) => p.key.includes(q);
+  const re = new RegExp(`^${q.replace(/\*+/g, ".*")}$`);
+  return (p) => re.test(p.key);
+}
+
+function apply() {
+  if (!DATA.length) return;
+  const match = matcher($("q").value);
+  const region = $("region").value;
+  const vehicle = $("vehicle").value;
+  const budget = $("budget").value;
+  const [min, max] = budget.split("-").map(Number);
+
+  shown = DATA.filter((p) =>
+    match(p) &&
+    (!beauty || p.beauty === beauty) &&
+    (!region || p.region === region) &&
+    (!vehicle || p.vehicle === vehicle) &&
+    (!budget || (p.price > 0 && p.price >= min && (!max || p.price < max))));
+
+  // Biển chưa có giá luôn xếp sau khi sắp theo giá
+  const byPrice = (dir) => (a, b) => !a.price - !b.price || dir * (a.price - b.price);
+  const sorts = {
+    priceAsc: byPrice(1),
+    priceDesc: byPrice(-1),
+    plateAsc: (a, b) => a.plate.localeCompare(b.plate),
+  };
+  if (sorts[$("sort").value]) shown.sort(sorts[$("sort").value]);
+
+  document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.beauty === beauty));
+  visible = PAGE_SIZE;
+  $("count").textContent = shown.length === DATA.length ? `${DATA.length} biển` : `${shown.length} trong ${DATA.length} biển`;
+  renderList();
+  showNotice(shown.length ? "" : `<p>Kho chưa có biển khớp với lựa chọn của bạn. Để lại yêu cầu, chúng tôi tìm giúp.</p>
+    <button class="btn btn--gold" type="button" data-request>Gửi yêu cầu tìm biển</button>
+    <button class="btn btn--line" type="button" data-reset>Xoá lọc</button>`);
+}
+
+function reset() {
+  ["q", "region", "vehicle", "budget", "sort"].forEach((id) => ($(id).value = ""));
+  beauty = "";
+  apply();
+}
+
+/* ====== CHI TIẾT ====== */
+function openPlate(plate) {
+  const p = DATA.find((x) => x.plate === plate);
+  if (!p) return false;
+  $("mPlate").innerHTML = plateHTML(p);
+  $("mTitle").textContent = `Biển số ${p.plate}`;
+  $("mPrice").textContent = priceText(p);
+  $("mMeta").innerHTML = [["Dạng biển", p.beauty], ["Đặc điểm", BEAUTY[p.beauty][1]], ["Loại xe", p.vehicle], ["Tỉnh thành", p.region]]
+    .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  setZalo($("mZalo"), plateMessage(p));
+  $("mLead").onclick = () => goLead(p.plate);
+  $("mCopy").onclick = async () => toast((await copy(location.href)) ? "Đã sao chép link biển số." : "Không sao chép được, bạn hãy chép link trên thanh địa chỉ.");
+  history.replaceState(null, "", `#plate=${encodeURIComponent(p.plate)}`);
+  if (!$("modal").open) $("modal").showModal();
+  return true;
+}
+
+function openFromHash() {
+  if (!location.hash.startsWith("#plate=")) return;
+  let plate = "";
+  try { plate = decodeURIComponent(location.hash.slice(7)); } catch { /* link hỏng */ }
+  if (!openPlate(plate)) toast("Biển này không còn trong kho. Bạn xem các biển khác nhé.");
+}
+
+/* ====== ĐỂ LẠI THÔNG TIN ====== */
+function goLead(plate) {
+  if ($("modal").open) $("modal").close();
+  if (plate) $("leadPlate").value = plate;
+  $("lienhe").scrollIntoView();
+  $("leadName").focus({ preventScroll: true });
+}
+
+function leadMessage(d) {
+  return [
+    "Chào Tiên Phong, mình cần tư vấn biển số.",
+    `Họ tên: ${d.name}`,
+    `Điện thoại: ${d.phone}`,
+    d.plate && `Biển quan tâm: ${d.plate}`,
+    d.budget && `Ngân sách: ${d.budget}`,
+    d.note && `Ghi chú: ${d.note}`,
+  ].filter(Boolean).join("\n");
+}
+
+function leadDone(title, msg) {
+  const box = $("leadDone");
+  box.innerHTML = `<b>${title}</b>`;
+  if (msg) {
+    box.innerHTML += `<pre>${esc(msg)}</pre><a class="btn btn--zalo">Mở Zalo để gửi</a>`;
+    setZalo(box.querySelector("a"), msg);
+  }
+  box.hidden = false;
+  box.scrollIntoView({ block: "nearest" });
+}
+
+async function submitLead(e) {
+  e.preventDefault();
+  if ($("leadTrap").value) return;
+  const d = {};
+  for (const k of ["Name", "Phone", "Plate", "Budget", "Note"]) d[k.toLowerCase()] = $(`lead${k}`).value.trim();
+
+  const badName = !d.name;
+  const badPhone = !/^(0|\+?84)\d{9}$/.test(d.phone.replace(/[\s.\-()]/g, ""));
+  $("leadName").setAttribute("aria-invalid", badName);
+  $("leadPhone").setAttribute("aria-invalid", badPhone);
+  $("leadError").hidden = !(badName || badPhone);
+  $("leadDone").hidden = true;
+  if (badName || badPhone) {
+    $("leadError").textContent = badName ? "Vui lòng nhập họ tên." : "Số điện thoại chưa đúng. Ví dụ: 0912 345 678.";
+    $(badName ? "leadName" : "leadPhone").focus();
+    return;
+  }
+
+  const msg = leadMessage(d);
+  if (!LEAD_ENDPOINT) {
+    copy(msg);
+    window.open(zaloLink(msg), "_blank", "noopener");
+    leadDone("Còn một bước: dán tin nhắn này vào Zalo và bấm gửi.", msg);
+    return;
+  }
+
+  const btn = $("leadSubmit");
+  btn.disabled = true;
+  try {
+    const res = await fetch(LEAD_ENDPOINT, { method: "POST", body: JSON.stringify(d) });
+    if (!(await res.json()).ok) throw new Error("Apps Script báo lỗi");
+    $("leadForm").reset();
+    leadDone("Đã nhận thông tin. Tiên Phong sẽ liên hệ với bạn.");
+  } catch (err) {
     console.error(err);
-    DATA = [];
-  }
-
-  bindEvents();
-  setHint("Đang hiển thị tất cả.");
-  render(DATA);
-
-  // mở modal từ hash #plate=
-  if (location.hash.startsWith("#plate=")) {
-    const plate = decodeURIComponent(location.hash.replace("#plate=",""));
-    const p = DATA.find(x => x.plate === plate);
-    if (p) openModal(p);
+    leadDone("Chưa gửi được. Bạn gửi tin nhắn này qua Zalo giúp chúng tôi nhé.", msg);
+  } finally {
+    btn.disabled = false;
   }
 }
 
-boot();
-// ===== PIN TOPBAR =====
-const topbar = document.querySelector(".topbar");
-
-function pinTopbar(){
-  if(!topbar) return;
-  if(window.scrollY > 10){
-    topbar.classList.add("is-scrolled");
-  }else{
-    topbar.classList.remove("is-scrolled");
+/* ====== KHỞI ĐỘNG ====== */
+async function load() {
+  showNotice("");
+  $("count").textContent = "Đang tải kho biển…";
+  $("list").innerHTML = `<div class="item item--wait"></div>`.repeat(8);
+  $("list").setAttribute("aria-busy", "true");
+  try {
+    const res = await fetch(SHEET_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error(`Google Sheet trả về ${res.status}`);
+    // Trùng biển: dòng cuối trong Sheet được dùng
+    DATA = [...new Map(parseCSV(await res.text()).map(toItem).filter(Boolean).map((p) => [p.plate, p])).values()];
+    if (!DATA.length) throw new Error("Google Sheet không có biển hợp lệ");
+    renderChips();
+    renderRegions();
+    renderShowcase();
+    apply();
+    openFromHash();
+  } catch (err) {
+    console.error(err);
+    $("list").innerHTML = "";
+    $("count").textContent = "";
+    showNotice(`<p>Chưa tải được kho biển. Bạn thử lại hoặc nhắn Zalo, chúng tôi gửi danh sách ngay.</p>
+      <button class="btn btn--gold" type="button" data-reload>Tải lại</button>
+      <a class="btn btn--line" href="${ZALO_URL}" target="_blank" rel="noopener">Chat Zalo</a>`);
   }
+  $("list").removeAttribute("aria-busy");
 }
 
-window.addEventListener("scroll", pinTopbar);
-pinTopbar();
+document.querySelectorAll("[data-call]").forEach((a) => (a.href = `tel:${PHONE}`));
+document.querySelectorAll("[data-zalo]").forEach((a) => {
+  a.href = ZALO_URL;
+  a.target = "_blank";
+  a.rel = "noopener";
+});
+$("leadHint").textContent = LEAD_ENDPOINT
+  ? "Thông tin chỉ dùng để liên hệ tư vấn cho bạn."
+  : "Bấm gửi sẽ mở Zalo với nội dung đã soạn sẵn.";
+
+document.addEventListener("click", (e) => {
+  const view = e.target.closest("[data-view]");
+  if (view) openPlate(view.dataset.view);
+  else if (e.target.closest("[data-reset]")) reset();
+  else if (e.target.closest("[data-reload]")) load();
+  else if (e.target.closest("[data-request]")) goLead($("q").value.trim() || beauty);
+});
+$("chips").addEventListener("click", (e) => {
+  const c = e.target.closest(".chip");
+  if (!c) return;
+  beauty = c.dataset.beauty;
+  apply();
+});
+$("searchForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  apply();
+  $("kho").scrollIntoView();
+});
+$("q").addEventListener("input", () => {
+  clearTimeout(apply.t);
+  apply.t = setTimeout(apply, 200);
+});
+["region", "vehicle", "budget", "sort"].forEach((id) => $(id).addEventListener("change", apply));
+$("btnReset").addEventListener("click", reset);
+$("more").addEventListener("click", () => { visible += PAGE_SIZE; renderList(); });
+$("leadForm").addEventListener("submit", submitLead);
+
+$("modalX").addEventListener("click", () => $("modal").close());
+$("modal").addEventListener("click", (e) => { if (e.target === $("modal")) $("modal").close(); });
+$("modal").addEventListener("close", () => {
+  if (location.hash.startsWith("#plate=")) history.replaceState(null, "", location.pathname + location.search);
+});
+window.addEventListener("hashchange", openFromHash);
+
+load();

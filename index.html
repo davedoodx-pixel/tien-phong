@@ -1,201 +1,253 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
- <link rel="icon" href="/favicon.png" type="image/png">
-<link rel="shortcut icon" href="/favicon.png">
-<link rel="apple-touch-icon" href="/favicon.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tiên Phong – Tổng kho biển số đẹp toàn quốc</title>
+  <meta name="description" content="Kho biển số đẹp ô tô, xe máy toàn quốc: ngũ quý, tứ quý, tam hoa, sảnh tiến, lộc phát, thần tài. Tra cứu nhanh, tư vấn trực tiếp qua Zalo 0396 298 999." />
+  <meta name="theme-color" content="#062d1f" />
+  <link rel="canonical" href="https://biensodeptienphong.com/" />
 
-  <title>Tiên Phong – Biển số đẹp Toàn quốc</title>
-  <meta name="description" content="Tiên Phong – Kho biển số đẹp Toàn quốc: tứ quý, ngũ quý, tam hoa, lộc phát. Tư vấn nhanh qua Zalo." />
+  <link rel="icon" href="assets/favicon-64.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 
-  <!-- OpenGraph cơ bản -->
-  <meta property="og:title" content="Tiên Phong – Biển số đẹp Toàn quốc" />
-  <meta property="og:description" content="Tìm nhanh – lọc chuẩn – tư vấn 24/7. Xem chi tiết từng biển và nhắn Zalo có sẵn nội dung." />
-  <meta property="og:image" content="logo.png" />
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:site_name" content="Biển số đẹp Tiên Phong" />
+  <meta property="og:url" content="https://biensodeptienphong.com/" />
+  <meta property="og:title" content="Tiên Phong – Tổng kho biển số đẹp toàn quốc" />
+  <meta property="og:description" content="Tra cứu biển số đẹp theo số, tỉnh thành, dạng biển và ngân sách. Tư vấn trực tiếp qua Zalo." />
+  <meta property="og:image" content="https://biensodeptienphong.com/assets/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
 
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://docs.google.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Biển số đẹp Tiên Phong",
+    "url": "https://biensodeptienphong.com/",
+    "logo": "https://biensodeptienphong.com/assets/apple-touch-icon.png",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "+84396298999",
+      "contactType": "sales",
+      "areaServed": "VN",
+      "availableLanguage": "vi"
+    }
+  }
+  </script>
 </head>
-<body>
+<body id="top">
+<a class="skip" href="#kho">Đến kho biển số</a>
 
 <header class="topbar">
-  <div class="container topbar__inner">
-    <a class="brand" href="#top">
-      <img src="logo.png" class="logo" alt="Tiên Phong" />
-      <div>
-        <div class="brand__name">TIÊN PHONG</div>
-        <div class="brand__tag">Biển số đẹp Toàn quốc · Tư vấn nhanh qua Zalo</div>
-      </div>
+  <div class="wrap topbar__in">
+    <a class="brand" href="#top" aria-label="Tiên Phong – về đầu trang">
+      <img src="assets/logo.webp" width="48" height="48" alt="" />
+      <span><b>Tiên Phong</b><small>Tổng kho biển số đẹp</small></span>
     </a>
-
-    <nav class="topbar__right">
-      <a class="btn btn--primary" href="#lienhe">Liên hệ</a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="#kho">Kho biển số</a>
+      <a href="#dichvu">Dịch vụ</a>
+      <a href="#hoidap">Hỏi đáp</a>
+      <a href="#lienhe">Liên hệ</a>
     </nav>
+    <a class="btn btn--gold topbar__call" data-call>0396 298 999</a>
   </div>
 </header>
 
-<main class="container" id="top">
-
-  <!-- HERO -->
+<main>
   <section class="hero">
-    <h1>Kho biển số đẹp <span class="gold">Tiên Phong</span></h1>
-    <p class="muted">Tìm nhanh – lọc chuẩn – xem chi tiết.</p>
-
-    <div class="searchrow" id="sanpham">
-      <input id="q" placeholder="Tìm biển (vd: 999.56 / 686.86 / 99AA-888...)" />
-      <button id="btnSearch" class="btn btn--primary">Tìm</button>
-      <button id="btnReset" class="btn btn--ghost">Reset</button>
-    </div>
-
-    <div class="filters">
-      <select id="region">
-        <option value="">Khu vực (tất cả)</option>
-            <option value="hanoi">Hà Nội</option>
-              <option value="hcm">TP HCM</option>
-              <option value="bacninh">Bắc Ninh</option>
-              <option value="khac">Khác</option>
-      </select>
-
-      <select id="vehicle">
-        <option value="">Loại (tất cả)</option>
-        <option value="Ô tô">Ô tô</option>
-        <option value="Xe máy">Xe máy</option>
-      </select>
-
-      <select id="beauty">
-        <option value="">Dạng đẹp (tất cả)</option>
-        <option value="Ngũ quý">Ngũ quý</option>
-        <option value="Tứ quý">Tứ quý</option>
-        <option value="Tam hoa">Tam hoa</option>
-        <option value="Sảnh tiến">Sảnh tiến</option>
-        <option value="Lộc phát">Lộc phát</option>
-        <option value="Thần tài">Thần tài</option>
-        <option value="Gánh">Gánh</option>
-        <option value="Độc lạ">Độc lạ</option>
-      </select>
-    </div>
-
-    <div class="toolrow">
-      <label class="toggle">
-        <span>Ẩn biển đã bán</span>
-      </label>
-
-      <select id="sort">
-        <option value="newest">Sắp xếp: đề xuất</option>
-        <option value="plateAsc">Biển: A → Z</option>
-        <option value="plateDesc">Biển: Z → A</option>
-        <option value="priceDesc">Giá: cao → thấp</option>
-        <option value="priceAsc">Giá: thấp → cao</option>
-      </select>
-    </div>
-
-    <div class="hint" id="hint">—</div>
-  </section>
-
-  <!-- TRUST BAR -->
-  <section class="trust" id="uytin">
-    <div class="trust__grid">
-      <div class="trust__card">
-        <div class="trust__title">Uy tín – Minh bạch</div>
-        <div class="muted">Thông tin rõ ràng, hỗ trợ tư vấn nhanh qua Zalo.</div>
+    <div class="wrap hero__in">
+      <div class="hero__text">
+        <h1>Tổng kho biển số đẹp toàn quốc</h1>
+        <p>Tìm biển theo số bạn thích, tỉnh thành hoặc ngân sách. Ưng biển nào, nhắn Zalo để được tư vấn trực tiếp.</p>
+        <form class="search" id="searchForm" role="search">
+          <label class="sr" for="q">Nhập số cần tìm</label>
+          <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Ví dụ: 888 hoặc 30K" />
+          <button class="btn btn--gold" type="submit">Tìm biển</button>
+        </form>
+        <p class="hero__tip">Mẹo: gõ <b>*68</b> để tìm biển có đuôi 68, <b>30*99</b> để tìm biển đầu 30 đuôi 99.</p>
       </div>
-      <div class="trust__card">
-        <div class="trust__title">Hỗ trợ thủ tục</div>
-        <div class="muted">Hướng dẫn quy trình theo nhu cầu của khách hàng.</div>
-      </div>
-      <div class="trust__card">
-        <div class="trust__title">Chọn biển theo gu</div>
-        <div class="muted">Tứ quý, ngũ quý, sảnh tiến, lộc phát, thần tài…</div>
+      <div class="showcase" id="showcase" aria-label="Biển nổi bật trong kho">
+        <span class="plate plate--ghost"></span><span class="plate plate--ghost"></span><span class="plate plate--ghost"></span>
       </div>
     </div>
   </section>
 
-  <!-- STATS -->
-  <section class="statbar">
-    <div class="stat">
-      <div class="stat__num" id="count">0</div>
-      <div class="stat__label">Biển đang hiển thị</div>
-    </div>
-    <div class="stat">
-  <div class="stat__num">Zalo</div>
-    </div>
-    <div class="stat">
-      <div class="stat__num">Dịch vụ Đấu Giá</div>
-      <div class="stat__label">Nhận tìm biển số, đấu giá theo yêu cầu </div>
+  <section class="stock" id="kho">
+    <div class="wrap">
+      <div class="stock__head">
+        <h2>Kho biển số</h2>
+        <p id="count" role="status">Đang tải kho biển…</p>
+      </div>
+
+      <div class="chips" id="chips" role="group" aria-label="Lọc theo dạng biển"></div>
+
+      <div class="filters">
+        <label>Tỉnh thành
+          <select id="region"><option value="">Tất cả</option></select>
+        </label>
+        <label>Loại xe
+          <select id="vehicle">
+            <option value="">Tất cả</option>
+            <option>Ô tô</option>
+            <option>Xe máy</option>
+          </select>
+        </label>
+        <label>Ngân sách
+          <select id="budget">
+            <option value="">Tất cả</option>
+            <option value="0-100">Dưới 100 triệu</option>
+            <option value="100-300">100 – 300 triệu</option>
+            <option value="300-500">300 – 500 triệu</option>
+            <option value="500-1000">500 triệu – 1 tỷ</option>
+            <option value="1000-">Từ 1 tỷ</option>
+          </select>
+        </label>
+        <label>Sắp xếp
+          <select id="sort">
+            <option value="">Đề xuất</option>
+            <option value="priceAsc">Giá thấp đến cao</option>
+            <option value="priceDesc">Giá cao đến thấp</option>
+            <option value="plateAsc">Biển số tăng dần</option>
+          </select>
+        </label>
+        <button class="btn btn--line" id="btnReset" type="button">Xoá lọc</button>
+      </div>
+
+      <div class="list" id="list" aria-busy="true"></div>
+      <div class="notice" id="notice" hidden></div>
+      <button class="btn btn--line more" id="more" type="button" hidden></button>
     </div>
   </section>
 
-  <!-- LIST -->
-  <section id="list" class="list"></section>
-  <div id="empty" class="empty hidden">Không có kết quả phù hợp. Hãy thử đổi từ khóa hoặc nới bộ lọc.</div>
-
-  <!-- FAQ -->
-  <section class="faq" id="faq">
-    <div class="card">
-      <h2>FAQ – Câu hỏi thường gặp</h2>
-      <details>
-        <summary>Biển đã bán có còn hiển thị không?</summary>
-        <p class="muted">Có. Bạn có thể bật/tắt “Ẩn biển đã bán” để xem lại lịch sử.</p>
-      </details>
-      <details>
-        <summary>Tôi muốn tư vấn theo ngân sách thì làm sao?</summary>
-        <p class="muted">Bấm “Chat Zalo” và ghi ngân sách, Chúng tôi sẽ gợi ý các biển phù hợp.</p>
-      </details>
-      <details>
-        <summary>Thủ tục hồ sơ như thế nào?</summary>
-        <p class="muted">Bấm “Chat Zalo” và ghi thắc mắc, Chúng tôi sẽ giải đáp mọi thắc mắc của Quý khách.</p>
-      </details>
+  <section class="service" id="dichvu">
+    <div class="wrap">
+      <h2>Tiên Phong giúp gì cho bạn</h2>
+      <div class="service__grid">
+        <article>
+          <h3>Chọn biển trong kho</h3>
+          <p>Xem biển, gửi số bạn quan tâm. Chúng tôi xác nhận tình trạng và báo giá qua Zalo.</p>
+        </article>
+        <article>
+          <h3>Tìm và đấu giá theo yêu cầu</h3>
+          <p>Chưa thấy biển ưng ý? Gửi con số, tỉnh thành và ngân sách, chúng tôi tìm biển hoặc hỗ trợ đấu giá giúp bạn.</p>
+        </article>
+        <article>
+          <h3>Hướng dẫn thủ tục</h3>
+          <p>Được hướng dẫn hồ sơ và các bước cần làm theo đúng trường hợp của bạn.</p>
+        </article>
+      </div>
     </div>
   </section>
 
-  <!-- CONTACT -->
+  <section class="faq" id="hoidap">
+    <div class="wrap faq__in">
+      <h2>Câu hỏi thường gặp</h2>
+      <div>
+        <details open>
+          <summary>Tôi muốn hỏi một biển cụ thể thì làm thế nào?</summary>
+          <p>Bấm “Hỏi qua Zalo” ngay dưới biển đó. Nội dung tin nhắn có sẵn số biển được sao chép, bạn chỉ cần dán vào khung chat và gửi.</p>
+        </details>
+        <details>
+          <summary>Biển trên web có chắc chắn còn không?</summary>
+          <p>Kho trên web để tham khảo. Vui lòng nhắn Zalo hoặc gọi để chúng tôi xác nhận tình trạng và giá mới nhất trước khi bạn quyết định.</p>
+        </details>
+        <details>
+          <summary>Tôi muốn được tư vấn theo ngân sách?</summary>
+          <p>Điền ngân sách và nhu cầu vào phần “Để lại thông tin”, chúng tôi sẽ gợi ý các biển phù hợp.</p>
+        </details>
+        <details>
+          <summary>Thủ tục hồ sơ như thế nào?</summary>
+          <p>Thủ tục tuỳ theo từng biển và từng xe. Nhắn Zalo cho chúng tôi trường hợp của bạn để được hướng dẫn cụ thể.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <section class="contact" id="lienhe">
-    <div class="card">
-      <h2>Liên hệ Tiên Phong</h2>
-      <p class="muted">Tư vấn nhanh qua Zalo, hoặc gọi trực tiếp.</p>
-      <div class="contact__actions">
-        <a class="btn btn--primary" id="zaloBtnTop" target="_blank">Chat Zalo</a>
-        <a class="btn btn--ghost" id="callBtn">Gọi ngay</a>
+    <div class="wrap contact__in">
+      <div>
+        <h2>Để lại thông tin, chúng tôi tư vấn cho bạn</h2>
+        <p>Hoặc liên hệ trực tiếp với Tiên Phong:</p>
+        <a class="contact__phone" data-call>0396 298 999</a>
+        <div class="contact__btns">
+          <a class="btn btn--zalo" data-zalo>Chat Zalo</a>
+          <a class="btn btn--outline" data-call>Gọi ngay</a>
+        </div>
       </div>
-      <p class="muted small"></p>
+
+      <form class="lead" id="leadForm" novalidate>
+        <div class="lead__row">
+          <label>Họ tên
+            <input id="leadName" name="name" autocomplete="name" maxlength="80" required />
+          </label>
+          <label>Số điện thoại / Zalo
+            <input id="leadPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required />
+          </label>
+        </div>
+        <div class="lead__row">
+          <label>Biển quan tâm
+            <input id="leadPlate" name="plate" maxlength="60" placeholder="Ví dụ: đuôi 888, đầu 30" />
+          </label>
+          <label>Ngân sách
+            <input id="leadBudget" name="budget" maxlength="60" placeholder="Ví dụ: 200 triệu" />
+          </label>
+        </div>
+        <label>Ghi chú
+          <textarea id="leadNote" name="note" rows="3" maxlength="500"></textarea>
+        </label>
+        <!-- Bẫy spam: người dùng thật không nhìn thấy ô này -->
+        <input class="trap" name="website" id="leadTrap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="lead__error" id="leadError" role="alert" hidden></p>
+        <button class="btn btn--gold" id="leadSubmit" type="submit">Gửi thông tin</button>
+        <p class="lead__hint" id="leadHint"></p>
+        <div class="lead__done" id="leadDone" role="status" hidden></div>
+      </form>
     </div>
   </section>
-
 </main>
 
-<!-- Floating buttons -->
-<div class="floating">
-  <a id="zaloFab" class="fab fab--zalo" href="#" target="_blank" rel="noopener">Zalo</a>
-  <a id="callFab" class="fab fab--call" href="#" rel="noopener">Gọi</a>
-</div>
-
-<!-- MODAL CHI TIẾT -->
-<div class="modal hidden" id="modal">
-  <div class="modal__backdrop" id="modalClose"></div>
-  <div class="modal__card" role="dialog" aria-modal="true">
-    <button class="modal__x" id="modalX">✕</button>
-
-    <div class="modal__title" id="mPlate">—</div>
-    <div class="modal__meta muted" id="mMeta">—</div>
-
-    <div class="modal__badges" id="mBadges"></div>
-
-    <div class="modal__price" id="mPrice">—</div>
-    <div class="modal__desc muted" id="mDesc">—</div>
-
-    <div class="modal__actions">
-      <a class="btn btn--primary" id="mZalo" target="_blank">Chat Zalo </a>
-      <button class="btn btn--ghost" id="mCopy">Copy link</button>
-    </div>
-
-    <div class="muted small"></div>
+<footer class="footer">
+  <div class="wrap footer__in">
+    <span class="brand"><img src="assets/logo.webp" width="48" height="48" alt="" loading="lazy" /><span><b>Tiên Phong</b><small>Tổng kho biển số đẹp</small></span></span>
+    <p>Giá và tình trạng biển trên web để tham khảo, vui lòng liên hệ để được xác nhận.</p>
   </div>
-</div>
+</footer>
 
-<button id="backToTop" aria-label="Lên đầu trang">↑</button>
-  <script src="script.js"></script>
+<nav class="dock" aria-label="Liên hệ nhanh">
+  <a data-call>Gọi ngay</a>
+  <a data-zalo class="dock__zalo">Chat Zalo</a>
+  <a href="#lienhe">Để lại số</a>
+</nav>
+<a class="float" data-zalo>Chat Zalo</a>
+
+<dialog class="modal" id="modal" aria-labelledby="mTitle">
+  <button class="modal__x" id="modalX" type="button" aria-label="Đóng">×</button>
+  <div class="modal__plate" id="mPlate"></div>
+  <div class="modal__body">
+    <h2 id="mTitle"></h2>
+    <p class="modal__price" id="mPrice"></p>
+    <dl id="mMeta"></dl>
+    <a class="btn btn--zalo" id="mZalo">Hỏi biển này qua Zalo</a>
+    <div class="modal__row">
+      <button class="btn btn--line" id="mLead" type="button">Để lại thông tin</button>
+      <button class="btn btn--line" id="mCopy" type="button">Sao chép link</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396 298 999.</p></noscript>
+<script src="script.js"></script>
 </body>
 </html>
