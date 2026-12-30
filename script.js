@@ -61,8 +61,8 @@ function parseCSV(text) {
 
 function normalizePlate(raw) {
   const s = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
-  const m = s.match(/^(\d{2}[A-Z]{1,3})-?(\d{3}\.\d{2})$/);
-  return m ? `${m[1]}-${m[2]}` : null;
+  const m = s.match(/^(\d{2}[A-Z]{1,3})-?(\d{3})\.?(\d{2})$/); // thiếu dấu chấm vẫn nhận
+  return m ? `${m[1]}-${m[2]}.${m[3]}` : null;
 }
 
 // Mã biển theo 34 tỉnh thành sau sáp nhập
