@@ -5,8 +5,7 @@
 /* ====== CẤU HÌNH ====== */
 const SHEET_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQGJYtpEuCETMz-ZDWaOAqComosxmBY3-FcfIgcP8Vo9g6ZehiCJZjquF_CkgLKLUary2_uaYW8ctT_/pub?output=csv";
-const PHONE = "0396298999";
-const ZALO_URL = `https://zalo.me/${PHONE}`;
+const ZALO_URL = "https://zalo.me/0396298999";
 
 // Dán link Apps Script (…/exec) vào đây để thông tin khách tự lưu vào Google Sheet.
 // Xem hướng dẫn trong google-apps-script/lead-form.gs.
@@ -23,6 +22,8 @@ const searchKey = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9*]/g, ""
 function toast(text) {
   const el = $("toast");
   el.textContent = text;
+  // Đưa thông báo lên trên cả khung chi tiết đang mở
+  if (el.showPopover) { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); }
   el.classList.add("on");
   clearTimeout(toast.t);
   toast.t = setTimeout(() => el.classList.remove("on"), 3500);
@@ -82,7 +83,8 @@ for (const [name, codes] of Object.entries(PROVINCES)) {
   for (const code of codes.split(" ")) REGION_BY_CODE[code] = name;
 }
 
-// Dạng đẹp chỉ xét 5 số sau dấu gạch, không tính mã tỉnh
+// Dạng đẹp chỉ xét 5 số sau dấu gạch, không tính mã tỉnh.
+// Một biển có thể thuộc nhiều dạng; dạng đứng trước được ghi trên thẻ.
 const BEAUTY = {
   "Ngũ quý": [/(\d)\1{4}/, "5 số giống nhau"],
   "Tứ quý": [/(\d)\1{3}/, "4 số giống nhau liên tiếp"],
@@ -93,6 +95,30 @@ const BEAUTY = {
   "Gánh": [/(\d)(\d)\2\1/, "Các số đối xứng nhau"],
   "Độc lạ": [/./, "Dạng số riêng, dễ tạo dấu ấn"],
 };
+const REPEATS = ["Ngũ quý", "Tứ quý", "Tam hoa"];
+
+function beautyTags(digits) {
+  const all = Object.keys(BEAUTY).filter((b) => b !== "Độc lạ" && BEAUTY[b][0].test(digits));
+  const best = all.find((b) => REPEATS.includes(b)); // ngũ quý thì không tính thêm tứ quý, tam hoa
+  const tags = all.filter((b) => !REPEATS.includes(b) || b === best);
+  return tags.length ? tags : ["Độc lạ"];
+}
+
+// Loại xe theo sê-ri: 2 chữ cái = xe máy; B = xe khách; C = xe tải, bán tải; D = xe van
+const VEHICLES = ["Xe con", "Xe khách", "Xe tải, bán tải", "Xe van", "Xe máy"];
+function vehicleOf(head) {
+  if (head.length === 4) return "Xe máy";
+  return { B: "Xe khách", C: "Xe tải, bán tải", D: "Xe van" }[head[2]] || "Xe con";
+}
+
+// Mức ngân sách (triệu đồng): [tên, từ, đến dưới]
+const BANDS = [
+  ["Dưới 50 triệu", 0, 50],
+  ["50 – 100 triệu", 50, 100],
+  ["100 – 150 triệu", 100, 150],
+  ["150 – 200 triệu", 150, 200],
+  ["Từ 200 triệu", 200, Infinity],
+];
 
 function parsePrice(raw) {
   const n = Number(String(raw || "").replace(",", "."));
@@ -101,7 +127,7 @@ function parsePrice(raw) {
 
 function priceText(p) {
   const f = (n) => n.toLocaleString("vi-VN", { maximumFractionDigits: 3 });
-  if (!p.price) return "Liên hệ báo giá";
+  if (!p.price) return "Liên hệ";
   return p.price >= 1000 ? `${f(p.price / 1000)} tỷ` : `${f(p.price)} triệu`;
 }
 
@@ -110,13 +136,15 @@ function toItem(row) {
   if (!plate) return null;
   const [head, serial] = plate.split("-");
   const digits = serial.replace(".", "");
+  const tags = beautyTags(digits);
+  const price = parsePrice(row["Giá khách"]);
   return {
-    plate, head, serial,
+    plate, head, serial, digits, tags, price,
     key: searchKey(plate),
-    beauty: Object.keys(BEAUTY).find((b) => BEAUTY[b][0].test(digits)),
+    beauty: tags[0],
     region: REGION_BY_CODE[head.slice(0, 2)] || "Khác",
-    vehicle: head.length === 4 ? "Xe máy" : "Ô tô",
-    price: parsePrice(row["Giá khách"]),
+    vehicle: vehicleOf(head),
+    band: price ? BANDS.find(([, min, max]) => price >= min && price < max)[0] : "",
   };
 }
 
@@ -143,7 +171,6 @@ document.addEventListener("click", (e) => {
 let DATA = [];
 let shown = [];
 let visible = PAGE_SIZE;
-let beauty = "";
 
 function plateHTML(p) {
   return p.vehicle === "Xe máy"
@@ -156,9 +183,11 @@ function cardHTML(p) {
   return `<article class="item">
     <button class="item__view" type="button" data-view="${esc(p.plate)}" aria-label="Xem chi tiết biển ${esc(p.plate)}">${plateHTML(p)}</button>
     <div class="item__body">
-      <div class="item__price">${esc(priceText(p))}</div>
-      <div class="item__meta">${esc(p.beauty)} · ${esc(p.vehicle)} · ${esc(p.region)}</div>
-      <a class="btn btn--line" href="${esc(zaloLink(msg))}" data-msg="${esc(msg)}" target="_blank" rel="noopener">Hỏi qua Zalo</a>
+      <div>
+        <div class="item__price">${esc(priceText(p))}</div>
+        <div class="item__meta">${esc(p.beauty)}</div>
+      </div>
+      <a class="item__zalo" href="${esc(zaloLink(msg))}" data-msg="${esc(msg)}" target="_blank" rel="noopener" aria-label="Hỏi biển ${esc(p.plate)} qua Zalo">Zalo</a>
     </div>
   </article>`;
 }
@@ -175,33 +204,62 @@ function showNotice(html) {
   $("notice").hidden = !html;
 }
 
-function renderChips() {
-  const count = {};
-  DATA.forEach((p) => (count[p.beauty] = (count[p.beauty] || 0) + 1));
-  $("chips").innerHTML = ["", ...Object.keys(BEAUTY).filter((b) => count[b])]
-    .map((b) => `<button class="chip" type="button" data-beauty="${b}" aria-pressed="${b === beauty}">${b || "Tất cả"}<span>${b ? count[b] : DATA.length}</span></button>`)
-    .join("");
+/* ====== BIỂN GẮN TRÊN XE Ở ĐẦU TRANG ====== */
+let picks = [];
+let pickAt = 0;
+
+function showPick(i) {
+  pickAt = i;
+  const p = picks[i];
+  const btn = $("showPlate");
+  btn.innerHTML = plateHTML(p);
+  btn.dataset.view = p.plate;
+  btn.setAttribute("aria-label", `Xem chi tiết biển ${p.plate}`);
+  btn.classList.remove("on");
+  void btn.offsetWidth; // chạy lại hiệu ứng gắn biển
+  btn.classList.add("on");
+  $("showInfo").innerHTML = `${esc(p.beauty)} · ${esc(p.region)} · <b>${esc(priceText(p))}</b>`;
+  [...$("showThumbs").children].forEach((b, k) => b.setAttribute("aria-pressed", k === i));
 }
 
-function renderRegions() {
-  const count = {};
-  DATA.forEach((p) => (count[p.region] = (count[p.region] || 0) + 1));
-  const names = Object.keys(count).sort((a, b) => (a === "Khác") - (b === "Khác") || count[b] - count[a]);
-  $("region").innerHTML = `<option value="">Tất cả</option>` +
-    names.map((n) => `<option value="${n}">${n} (${count[n]})</option>`).join("");
-}
-
-function renderShowcase() {
+function renderShow() {
+  // Biển xe con hiếm nhất trước, mỗi đầu biển tối đa 2 để đa dạng
   const rank = Object.keys(BEAUTY);
-  const top = DATA.filter((p) => p.vehicle === "Ô tô")
+  const perHead = {};
+  picks = DATA.filter((p) => p.vehicle === "Xe con")
     .sort((a, b) => rank.indexOf(a.beauty) - rank.indexOf(b.beauty) || b.price - a.price)
-    .slice(0, 3);
-  $("showcase").innerHTML = top
-    .map((p) => `<button type="button" data-view="${esc(p.plate)}" aria-label="Xem chi tiết biển ${esc(p.plate)}">${plateHTML(p)}</button>`)
+    .filter((p) => (perHead[p.head] = (perHead[p.head] || 0) + 1) <= 2)
+    .slice(0, 5);
+  $("showPlate").hidden = $("showPick").hidden = !picks.length;
+  if (!picks.length) return;
+  $("showThumbs").innerHTML = picks
+    .map((p, i) => `<button type="button" data-pick="${i}" aria-label="Xem biển ${esc(p.plate)} trên xe">${plateHTML(p)}</button>`)
     .join("");
+  showPick(0);
 }
+
+let autoplay = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+setInterval(() => {
+  if (autoplay && picks.length > 1 && !document.hidden && !$("show").matches(":hover,:focus-within")) showPick((pickAt + 1) % picks.length);
+}, 4000);
 
 /* ====== TÌM & LỌC ====== */
+const oneOf = (values) => (p, set) => values(p).some((v) => set.has(v));
+const GROUPS = {
+  vehicle: { title: "Loại xe", param: "xe", options: () => VEHICLES, test: oneOf((p) => [p.vehicle]) },
+  beauty: { title: "Dạng biển", param: "dang", options: () => Object.keys(BEAUTY), test: oneOf((p) => p.tags) },
+  budget: { title: "Ngân sách", param: "gia", options: () => BANDS.map((b) => b[0]), test: oneOf((p) => [p.band]) },
+  region: { title: "Tỉnh thành", param: "tinh", options: regionsByCount, test: oneOf((p) => [p.region]) },
+  avoid: { title: "Tránh số", param: "tranh", options: () => ["4", "7"], label: (v) => `Không có số ${v}`, test: (p, set) => ![...set].some((d) => p.digits.includes(d)) },
+};
+const picked = Object.fromEntries(Object.keys(GROUPS).map((g) => [g, new Set()]));
+
+function regionsByCount() {
+  const count = {};
+  DATA.forEach((p) => (count[p.region] = (count[p.region] || 0) + 1));
+  return Object.keys(count).sort((a, b) => (a === "Khác") - (b === "Khác") || count[b] - count[a]);
+}
+
 function matcher(raw) {
   const q = searchKey(raw);
   if (!q.replace(/\*/g, "")) return () => true;
@@ -210,20 +268,62 @@ function matcher(raw) {
   return (p) => re.test(p.key);
 }
 
+// Lọc theo mọi nhóm, trừ nhóm "skip" (dùng để đếm số biển của từng lựa chọn)
+function filtered(match, skip) {
+  return DATA.filter((p) => match(p) && Object.keys(GROUPS).every((g) => g === skip || !picked[g].size || GROUPS[g].test(p, picked[g])));
+}
+
+const labelOf = (g, v) => (GROUPS[g].label ? GROUPS[g].label(v) : v);
+
+function renderGroups(match) {
+  const focus = document.activeElement?.dataset?.opt;
+  $("groups").innerHTML = Object.entries(GROUPS).map(([g, def]) => {
+    const pool = filtered(match, g);
+    const opts = def.options()
+      .filter((v) => g === "avoid" || picked[g].has(v) || DATA.some((p) => def.test(p, new Set([v]))))
+      .map((v) => {
+        const n = pool.filter((p) => def.test(p, new Set([v]))).length;
+        const on = picked[g].has(v);
+        return `<button class="opt" type="button" data-opt="${g}:${esc(v)}" aria-pressed="${on}"${n || on ? "" : " disabled"}>${esc(labelOf(g, v))}<span>${n}</span></button>`;
+      }).join(" ");
+    return `<fieldset><legend>${def.title}</legend><div class="opts">${opts}</div></fieldset>`;
+  }).join("");
+  if (focus) [...$("groups").querySelectorAll("[data-opt]")].find((b) => b.dataset.opt === focus)?.focus({ preventScroll: true });
+}
+
+function renderTags() {
+  const tags = Object.keys(GROUPS).flatMap((g) => [...picked[g]].map((v) => [`${g}:${v}`, labelOf(g, v)]));
+  $("tags").innerHTML = tags.map(([k, t]) => `<button type="button" data-opt="${esc(k)}" aria-label="Bỏ lọc ${esc(t)}">${esc(t)} ×</button>`).join("") +
+    (tags.length > 1 ? `<button type="button" data-reset>Xoá tất cả</button>` : "");
+  $("tags").hidden = !tags.length;
+  $("filtersOpen").textContent = tags.length ? `Bộ lọc (${tags.length})` : "Bộ lọc";
+}
+
+// Lưu bộ lọc vào địa chỉ trang để khách gửi link hoặc tải lại không bị mất
+function saveURL() {
+  const u = new URLSearchParams();
+  if ($("q").value.trim()) u.set("q", $("q").value.trim());
+  for (const g in GROUPS) if (picked[g].size) u.set(GROUPS[g].param, [...picked[g]].join("|"));
+  if ($("sort").value) u.set("sapxep", $("sort").value);
+  const qs = u.toString();
+  history.replaceState(null, "", location.pathname + (qs ? `?${qs}` : "") + location.hash);
+}
+
+function readURL() {
+  const u = new URLSearchParams(location.search);
+  $("q").value = u.get("q") || "";
+  $("sort").value = u.get("sapxep") || "";
+  if ($("sort").selectedIndex < 0) $("sort").value = "";
+  for (const g in GROUPS) {
+    const ok = GROUPS[g].options();
+    picked[g] = new Set((u.get(GROUPS[g].param) || "").split("|").filter((v) => ok.includes(v)));
+  }
+}
+
 function apply() {
   if (!DATA.length) return;
   const match = matcher($("q").value);
-  const region = $("region").value;
-  const vehicle = $("vehicle").value;
-  const budget = $("budget").value;
-  const [min, max] = budget.split("-").map(Number);
-
-  shown = DATA.filter((p) =>
-    match(p) &&
-    (!beauty || p.beauty === beauty) &&
-    (!region || p.region === region) &&
-    (!vehicle || p.vehicle === vehicle) &&
-    (!budget || (p.price > 0 && p.price >= min && (!max || p.price < max))));
+  shown = filtered(match);
 
   // Biển chưa có giá luôn xếp sau khi sắp theo giá
   const byPrice = (dir) => (a, b) => !a.price - !b.price || dir * (a.price - b.price);
@@ -234,19 +334,37 @@ function apply() {
   };
   if (sorts[$("sort").value]) shown.sort(sorts[$("sort").value]);
 
-  document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.beauty === beauty));
   visible = PAGE_SIZE;
   $("count").textContent = shown.length === DATA.length ? `${DATA.length} biển` : `${shown.length} trong ${DATA.length} biển`;
+  $("filtersGo").textContent = shown.length ? `Xem ${shown.length} biển` : "Không có biển phù hợp";
+  renderGroups(match);
+  renderTags();
   renderList();
+  saveURL();
   showNotice(shown.length ? "" : `<p>Kho chưa có biển khớp với lựa chọn của bạn. Để lại yêu cầu, chúng tôi tìm giúp.</p>
     <button class="btn btn--gold" type="button" data-request>Gửi yêu cầu tìm biển</button>
     <button class="btn btn--line" type="button" data-reset>Xoá lọc</button>`);
 }
 
-function reset() {
-  ["q", "region", "vehicle", "budget", "sort"].forEach((id) => ($(id).value = ""));
-  beauty = "";
+function toggle(key) {
+  const i = key.indexOf(":");
+  const set = picked[key.slice(0, i)];
+  const v = key.slice(i + 1);
+  if (!set.delete(v)) set.add(v);
   apply();
+}
+
+function clearAll() {
+  $("q").value = "";
+  for (const g in GROUPS) picked[g].clear();
+}
+
+function find(q, key) {
+  clearAll();
+  $("q").value = q;
+  if (key) toggle(key);
+  else apply();
+  $("kho").scrollIntoView();
 }
 
 /* ====== CHI TIẾT ====== */
@@ -254,14 +372,15 @@ function openPlate(plate) {
   const p = DATA.find((x) => x.plate === plate);
   if (!p) return false;
   $("mPlate").innerHTML = plateHTML(p);
+  $("modal").classList.toggle("modal--car", p.vehicle === "Xe con");
   $("mTitle").textContent = `Biển số ${p.plate}`;
   $("mPrice").textContent = priceText(p);
-  $("mMeta").innerHTML = [["Dạng biển", p.beauty], ["Đặc điểm", BEAUTY[p.beauty][1]], ["Loại xe", p.vehicle], ["Tỉnh thành", p.region]]
+  $("mMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Đặc điểm", BEAUTY[p.beauty][1]], ["Loại xe", p.vehicle], ["Tỉnh thành", p.region]]
     .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
   setZalo($("mZalo"), plateMessage(p));
   $("mLead").onclick = () => goLead(p.plate);
   $("mCopy").onclick = async () => toast((await copy(location.href)) ? "Đã sao chép link biển số." : "Không sao chép được, bạn hãy chép link trên thanh địa chỉ.");
-  history.replaceState(null, "", `#plate=${encodeURIComponent(p.plate)}`);
+  history.replaceState(null, "", `${location.pathname}${location.search}#plate=${encodeURIComponent(p.plate)}`);
   if (!$("modal").open) $("modal").showModal();
   return true;
 }
@@ -356,9 +475,14 @@ async function load() {
     // Trùng biển: dòng cuối trong Sheet được dùng
     DATA = [...new Map(parseCSV(await res.text()).map(toItem).filter(Boolean).map((p) => [p.plate, p])).values()];
     if (!DATA.length) throw new Error("Google Sheet không có biển hợp lệ");
-    renderChips();
-    renderRegions();
-    renderShowcase();
+    readURL();
+    renderShow();
+    document.querySelectorAll("[data-quick]").forEach((b) => {
+      const [g, v] = b.dataset.quick.split(":");
+      const n = DATA.filter((p) => GROUPS[g].test(p, new Set([v]))).length;
+      b.querySelector("[data-count]").textContent = `${n} biển`;
+      b.hidden = !n;
+    });
     apply();
     openFromHash();
   } catch (err) {
@@ -372,7 +496,6 @@ async function load() {
   $("list").removeAttribute("aria-busy");
 }
 
-document.querySelectorAll("[data-call]").forEach((a) => (a.href = `tel:${PHONE}`));
 document.querySelectorAll("[data-zalo]").forEach((a) => {
   a.href = ZALO_URL;
   a.target = "_blank";
@@ -385,32 +508,53 @@ $("leadHint").textContent = LEAD_ENDPOINT
 document.addEventListener("click", (e) => {
   const view = e.target.closest("[data-view]");
   if (view) openPlate(view.dataset.view);
-  else if (e.target.closest("[data-reset]")) reset();
+  else if (e.target.closest("[data-reset]")) { clearAll(); apply(); }
   else if (e.target.closest("[data-reload]")) load();
-  else if (e.target.closest("[data-request]")) goLead($("q").value.trim() || beauty);
+  else if (e.target.closest("[data-request]")) goLead([$("q").value.trim(), ...Object.keys(GROUPS).flatMap((g) => [...picked[g]].map((v) => labelOf(g, v)))].filter(Boolean).join(", ").slice(0, 60));
 });
-$("chips").addEventListener("click", (e) => {
-  const c = e.target.closest(".chip");
-  if (!c) return;
-  beauty = c.dataset.beauty;
-  apply();
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-opt],[data-find],[data-quick],[data-pick]");
+  if (!b) return;
+  if (b.dataset.opt) toggle(b.dataset.opt);
+  else if (b.dataset.find) find(b.dataset.find);
+  else if (b.dataset.quick) find("", b.dataset.quick);
+  else { autoplay = false; showPick(Number(b.dataset.pick)); }
+});
+$("heroForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  find($("heroQ").value.trim());
 });
 $("searchForm").addEventListener("submit", (e) => {
   e.preventDefault();
   apply();
-  $("kho").scrollIntoView();
+  $("q").blur(); // đóng bàn phím điện thoại
 });
 $("q").addEventListener("input", () => {
   clearTimeout(apply.t);
   apply.t = setTimeout(apply, 200);
 });
-["region", "vehicle", "budget", "sort"].forEach((id) => $(id).addEventListener("change", apply));
-$("btnReset").addEventListener("click", reset);
+$("sort").addEventListener("change", apply);
+
+// Bộ lọc: cột bên trái trên máy tính, bảng trượt từ dưới lên trên điện thoại
+const closeOnBackdrop = (dlg) => dlg.addEventListener("click", (e) => {
+  const r = dlg.getBoundingClientRect();
+  if (dlg.open && e.target === dlg && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) dlg.close();
+});
+$("filtersOpen").addEventListener("click", () => $("filters").showModal());
+$("filtersX").addEventListener("click", () => $("filters").close());
+$("filtersGo").addEventListener("click", () => {
+  $("filters").close();
+  $("kho").scrollIntoView();
+});
+matchMedia("(min-width:961px)").addEventListener("change", (e) => { if (e.matches && $("filters").open) $("filters").close(); });
+$("dockCall").addEventListener("click", () => $("callBox").showModal());
+$("callX").addEventListener("click", () => $("callBox").close());
+["filters", "callBox", "modal"].forEach((id) => closeOnBackdrop($(id)));
+
 $("more").addEventListener("click", () => { visible += PAGE_SIZE; renderList(); });
 $("leadForm").addEventListener("submit", submitLead);
 
 $("modalX").addEventListener("click", () => $("modal").close());
-$("modal").addEventListener("click", (e) => { if (e.target === $("modal")) $("modal").close(); });
 $("modal").addEventListener("close", () => {
   if (location.hash.startsWith("#plate=")) history.replaceState(null, "", location.pathname + location.search);
 });

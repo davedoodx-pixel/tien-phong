@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Tổng kho biển số đẹp Tiên Phong</title>
-  <meta name="description" content="Kho biển số đẹp ô tô, xe máy toàn quốc: ngũ quý, tứ quý, tam hoa, sảnh tiến, lộc phát, thần tài. Tra cứu nhanh, tư vấn trực tiếp qua Zalo 0396 298 999." />
+  <meta name="description" content="Kho biển số đẹp ô tô, xe máy toàn quốc: ngũ quý, tứ quý, tam hoa, sảnh tiến, lộc phát, thần tài. Tra cứu nhanh, tư vấn qua Zalo. Hotline 0396.298.999 – 085.226.5555." />
   <meta name="theme-color" content="#0c0b0a" />
   <link rel="canonical" href="https://biensodeptienphong.com/" />
 
@@ -35,13 +35,10 @@
     "name": "Tổng kho biển số đẹp Tiên Phong",
     "url": "https://biensodeptienphong.com/",
     "logo": "https://biensodeptienphong.com/assets/apple-touch-icon.png",
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "telephone": "+84396298999",
-      "contactType": "sales",
-      "areaServed": "VN",
-      "availableLanguage": "vi"
-    }
+    "contactPoint": [
+      { "@type": "ContactPoint", "telephone": "+84396298999", "contactType": "sales", "areaServed": "VN", "availableLanguage": "vi" },
+      { "@type": "ContactPoint", "telephone": "+84852265555", "contactType": "sales", "areaServed": "VN", "availableLanguage": "vi" }
+    ]
   }
   </script>
 </head>
@@ -60,7 +57,11 @@
       <a href="#hoidap">Hỏi đáp</a>
       <a href="#lienhe">Liên hệ</a>
     </nav>
-    <a class="btn btn--gold topbar__call" data-call>0396 298 999</a>
+    <div class="topbar__call">
+      <span>Hotline</span>
+      <a href="tel:0396298999">0396.298.999</a>
+      <a href="tel:0852265555">085.226.5555</a>
+    </div>
   </div>
 </header>
 
@@ -70,63 +71,85 @@
       <div class="hero__text">
         <h1>Tổng kho biển số đẹp Tiên Phong</h1>
         <p>Biển ô tô, xe máy toàn quốc. Tìm theo số bạn thích, tỉnh thành hoặc ngân sách. Ưng biển nào, nhắn Zalo để được tư vấn trực tiếp.</p>
-        <form class="search" id="searchForm" role="search">
-          <label class="sr" for="q">Nhập số cần tìm</label>
-          <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Ví dụ: 888 hoặc 99A" />
+        <form class="search" id="heroForm" role="search">
+          <label class="sr" for="heroQ">Nhập số cần tìm</label>
+          <input id="heroQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Ví dụ: 888 hoặc 99A" />
           <button class="btn btn--gold" type="submit">Tìm biển</button>
         </form>
-        <p class="hero__tip">Mẹo: gõ <b>*68</b> để tìm biển có đuôi 68, <b>30*99</b> để tìm biển đầu 30 đuôi 99.</p>
+        <p class="hero__try">Tìm nhanh:
+          <button type="button" data-find="*68">đuôi 68</button>
+          <button type="button" data-find="*79">đuôi 79</button>
+          <button type="button" data-find="*99">đuôi 99</button>
+          <button type="button" data-find="888">có 888</button>
+        </p>
       </div>
-      <div class="showcase" id="showcase" aria-label="Biển nổi bật trong kho">
-        <span class="plate plate--ghost"></span><span class="plate plate--ghost"></span><span class="plate plate--ghost"></span>
+      <div class="show" id="show">
+        <div class="stage">
+          <img src="assets/car.webp" width="1400" height="1003" alt="Xe sang gắn biển số đẹp trong kho Tiên Phong" fetchpriority="high" />
+          <button class="stage__plate" id="showPlate" type="button" hidden></button>
+        </div>
+        <div class="show__pick" id="showPick" hidden>
+          <p id="showInfo"></p>
+          <div id="showThumbs" role="group" aria-label="Chọn biển để xem trên xe"></div>
+        </div>
       </div>
     </div>
   </section>
 
+  <section class="quick" aria-label="Chọn nhanh">
+    <div class="wrap quick__grid">
+      <button class="tile tile--pic" type="button" data-quick="vehicle:Xe con">
+        <img class="tile__car" src="assets/car.webp" width="1400" height="1003" alt="" loading="lazy" />
+        <span><b>Biển xe con</b><small data-count></small></span>
+      </button>
+      <button class="tile tile--pic" type="button" data-quick="vehicle:Xe máy">
+        <img class="tile__moto" src="assets/moto.webp" width="560" height="665" alt="" loading="lazy" />
+        <span><b>Biển xe máy</b><small data-count></small></span>
+      </button>
+      <button class="tile" type="button" data-quick="beauty:Tứ quý"><i>8888</i><span><b>Tứ quý</b><small data-count></small></span></button>
+      <button class="tile" type="button" data-quick="beauty:Tam hoa"><i>999</i><span><b>Tam hoa</b><small data-count></small></span></button>
+      <button class="tile" type="button" data-quick="beauty:Lộc phát"><i>68</i><span><b>Lộc phát</b><small data-count></small></span></button>
+      <button class="tile" type="button" data-quick="beauty:Thần tài"><i>79</i><span><b>Thần tài</b><small data-count></small></span></button>
+    </div>
+  </section>
+
   <section class="stock" id="kho">
-    <div class="wrap">
-      <div class="stock__head">
-        <h2>Kho biển số</h2>
-        <p id="count" role="status">Đang tải kho biển…</p>
-      </div>
+    <div class="wrap stock__in">
+      <dialog class="filters" id="filters" aria-label="Bộ lọc">
+        <div class="filters__head">
+          <b>Bộ lọc</b>
+          <button type="button" data-reset>Xoá tất cả</button>
+          <button type="button" class="filters__x" id="filtersX" aria-label="Đóng bộ lọc">×</button>
+        </div>
+        <div id="groups"></div>
+        <button class="btn btn--gold filters__go" id="filtersGo" type="button"></button>
+      </dialog>
 
-      <div class="chips" id="chips" role="group" aria-label="Lọc theo dạng biển"></div>
-
-      <div class="filters">
-        <label>Tỉnh thành
-          <select id="region"><option value="">Tất cả</option></select>
-        </label>
-        <label>Loại xe
-          <select id="vehicle">
-            <option value="">Tất cả</option>
-            <option>Ô tô</option>
-            <option>Xe máy</option>
-          </select>
-        </label>
-        <label>Ngân sách
-          <select id="budget">
-            <option value="">Tất cả</option>
-            <option value="0-50">Dưới 50 triệu</option>
-            <option value="50-100">50 – dưới 100 triệu</option>
-            <option value="100-150">100 – dưới 150 triệu</option>
-            <option value="150-200">150 – dưới 200 triệu</option>
-            <option value="200-">Từ 200 triệu</option>
-          </select>
-        </label>
-        <label>Sắp xếp
+      <div>
+        <div class="stock__head">
+          <h2>Kho biển số</h2>
+          <p id="count" role="status">Đang tải kho biển…</p>
+        </div>
+        <div class="tools">
+          <form class="tools__q" id="searchForm" role="search">
+            <label class="sr" for="q">Tìm trong kho</label>
+            <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Nhập số cần tìm" />
+          </form>
+          <button class="btn btn--line tools__open" id="filtersOpen" type="button">Bộ lọc</button>
+          <label class="sr" for="sort">Sắp xếp</label>
           <select id="sort">
             <option value="">Đề xuất</option>
             <option value="priceAsc">Giá thấp đến cao</option>
             <option value="priceDesc">Giá cao đến thấp</option>
             <option value="plateAsc">Biển số tăng dần</option>
           </select>
-        </label>
-        <button class="btn btn--line" id="btnReset" type="button">Xoá lọc</button>
+        </div>
+        <p class="tools__tip">Gõ <b>*68</b> tìm đuôi 68, <b>30*99</b> tìm đầu 30 đuôi 99.</p>
+        <div class="tags" id="tags" hidden></div>
+        <div class="list" id="list" aria-busy="true"></div>
+        <div class="notice" id="notice" hidden></div>
+        <button class="btn btn--line more" id="more" type="button" hidden></button>
       </div>
-
-      <div class="list" id="list" aria-busy="true"></div>
-      <div class="notice" id="notice" hidden></div>
-      <button class="btn btn--line more" id="more" type="button" hidden></button>
     </div>
   </section>
 
@@ -157,7 +180,7 @@
       <div>
         <details open>
           <summary>Tôi muốn hỏi một biển cụ thể thì làm thế nào?</summary>
-          <p>Bấm “Hỏi qua Zalo” ngay dưới biển đó. Nội dung tin nhắn có sẵn số biển được sao chép, bạn chỉ cần dán vào khung chat và gửi.</p>
+          <p>Bấm nút “Zalo” ngay dưới biển đó. Tin nhắn có sẵn số biển được sao chép, bạn chỉ cần dán vào khung chat và gửi.</p>
         </details>
         <details>
           <summary>Biển trên web có chắc chắn còn không?</summary>
@@ -180,11 +203,9 @@
       <div>
         <h2>Để lại thông tin, chúng tôi tư vấn cho bạn</h2>
         <p>Hoặc liên hệ trực tiếp với Tiên Phong:</p>
-        <a class="contact__phone" data-call>0396 298 999</a>
-        <div class="contact__btns">
-          <a class="btn btn--zalo" data-zalo>Chat Zalo</a>
-          <a class="btn btn--line" data-call>Gọi ngay</a>
-        </div>
+        <a class="contact__phone" href="tel:0396298999">0396.298.999</a>
+        <a class="contact__phone" href="tel:0852265555">085.226.5555</a>
+        <div class="contact__btns"><a class="btn btn--zalo" data-zalo>Chat Zalo</a></div>
       </div>
 
       <form class="lead" id="leadForm" novalidate>
@@ -226,7 +247,7 @@
 </footer>
 
 <nav class="dock" aria-label="Liên hệ nhanh">
-  <a data-call>Gọi ngay</a>
+  <button type="button" id="dockCall">Gọi ngay</button>
   <a data-zalo class="dock__zalo">Chat Zalo</a>
   <a href="#lienhe">Để lại số</a>
 </nav>
@@ -234,7 +255,7 @@
 
 <dialog class="modal" id="modal" aria-labelledby="mTitle">
   <button class="modal__x" id="modalX" type="button" aria-label="Đóng">×</button>
-  <div class="modal__plate" id="mPlate"></div>
+  <div class="modal__plate"><div class="modal__car"><img src="assets/car.webp" width="1400" height="1003" alt="" loading="lazy" /><div id="mPlate"></div></div></div>
   <div class="modal__body">
     <h2 id="mTitle"></h2>
     <p class="modal__price" id="mPrice"></p>
@@ -247,8 +268,17 @@
   </div>
 </dialog>
 
-<div class="toast" id="toast" role="status"></div>
-<noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396 298 999.</p></noscript>
+<dialog class="modal call" id="callBox" aria-labelledby="callTitle">
+  <button class="modal__x" id="callX" type="button" aria-label="Đóng">×</button>
+  <div class="modal__body">
+    <h2 id="callTitle">Gọi Tiên Phong</h2>
+    <a class="btn btn--gold" href="tel:0396298999">0396.298.999</a>
+    <a class="btn btn--gold" href="tel:0852265555">085.226.5555</a>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" popover="manual"></div>
+<noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
 <script src="script.js"></script>
 </body>
 </html>
