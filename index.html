@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20261231f" />
+  <link rel="stylesheet" href="style.css?v=20261231g" />
 
   <script type="application/ld+json">
   {
@@ -119,6 +119,14 @@
       <button class="tile" type="button" data-quick="beauty:Tam hoa"><i>999</i><span><b>Tam hoa</b><small data-count></small></span></button>
       <button class="tile" type="button" data-quick="beauty:Lộc phát"><i>68</i><span><b>Lộc phát</b><small data-count></small></span></button>
       <button class="tile" type="button" data-quick="beauty:Thần tài"><i>79</i><span><b>Thần tài</b><small data-count></small></span></button>
+    </div>
+  </section>
+
+  <section class="fresh" id="fresh" aria-labelledby="freshTitle" hidden>
+    <div class="wrap">
+      <h2 id="freshTitle">Biển mới về</h2>
+      <div class="list" id="freshList"></div>
+      <button class="btn btn--line more" id="freshAll" type="button" hidden></button>
     </div>
   </section>
 
@@ -407,9 +415,15 @@
     <h2 id="savedTitle">Biển đã lưu</h2>
     <p class="saved__note" id="savedNote"></p>
     <ul class="saved__list" id="savedList"></ul>
+    <button class="saved__clear" id="savedClear" type="button" hidden>Bỏ lưu tất cả</button>
     <div class="saved__send" id="savedSend">
       <a class="btn btn--zalo" id="savedZalo">Gửi cả danh sách qua Zalo</a>
-      <button class="btn btn--line" id="savedLead" type="button">Để lại thông tin</button>
+      <div class="modal__row">
+        <button class="btn btn--line" id="savedCopy" type="button">Sao chép link</button>
+        <button class="btn btn--line" id="savedImage" type="button">Tạo ảnh</button>
+        <a class="btn btn--line" id="savedCompare" href="bo-bien">So sánh</a>
+        <button class="btn btn--line" id="savedLead" type="button">Để lại thông tin</button>
+      </div>
     </div>
   </div>
 </dialog>
@@ -419,6 +433,7 @@
   <div class="modal__body">
     <h2 id="shareTitle">Ảnh chia sẻ</h2>
     <img class="share__img" id="shareImg" width="1080" height="1080" alt="" />
+    <label class="share__price" id="sharePriceBox" hidden><input type="checkbox" id="sharePrice" /> Ghi giá trên ảnh</label>
     <p class="saved__note" id="shareNote">Đang tạo ảnh…</p>
     <div class="modal__row">
       <button class="btn btn--gold" id="shareSend" type="button">Chia sẻ</button>
@@ -441,8 +456,8 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="y-nghia.js?v=20261231f"></script>
-<script src="kho.js?v=20261231f"></script>
-<script src="script.js?v=20261231f"></script>
+<script src="y-nghia.js?v=20261231g"></script>
+<script src="kho.js?v=20261231g"></script>
+<script src="script.js?v=20261231g"></script>
 </body>
 </html>

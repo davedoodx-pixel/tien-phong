@@ -387,6 +387,37 @@ page({
   </section>`,
 });
 
+// Trang mở nhiều biển bằng một link (bo-bien?ds=...) và so sánh; nội dung do script.js điền
+page({
+  slug: "bo-bien", name: "Bộ biển đã chọn", skip: "bo", hidden: true,
+  title: "Các biển số đã chọn cho bạn | Tiên Phong", desc: "Xem giá, ý nghĩa và so sánh các biển số đẹp đã chọn tại Tiên Phong.",
+  main: `  <section class="lead-in lead-in--slim">
+    <div class="wrap">
+      ${crumb("Bộ biển đã chọn")}
+      <h1>Các biển đã chọn cho bạn</h1>
+      <p id="setNote" role="status">Đang tải các biển…</p>
+      <div class="set__btns" id="setBtns" hidden>
+        <a class="btn btn--zalo" id="setZalo">Hỏi các biển này qua Zalo</a>
+        <button class="btn btn--line" id="setCopy" type="button">Sao chép link</button>
+        <button class="btn btn--line" id="setImage" type="button">Tạo ảnh</button>
+        <button class="btn btn--line" id="setSave" type="button">Lưu các biển này</button>
+      </div>
+      <div class="set__btns" id="setEmpty" hidden><a class="btn btn--gold" href="./#kho">Xem kho biển số</a></div>
+    </div>
+  </section>
+
+  <section class="set" id="bo">
+    <div class="wrap">
+      <div class="list" id="setList"></div>
+      <div id="compare" hidden>
+        <h2>So sánh biển</h2>
+        <div class="compare__pick" id="comparePick" role="group" aria-label="Chọn biển để so sánh" hidden></div>
+        <table class="compare" id="compareTable" role="table" aria-label="So sánh biển"></table>
+      </div>
+    </div>
+  </section>`,
+});
+
 // Trang 404: biển đã gỡ hoặc vừa thêm thì script.js đưa về trang chủ, còn lại hiện lối đi tiếp
 page({
   slug: "404", name: "Không tìm thấy trang", skip: "loi", base: "/", hidden: true, attr: ` data-lost="1"`,

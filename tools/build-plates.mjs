@@ -1,5 +1,5 @@
 // Tạo trang riêng và ảnh chia sẻ cho từng biển trong Google Sheet:
-//   bien/<biển>.html, bien/anh/<biển>.jpg, danh-sach-bien.html, sitemap-bien.xml
+//   bien/<biển>.html, bien/anh/<biển>.jpg, danh-sach-bien.html, sitemap-bien.xml, bien-moi.json
 // GitHub tự chạy mỗi giờ (.github/workflows/cap-nhat-bien.yml). Chạy tay:
 //   npm install --no-save @napi-rs/canvas@1.2.1 && node tools/build-plates.mjs [file.csv]
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -97,6 +97,18 @@ for (const p of stock) {
 const keep = new Set(stock.map((p) => K.plateSlug(p.plate)));
 for (const f of [...old, ...readdirSync(at("bien/anh/")).map((x) => `anh/${x}`)]) {
   if (!keep.has(f.replace(/^anh\/|\.\w+$/g, ""))) rmSync(at(`bien/${f}`));
+}
+
+/* ====== BIỂN MỚI VỀ ====== */
+// Ngày mỗi biển xuất hiện lần đầu. "cu" là các biển đã có trước khi bắt đầu ghi ngày.
+// Biển đã xoá vẫn giữ trong danh sách, để tạm ẩn rồi hiện lại không bị tính là biển mới.
+const days = existsSync(at("bien-moi.json")) ? JSON.parse(readFileSync(at("bien-moi.json"), "utf8")) : null;
+const known = new Set(Object.values(days || {}).flat());
+const added = stock.map((p) => p.plate).filter((s) => !known.has(s));
+if (added.length) {
+  const day = days ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()) : "cu";
+  const next = { ...days, [day]: [...(days?.[day] || []), ...added] };
+  writeFileSync(at("bien-moi.json"), `{\n${Object.entries(next).map(([d, list]) => `${JSON.stringify(d)}: ${JSON.stringify(list)}`).join(",\n")}\n}\n`);
 }
 
 /* ====== DANH SÁCH TẤT CẢ BIỂN ====== */
