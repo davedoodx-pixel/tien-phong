@@ -264,56 +264,40 @@ function roundRect(g, x, y, w, h, r) { // ctx.roundRect chưa có trên iOS cũ
   g.closePath();
 }
 
+// Tấm biển lớn trên nền ảnh xe đã làm mờ sẵn. Không ghi giá và số điện thoại.
 async function shareImage(p) {
   const S = 1080, moto = p.vehicle === "Xe máy";
-  const label = `Biển số đẹp Tiên Phong ${p.beauty} ${p.region} ${priceText(p)}`;
+  const label = `Biển số đẹp Tiên Phong ${p.beauty} ${p.region}`;
   const [bg, logo] = await Promise.all([
-    loadImage(moto ? "assets/marble.webp" : "assets/dau-trang-dt.webp"),
+    loadImage(moto ? "assets/nen-xe-may.webp" : "assets/nen-o-to.webp"),
     loadImage("assets/logo.webp"),
-    ...['700 80px "Barlow Semi Condensed"', '800 80px Montserrat', '500 30px "Be Vietnam Pro"', '700 30px "Be Vietnam Pro"'].map((f) => document.fonts.load(f, label).catch(() => {})),
+    ...['700 80px "Barlow Semi Condensed"', '800 80px Montserrat', '500 30px "Be Vietnam Pro"'].map((f) => document.fonts.load(f, label).catch(() => {})),
   ]);
   const c = document.createElement("canvas");
   c.width = c.height = S;
   const g = c.getContext("2d");
-  g.fillStyle = "#0c0b0a"; g.fillRect(0, 0, S, S);
+  g.drawImage(bg, 0, 0, S, S);
   const fade = (y0, y1, from, to) => {
     const f = g.createLinearGradient(0, y0, 0, y1);
     f.addColorStop(0, from); f.addColorStop(1, to);
-    g.fillStyle = f; g.fillRect(0, Math.min(y0, y1), S, Math.abs(y1 - y0));
+    g.fillStyle = f; g.fillRect(0, y0, S, y1 - y0);
   };
-  if (moto) {
-    const k = Math.max(S / bg.width, S / bg.height);
-    g.drawImage(bg, (S - bg.width * k) / 2, (S - bg.height * k) / 2, bg.width * k, bg.height * k);
-    fade(0, S, "rgba(12,11,10,.2)", "rgba(12,11,10,.75)");
-    drawPlate(g, p, 270, 240, 540, 400);
-  } else {
-    // Ảnh nền 980x733, tâm khung biển của xe giữa tại (490, 497.5), rộng 210
-    const k = S / bg.width, top = 40;
-    g.drawImage(bg, 0, top, S, bg.height * k);
-    fade(top, top + 330, "#0c0b0a", "rgba(12,11,10,0)");
-    fade(top + bg.height * k - 190, top + bg.height * k + 1, "rgba(12,11,10,0)", "#0c0b0a");
-    // Phóng nhẹ tấm biển để đọc rõ khi xem trên điện thoại
-    const w = 210 * k * 1.62, h = w / 4.35, cx = 490 * k, cy = top + 497.5 * k;
-    drawPlate(g, p, cx - w / 2, cy - h / 2, w, h);
-  }
-  // Thương hiệu
+  fade(0, 260, "rgba(12,11,10,.85)", "rgba(12,11,10,0)");
+  fade(740, S, "rgba(12,11,10,0)", "rgba(12,11,10,.95)");
+  // Biển lớn nằm đúng chỗ biển của xe phía sau, che kín biển đó
+  if (moto) drawPlate(g, p, 230, 330, 620, 460);
+  else drawPlate(g, p, 70, 588, 940, 216);
   const lw = 170, lh = lw * logo.height / logo.width;
   g.drawImage(logo, 56, 52, lw, lh);
   g.textAlign = "left"; g.fillStyle = "#f1d5a6";
   g.font = '800 38px Montserrat, sans-serif'; g.fillText("Biển số đẹp", 250, 86);
-  g.fillStyle = "#d5c9b8"; g.font = '500 27px "Be Vietnam Pro", sans-serif'; g.fillText("Tiên Phong Official", 250, 124);
-  // Giá, dạng biển, liên hệ
-  const gold = g.createLinearGradient(56, 0, 560, 0);
+  g.fillStyle = "#e3d8c8"; g.font = '500 27px "Be Vietnam Pro", sans-serif'; g.fillText("Tiên Phong Official", 250, 124);
+  g.textAlign = "center";
+  const gold = g.createLinearGradient(300, 0, 780, 0);
   gold.addColorStop(0, "#c1935a"); gold.addColorStop(0.5, "#f0d2a0"); gold.addColorStop(1, "#c99b60");
-  g.fillStyle = gold; g.font = '800 84px Montserrat, sans-serif'; g.fillText(priceText(p), 56, 910);
-  g.fillStyle = "#f5efe6"; g.font = '500 32px "Be Vietnam Pro", sans-serif'; g.fillText(`${p.beauty} · ${p.region}`, 58, 966);
-  g.textAlign = "right";
-  g.fillStyle = "#d5c9b8"; g.font = '500 28px "Be Vietnam Pro", sans-serif'; g.fillText("Hotline / Zalo", S - 56, 832);
-  g.fillStyle = "#f1d5a6"; g.font = '700 58px "Barlow Semi Condensed", sans-serif';
-  g.fillText("0396.298.999", S - 56, 893); g.fillText("085.226.5555", S - 56, 954);
-  g.fillStyle = "#cfa468"; g.fillRect(56, 998, S - 112, 2);
-  g.textAlign = "center"; g.fillStyle = "#d5c9b8"; g.font = '500 28px "Be Vietnam Pro", sans-serif';
-  g.fillText("biensodeptienphong.com", S / 2, 1044);
+  g.fillStyle = gold; g.font = '800 54px Montserrat, sans-serif'; g.fillText(`${p.beauty} · ${p.region}`, S / 2, 930, S - 112);
+  g.fillRect(S / 2 - 60, 962, 120, 2);
+  g.fillStyle = "#f5efe6"; g.font = '500 32px "Be Vietnam Pro", sans-serif'; g.fillText("biensodeptienphong.com", S / 2, 1016);
   return new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error("Không xuất được ảnh"))), "image/jpeg", 0.92));
 }
 
@@ -331,7 +315,7 @@ async function openShare(p) {
     shareFile = new File([blob], `bien-so-${p.plate.replace(/[^0-9A-Z]/gi, "-")}.jpg`, { type: "image/jpeg" });
     URL.revokeObjectURL($("shareSave").href);
     $("shareImg").src = $("shareSave").href = URL.createObjectURL(blob);
-    $("shareImg").alt = `Biển ${p.plate}, ${priceText(p)}, hotline 0396.298.999 và 085.226.5555`;
+    $("shareImg").alt = `Biển ${p.plate}, ${p.beauty}, ${p.region}, biensodeptienphong.com`;
     $("shareSave").download = shareFile.name;
     $("shareSave").hidden = false;
     $("shareSend").hidden = !navigator.canShare?.({ files: [shareFile] });
@@ -354,6 +338,9 @@ function plateHTML(p) {
 }
 
 const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg>`;
+
+// Biển gắn trên xe máy: ảnh xe có mặt biển trống, số nghiêng theo góc biển (xem .bike trong style.css)
+const bikeHTML = (p) => `<div class="bike"><img src="assets/xe-may.webp" width="1200" height="800" alt="" /><div class="bike__plate"><span>${esc(p.head.slice(0, 2))}-${esc(p.head.slice(2))}</span><span>${esc(p.serial)}</span></div></div>`;
 
 function cardHTML(p) {
   const msg = plateMessage(p);
@@ -424,7 +411,7 @@ function renderMotoTile() {
   const rank = Object.keys(BEAUTY);
   $("motoPlates").innerHTML = DATA.filter((p) => p.vehicle === "Xe máy")
     .sort((a, b) => rank.indexOf(a.beauty) - rank.indexOf(b.beauty) || b.price - a.price)
-    .slice(0, 2).map(plateHTML).join("");
+    .slice(0, 1).map(bikeHTML).join("");
 }
 
 const autoplay = !matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -560,8 +547,10 @@ function find(q, key) {
 function openPlate(plate) {
   const p = DATA.find((x) => x.plate === plate);
   if (!p) return false;
-  $("mPlate").innerHTML = plateHTML(p);
-  $("modal").classList.toggle("modal--car", p.vehicle !== "Xe máy");
+  const moto = p.vehicle === "Xe máy";
+  $("mPlate").innerHTML = moto ? "" : plateHTML(p);
+  $("mBike").innerHTML = moto ? bikeHTML(p) : "";
+  $("modal").classList.toggle("modal--moto", moto);
   $("mTitle").textContent = `Biển số ${p.plate}`;
   $("mPrice").textContent = priceText(p);
   $("mMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Đặc điểm", BEAUTY[p.beauty][1]], ["Loại biển", p.vehicle], ["Tỉnh thành", p.region]]
