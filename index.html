@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20261230d" />
+  <link rel="stylesheet" href="style.css?v=20261230e" />
 
   <script type="application/ld+json">
   {
@@ -54,13 +54,13 @@
     </a>
     <nav class="nav" aria-label="Điều hướng chính">
       <a href="#kho">Kho biển số</a>
+      <a href="dich-bien-so">Dịch biển số</a>
       <a href="#bangiao">Bàn giao</a>
       <a href="#dichvu">Dịch vụ</a>
       <a href="#hoidap">Hỏi đáp</a>
       <a href="#lienhe">Liên hệ</a>
     </nav>
     <div class="topbar__call">
-      <span>Hotline</span>
       <a href="tel:0396298999">0396.298.999</a>
       <a href="tel:0852265555">085.226.5555</a>
       <a class="btn btn--zalo topbar__zalo" data-zalo>Chat Zalo</a>
@@ -155,6 +155,20 @@
         <div class="notice" id="notice" hidden></div>
         <button class="btn btn--line more" id="more" type="button" hidden></button>
       </div>
+    </div>
+  </section>
+
+  <section class="decode" aria-labelledby="decodeTitle">
+    <div class="wrap decode__in">
+      <div>
+        <h2 id="decodeTitle">Biển số của bạn nói gì?</h2>
+        <p>Nhập biển đang đi hoặc biển bạn thích để xem ý nghĩa, số nút và dạng biển.</p>
+      </div>
+      <form class="search" action="dich-bien-so">
+        <label class="sr" for="homeDecode">Nhập biển số cần dịch</label>
+        <input id="homeDecode" name="bien" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" maxlength="16" required placeholder="Ví dụ: 30K-686.79" />
+        <button class="btn btn--gold" type="submit">Dịch biển</button>
+      </form>
     </div>
   </section>
 
@@ -262,6 +276,14 @@
 </main>
 
 <footer class="footer">
+  <nav class="wrap footer__links" aria-label="Các trang theo loại biển">
+    <!-- links -->
+    <div><b>Dạng biển</b><a href="bien-so-tu-quy">Biển tứ quý</a><a href="bien-so-tam-hoa">Biển tam hoa</a><a href="bien-so-loc-phat">Biển lộc phát 68, 86</a><a href="bien-so-than-tai">Biển thần tài 39, 79</a><a href="bien-so-ganh">Biển số gánh</a></div>
+    <div><b>Loại xe</b><a href="bien-so-o-to-dep">Biển ô tô</a><a href="bien-so-xe-may-dep">Biển xe máy</a></div>
+    <div><b>Tỉnh thành</b><a href="bien-so-dep-ha-noi">Biển số Hà Nội</a><a href="bien-so-dep-bac-ninh">Biển số Bắc Ninh</a><a href="bien-so-dep-tp-hcm">Biển số TP HCM</a></div>
+    <div><b>Công cụ</b><a href="dich-bien-so">Dịch biển số</a></div>
+    <!-- /links -->
+  </nav>
   <div class="wrap footer__in">
     <span class="brand"><img src="assets/logo.webp" width="92" height="38" alt="" loading="lazy" /><span><b>Biển số đẹp</b><small>Tiên Phong Official</small></span></span>
     <p>Giá và tình trạng biển trên web để tham khảo, vui lòng liên hệ để được xác nhận.</p>
@@ -289,6 +311,11 @@
       <button class="btn btn--line" id="mShare" type="button">Tạo ảnh chia sẻ</button>
       <button class="btn btn--line" id="mCopy" type="button">Sao chép link</button>
     </div>
+    <section class="mean-box" aria-labelledby="mMeanTitle">
+      <h3 id="mMeanTitle">Ý nghĩa con số</h3>
+      <ul class="mean" id="mMean"></ul>
+      <a href="dich-bien-so" id="mDecode">Xem ý nghĩa từng số</a>
+    </section>
     <section class="similar" id="mSimilar" aria-labelledby="mSimilarTitle">
       <h3 id="mSimilarTitle">Biển tương tự</h3>
       <div id="mSimilarList"></div>
@@ -333,6 +360,7 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="script.js?v=20261230d"></script>
+<script src="y-nghia.js?v=20261230e"></script>
+<script src="script.js?v=20261230e"></script>
 </body>
 </html>

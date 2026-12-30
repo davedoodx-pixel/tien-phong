@@ -92,7 +92,7 @@ const BEAUTY = {
   "Sảnh tiến": [/01234|12345|23456|34567|45678|56789/, "Dãy 5 số tăng dần"],
   "Lộc phát": [/68|86/, "Có cặp số 68 hoặc 86"],
   "Thần tài": [/39|79/, "Có cặp số 39 hoặc 79"],
-  "Gánh": [/(\d)(\d)\2\1/, "Các số đối xứng nhau"],
+  "Gánh": [/(\d)(?!\1)(\d)\2\1/, "Các số đối xứng nhau"],
   "Độc lạ": [/./, "Dạng số riêng, dễ tạo dấu ấn"],
 };
 const REPEATS = ["Ngũ quý", "Tứ quý", "Tam hoa"];
@@ -107,7 +107,7 @@ function beautyTags(digits) {
 // Loại biển: 2 chữ cái = xe máy; chữ H = biển vàng; còn lại (A, B, C, D…) đều là ô tô
 const VEHICLES = ["Ô tô", "Xe máy", "Biển vàng"];
 function vehicleOf(head) {
-  if (head.length === 4) return "Xe máy";
+  if (head.length >= 4) return "Xe máy";
   return head[2] === "H" ? "Biển vàng" : "Ô tô";
 }
 
@@ -215,7 +215,7 @@ const savedMessage = (list) => list.length === 1 ? plateMessage(list[0])
 
 /* ====== BIỂN TƯƠNG TỰ ====== */
 // Chấm điểm: cùng đuôi 3 số, cùng đuôi 2 số, cùng dạng, giá gần nhau, cùng tỉnh
-function similarTo(p) {
+function similarTo(p, min = 3, max = 4) {
   const digits = (x) => x.serial.replace(/\D/g, "");
   const tail = (x, n) => digits(x).slice(-n);
   const kind = (x) => (x.vehicle === "Xe máy" ? "moto" : "car");
@@ -226,8 +226,8 @@ function similarTo(p) {
       + 3 * Math.max(0, 1 - 2 * gap);
   };
   return DATA.filter((x) => x !== p && kind(x) === kind(p))
-    .map((x) => [score(x), x]).filter(([s]) => s >= 3)
-    .sort((a, b) => b[0] - a[0]).slice(0, 4).map(([, x]) => x);
+    .map((x) => [score(x), x]).filter(([s]) => s >= min)
+    .sort((a, b) => b[0] - a[0]).slice(0, max).map(([, x]) => x);
 }
 
 /* ====== ẢNH CHIA SẺ ====== */
@@ -365,8 +365,104 @@ function renderList() {
 }
 
 function showNotice(html) {
+  if (!$("notice")) return; // trang dịch biển không có danh sách kho
   $("notice").innerHTML = html;
   $("notice").hidden = !html;
+}
+
+/* ====== TRANG THEO LOẠI BIỂN, TỈNH THÀNH ====== */
+// <body data-scope="beauty:Tứ quý">: danh sách của trang chỉ gồm các biển thuộc nhóm đó
+const [scopeGroup, scopeValue] = (document.body.dataset.scope || ":").split(":");
+let POOL = []; // các biển được hiện trong danh sách; ở trang chủ là cả kho
+
+const carHTML = (p) => `<span class="car"><img src="assets/xe.webp" width="645" height="386" alt="" /><span class="car__plate">${plateHTML(p)}</span></span>`;
+
+function renderStage(p) {
+  $("stage").innerHTML = `${p.vehicle === "Xe máy" ? bikeHTML(p) : carHTML(p)}<small>Hình minh hoạ biển trên xe</small>`;
+}
+
+function renderScope() {
+  if (!scopeGroup) return;
+  const prices = POOL.map((p) => p.price).filter(Boolean);
+  const [low, high] = [Math.min(...prices), Math.max(...prices)].map((price) => priceText({ price }));
+  $("scopeStat").textContent = !POOL.length ? "Hiện kho chưa có biển thuộc nhóm này."
+    : `${POOL.length} biển đang có trong kho${!prices.length ? "" : low === high ? `, giá ${low}` : `, giá từ ${low} đến ${high}`}.`;
+  $("stage").hidden = !POOL.length;
+  if (!POOL.length) return;
+  // Biển đúng dạng của trang, giá cao nhất
+  const star = [...POOL].sort((a, b) => (b.beauty === scopeValue) - (a.beauty === scopeValue) || b.price - a.price)[0];
+  renderStage(star);
+  $("stage").dataset.view = star.plate;
+  $("stage").setAttribute("aria-label", `Xem chi tiết biển ${star.plate}`);
+}
+
+/* ====== DỊCH BIỂN ====== */
+const meanHTML = (list) => list.map((x) => `<li><b>${x.so}</b><span><strong>${esc(x.ten)}</strong>${esc(x.nghia)}</span></li>`).join("");
+
+// Dãy không có cụm quen thuộc: đọc hai số cuối
+function meaningsOf(digits) {
+  const list = dichSo(digits);
+  return list.length ? list : [...new Set(digits.slice(-2))].map((d) => ({ so: d, ten: `Số ${d}`, nghia: DIGITS[d][1] }));
+}
+
+// Nhận cả biển (30K-686.79, 29-K1 666.68) hoặc chỉ 4, 5 số cuối
+function parsePlateInput(raw) {
+  const s = String(raw).toUpperCase().replace(/Đ/g, "D").replace(/[^0-9A-Z]/g, "");
+  const m = s.match(/^(\d{2}[A-Z]{1,2}\d??)?(\d{4,5})$/);
+  if (!m) return null;
+  const [, head = "", digits] = m;
+  const serial = digits.length === 5 ? `${digits.slice(0, 3)}.${digits.slice(3)}` : digits;
+  const tags = beautyTags(digits);
+  return {
+    head, digits, serial, tags, beauty: tags[0], price: 0,
+    plate: head ? `${head}-${serial}` : serial,
+    vehicle: head ? vehicleOf(head) : "Ô tô",
+    region: REGION_BY_CODE[head.slice(0, 2)] || "",
+  };
+}
+
+let decoded = null;
+function decode(raw, scroll) {
+  const p = parsePlateInput(raw);
+  $("decodeError").hidden = !!p;
+  $("decodeOut").hidden = !p;
+  $("decodeQ").setAttribute("aria-invalid", !p);
+  if (!p) {
+    $("decodeError").textContent = "Biển số chưa đúng. Bạn nhập như 30K-686.79 hoặc chỉ năm số cuối.";
+    return;
+  }
+  decoded = p;
+  $("decodeQ").value = p.plate;
+  history.replaceState(null, "", `${location.pathname}?bien=${encodeURIComponent(p.plate)}`);
+  renderStage(p);
+  const list = meaningsOf(p.digits), { sum, nut } = soNut(p.digits);
+  $("dTitle").textContent = `Biển ${p.plate}: ${list.slice(0, 3).map((x) => x.ten.replace(/^(?!Thần|Ông)./, (c) => c.toLowerCase())).join(", ")}`;
+  $("dList").innerHTML = meanHTML(list);
+  $("dDigits").innerHTML = [...p.digits].map((d) => `<li><b>${d}</b><span><strong>${DIGITS[d][0]}</strong>${esc(DIGITS[d][1])}</span></li>`).join("");
+  $("dMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Số nút", `${nut} nút (tổng ${sum})`], p.region && ["Mã tỉnh", `${p.head.slice(0, 2)}, ${p.region}`]]
+    .filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  setZalo($("dZalo"), `Mình muốn tìm biển tương tự ${p.plate}. Nhờ Tiên Phong tư vấn giúp ạ.`);
+  $("decodeOut").hidden = false;
+  renderDecodedStock();
+  if (scroll) $("decodeOut").scrollIntoView();
+}
+
+function renderDecodedStock() {
+  if (!decoded || !DATA.length) return;
+  const own = DATA.find((x) => x.plate === decoded.plate);
+  const near = [own, ...similarTo(own || decoded, 1, own ? 5 : 6)].filter(Boolean);
+  $("dStock").hidden = !near.length;
+  $("dStock").querySelector("h2").textContent = own ? "Biển này đang có trong kho" : "Biển tương tự trong kho";
+  $("dSimilar").innerHTML = near.map(cardHTML).join("");
+}
+
+if ($("decodeForm")) {
+  $("decodeForm").addEventListener("submit", (e) => { e.preventDefault(); $("decodeQ").blur(); decode($("decodeQ").value, true); });
+  document.querySelectorAll("[data-decode]").forEach((b) => b.addEventListener("click", () => decode(b.dataset.decode, true)));
+  $("dCopy").addEventListener("click", async () => toast((await copy(location.href)) ? "Đã sao chép link kết quả." : "Không sao chép được, bạn hãy chép link trên thanh địa chỉ."));
+  renderStage(parsePlateInput("30K-686.79"));
+  const first = new URLSearchParams(location.search).get("bien");
+  if (first) { $("decodeQ").value = first; decode(first, true); }
 }
 
 /* ====== BIỂN GẮN TRÊN XE Ở ĐẦU TRANG ====== */
@@ -391,6 +487,7 @@ function nextPlate() {
 }
 
 function renderShow() {
+  if (!cars.length) return;
   // Biển ô tô hiếm nhất trước, mỗi đầu biển tối đa 3 để đa dạng
   const rank = Object.keys(BEAUTY);
   const perHead = {};
@@ -408,6 +505,7 @@ function renderShow() {
 }
 
 function renderMotoTile() {
+  if (!$("motoPlates")) return;
   const rank = Object.keys(BEAUTY);
   $("motoPlates").innerHTML = DATA.filter((p) => p.vehicle === "Xe máy")
     .sort((a, b) => rank.indexOf(a.beauty) - rank.indexOf(b.beauty) || b.price - a.price)
@@ -432,7 +530,7 @@ const picked = Object.fromEntries(Object.keys(GROUPS).map((g) => [g, new Set()])
 
 function regionsByCount() {
   const count = {};
-  DATA.forEach((p) => (count[p.region] = (count[p.region] || 0) + 1));
+  POOL.forEach((p) => (count[p.region] = (count[p.region] || 0) + 1));
   return Object.keys(count).sort((a, b) => (a === "Khác") - (b === "Khác") || count[b] - count[a]);
 }
 
@@ -446,7 +544,7 @@ function matcher(raw) {
 
 // Lọc theo mọi nhóm, trừ nhóm "skip" (dùng để đếm số biển của từng lựa chọn)
 function filtered(match, skip) {
-  return DATA.filter((p) => match(p) && Object.keys(GROUPS).every((g) => g === skip || !picked[g].size || GROUPS[g].test(p, picked[g])));
+  return POOL.filter((p) => match(p) && Object.keys(GROUPS).every((g) => g === skip || !picked[g].size || GROUPS[g].test(p, picked[g])));
 }
 
 const labelOf = (g, v) => (GROUPS[g].label ? GROUPS[g].label(v) : v);
@@ -456,13 +554,13 @@ function renderGroups(match) {
   $("groups").innerHTML = Object.entries(GROUPS).map(([g, def]) => {
     const pool = filtered(match, g);
     const opts = def.options()
-      .filter((v) => g === "avoid" || picked[g].has(v) || DATA.some((p) => def.test(p, new Set([v]))))
+      .filter((v) => !(g === scopeGroup && v === scopeValue) && (g === "avoid" || picked[g].has(v) || POOL.some((p) => def.test(p, new Set([v])))))
       .map((v) => {
         const n = pool.filter((p) => def.test(p, new Set([v]))).length;
         const on = picked[g].has(v);
         return `<button class="opt" type="button" data-opt="${g}:${esc(v)}" aria-pressed="${on}"${n || on ? "" : " disabled"}>${esc(labelOf(g, v))}<span>${n}</span></button>`;
       }).join(" ");
-    return `<fieldset><legend>${def.title}</legend><div class="opts">${opts}</div></fieldset>`;
+    return opts && `<fieldset><legend>${def.title}</legend><div class="opts">${opts}</div></fieldset>`;
   }).join("");
   if (focus) [...$("groups").querySelectorAll("[data-opt]")].find((b) => b.dataset.opt === focus)?.focus({ preventScroll: true });
 }
@@ -497,7 +595,7 @@ function readURL() {
 }
 
 function apply() {
-  if (!DATA.length) return;
+  if (!DATA.length || !$("list")) return;
   const match = matcher($("q").value);
   shown = filtered(match);
 
@@ -511,7 +609,7 @@ function apply() {
   if (sorts[$("sort").value]) shown.sort(sorts[$("sort").value]);
 
   visible = PAGE_SIZE;
-  $("count").textContent = shown.length === DATA.length ? `${DATA.length} biển` : `${shown.length} trong ${DATA.length} biển`;
+  $("count").textContent = shown.length === POOL.length ? `${POOL.length} biển` : `${shown.length} trong ${POOL.length} biển`;
   $("filtersGo").textContent = shown.length ? `Xem ${shown.length} biển` : "Không có biển phù hợp";
   renderGroups(match);
   renderTags();
@@ -559,6 +657,8 @@ function openPlate(plate) {
   $("mSave").dataset.save = p.plate;
   renderSaved();
   $("mShare").onclick = () => openShare(p);
+  $("mMean").innerHTML = meanHTML(meaningsOf(p.digits).slice(0, 3));
+  $("mDecode").href = `dich-bien-so?bien=${encodeURIComponent(p.plate)}`;
   const near = similarTo(p);
   $("mSimilar").hidden = !near.length;
   $("mSimilarList").innerHTML = near.map((x) => `<button type="button" data-view="${esc(x.plate)}" aria-label="Xem biển ${esc(x.plate)}, ${esc(priceText(x))}">${plateHTML(x)}<b>${esc(priceText(x))}</b></button>`).join("");
@@ -650,17 +750,23 @@ async function submitLead(e) {
 
 /* ====== KHỞI ĐỘNG ====== */
 async function load() {
-  showNotice("");
-  $("count").textContent = "Đang tải kho biển…";
-  $("list").innerHTML = `<div class="item item--wait"></div>`.repeat(8);
-  $("list").setAttribute("aria-busy", "true");
+  const list = $("list"); // trang dịch biển không có danh sách kho
+  if (list) {
+    showNotice("");
+    $("count").textContent = "Đang tải kho biển…";
+    list.innerHTML = `<div class="item item--wait"></div>`.repeat(8);
+    list.setAttribute("aria-busy", "true");
+  }
   try {
     const res = await fetch(SHEET_URL, { cache: "no-store" });
     if (!res.ok) throw new Error(`Google Sheet trả về ${res.status}`);
     // Trùng biển: dòng cuối trong Sheet được dùng
     DATA = [...new Map(parseCSV(await res.text()).map(toItem).filter(Boolean).map((p) => [p.plate, p])).values()];
     if (!DATA.length) throw new Error("Google Sheet không có biển hợp lệ");
-    readURL();
+    POOL = scopeGroup ? DATA.filter((p) => GROUPS[scopeGroup].test(p, new Set([scopeValue]))) : DATA;
+    if (list) readURL();
+    renderScope();
+    renderDecodedStock();
     renderShow();
     renderMotoTile();
     document.querySelectorAll("[data-quick]").forEach((b) => {
@@ -674,13 +780,15 @@ async function load() {
     openFromHash();
   } catch (err) {
     console.error(err);
-    $("list").innerHTML = "";
+    if (!list) return;
+    list.innerHTML = "";
     $("count").textContent = "";
+    if (scopeGroup) $("stage").hidden = true;
     showNotice(`<p>Chưa tải được kho biển. Bạn thử lại hoặc nhắn Zalo, chúng tôi gửi danh sách ngay.</p>
       <button class="btn btn--gold" type="button" data-reload>Tải lại</button>
       <a class="btn btn--line" href="${ZALO_URL}" target="_blank" rel="noopener">Chat Zalo</a>`);
   }
-  $("list").removeAttribute("aria-busy");
+  list?.removeAttribute("aria-busy");
 }
 
 document.querySelectorAll("[data-zalo]").forEach((a) => {
@@ -701,7 +809,7 @@ document.addEventListener("click", (e) => {
   else if (view) { if ($("savedBox").open) $("savedBox").close(); openPlate(view.dataset.view); }
   else if (e.target.closest("[data-reset]")) { clearAll(); apply(); }
   else if (e.target.closest("[data-reload]")) load();
-  else if (e.target.closest("[data-request]")) goLead([$("q").value.trim(), ...Object.keys(GROUPS).flatMap((g) => [...picked[g]].map((v) => labelOf(g, v)))].filter(Boolean).join(", ").slice(0, 60));
+  else if (e.target.closest("[data-request]")) goLead([scopeValue, $("q").value.trim(), ...Object.keys(GROUPS).flatMap((g) => [...picked[g]].map((v) => labelOf(g, v)))].filter(Boolean).join(", ").slice(0, 60));
 });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-opt],[data-find],[data-quick]");
@@ -710,33 +818,36 @@ document.addEventListener("click", (e) => {
   else if (b.dataset.find) find(b.dataset.find);
   else find("", b.dataset.quick);
 });
-$("heroForm").addEventListener("submit", (e) => {
+$("heroForm")?.addEventListener("submit", (e) => {
   e.preventDefault();
   find($("heroQ").value.trim());
 });
-$("searchForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  apply();
-  $("q").blur(); // đóng bàn phím điện thoại
-});
-$("q").addEventListener("input", () => {
-  clearTimeout(apply.t);
-  apply.t = setTimeout(apply, 200);
-});
-$("sort").addEventListener("change", apply);
+if ($("list")) {
+  $("searchForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    apply();
+    $("q").blur(); // đóng bàn phím điện thoại
+  });
+  $("q").addEventListener("input", () => {
+    clearTimeout(apply.t);
+    apply.t = setTimeout(apply, 200);
+  });
+  $("sort").addEventListener("change", apply);
+  $("more").addEventListener("click", () => { visible += PAGE_SIZE; renderList(); });
+  $("filtersOpen").addEventListener("click", () => $("filters").showModal());
+  $("filtersX").addEventListener("click", () => $("filters").close());
+  $("filtersGo").addEventListener("click", () => {
+    $("filters").close();
+    $("kho").scrollIntoView();
+  });
+  matchMedia("(min-width:961px)").addEventListener("change", (e) => { if (e.matches && $("filters").open) $("filters").close(); });
+}
 
 // Bộ lọc: cột bên trái trên máy tính, bảng trượt từ dưới lên trên điện thoại
 const closeOnBackdrop = (dlg) => dlg.addEventListener("click", (e) => {
   const r = dlg.getBoundingClientRect();
   if (dlg.open && e.target === dlg && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) dlg.close();
 });
-$("filtersOpen").addEventListener("click", () => $("filters").showModal());
-$("filtersX").addEventListener("click", () => $("filters").close());
-$("filtersGo").addEventListener("click", () => {
-  $("filters").close();
-  $("kho").scrollIntoView();
-});
-matchMedia("(min-width:961px)").addEventListener("change", (e) => { if (e.matches && $("filters").open) $("filters").close(); });
 $("dockCall").addEventListener("click", () => $("callBox").showModal());
 $("callX").addEventListener("click", () => $("callBox").close());
 $("savedOpen").addEventListener("click", () => { saved = readSaved(); renderSaved(); $("savedBox").showModal(); });
@@ -746,9 +857,8 @@ $("shareX").addEventListener("click", () => $("shareBox").close());
 $("shareSend").addEventListener("click", () => {
   navigator.share({ files: [shareFile] }).catch((err) => { if (err.name !== "AbortError") toast("Máy chưa chia sẻ được, bạn bấm Tải ảnh nhé."); });
 });
-["filters", "callBox", "modal", "savedBox", "shareBox"].forEach((id) => closeOnBackdrop($(id)));
+["filters", "callBox", "modal", "savedBox", "shareBox"].forEach((id) => $(id) && closeOnBackdrop($(id)));
 
-$("more").addEventListener("click", () => { visible += PAGE_SIZE; renderList(); });
 $("leadForm").addEventListener("submit", submitLead);
 
 $("modalX").addEventListener("click", () => $("modal").close());
