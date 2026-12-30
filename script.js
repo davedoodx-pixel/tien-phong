@@ -205,7 +205,8 @@ function showNotice(html) {
 }
 
 /* ====== BIỂN GẮN TRÊN XE Ở ĐẦU TRANG ====== */
-const cars = [1, 2, 3, 4, 5].map((n) => document.querySelector(`#show .car--${n} .car__plate`));
+const cars = [...document.querySelectorAll(".scene .car__plate")]; // xe giữa, trái, phải
+const phone = matchMedia("(max-width:640px)"); // điện thoại chỉ thấy xe giữa
 let picks = [];
 let pickAt = 0; // số lần đã gắn biển, dùng để biết xe và biển kế tiếp
 
@@ -220,7 +221,7 @@ function mountPlate(btn, p) {
 }
 
 function nextPlate() {
-  mountPlate(cars[pickAt % cars.length], picks[pickAt % picks.length]);
+  mountPlate(cars[phone.matches ? 0 : pickAt % cars.length], picks[pickAt % picks.length]);
   pickAt++;
 }
 
@@ -235,7 +236,9 @@ function renderShow() {
   $("showNote").hidden = !picks.length;
   pickAt = 0;
   if (!picks.length) return;
-  for (let i = 0; i < Math.min(cars.length, picks.length); i++) nextPlate();
+  // Lúc đầu giữ đúng số trên ảnh nếu biển đó còn trong kho
+  cars.forEach((btn, i) => mountPlate(btn, DATA.find((p) => p.plate === btn.dataset.start) || picks[i % picks.length]));
+  pickAt = cars.length;
   $("tilePlate").innerHTML = plateHTML(picks[picks.length - 1]);
 }
 
@@ -380,10 +383,6 @@ function openPlate(plate) {
   const p = DATA.find((x) => x.plate === plate);
   if (!p) return false;
   $("mPlate").innerHTML = plateHTML(p);
-  // Mỗi biển luôn đi với một mẫu xe cố định
-  const n = [...p.serial].reduce((sum, d) => sum + (Number(d) || 0), 0) % cars.length + 1;
-  $("mCar").className = `car car--${n}`;
-  $("mCar").firstElementChild.src = `assets/xe-${n}.webp`;
   $("modal").classList.toggle("modal--car", p.vehicle !== "Xe máy");
   $("mTitle").textContent = `Biển số ${p.plate}`;
   $("mPrice").textContent = priceText(p);

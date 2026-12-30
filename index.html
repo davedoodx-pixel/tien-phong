@@ -86,21 +86,22 @@
           <button type="button" data-find="888">có 888</button>
         </p>
       </div>
-      <div class="show" id="show">
-        <div class="car car--4"><img src="assets/xe-4.webp" width="800" height="651" alt="Lexus IS gắn biển số đẹp" /><button class="car__plate" type="button" hidden></button></div>
-        <div class="car car--5"><img src="assets/xe-5.webp" width="784" height="644" alt="Audi A8 gắn biển số đẹp" /><button class="car__plate" type="button" hidden></button></div>
-        <div class="car car--2"><img src="assets/xe-2.webp" width="834" height="681" alt="BMW M6 gắn biển số đẹp" /><button class="car__plate" type="button" hidden></button></div>
-        <div class="car car--3"><img src="assets/xe-3.webp" width="806" height="577" alt="Bentley Continental GT gắn biển số đẹp" /><button class="car__plate" type="button" hidden></button></div>
-        <div class="car car--1"><img src="assets/xe-1.webp" width="854" height="635" alt="Mercedes E-Class gắn biển số đẹp" fetchpriority="high" /><button class="car__plate" type="button" hidden></button></div>
-      </div>
-      <p class="hero__note" id="showNote" hidden>Biển đang có trong kho, bấm vào biển để xem giá. Hình xe minh hoạ.</p>
     </div>
+    <div class="show" id="show">
+      <div class="scene">
+        <img src="assets/dau-trang.webp" width="1983" height="793" alt="Dàn xe sang gắn biển số đẹp trước thành phố về đêm" fetchpriority="high" />
+        <button class="car__plate scene__mid" type="button" data-start="30D-888.68" hidden></button>
+        <button class="car__plate scene__left" type="button" data-start="99B-666.58" hidden></button>
+        <button class="car__plate scene__right" type="button" data-start="30N-119.95" hidden></button>
+      </div>
+    </div>
+    <p class="hero__note" id="showNote" hidden>Biển đang có trong kho, bấm vào biển để xem giá. Hình xe minh hoạ.</p>
   </section>
 
   <section class="quick" aria-label="Chọn nhanh">
     <div class="wrap quick__grid">
       <button class="tile tile--pic" type="button" data-quick="vehicle:Ô tô">
-        <div class="car car--5" aria-hidden="true"><img src="assets/xe-5.webp" width="784" height="644" alt="" loading="lazy" /><span class="car__plate" id="tilePlate"></span></div>
+        <div class="car" aria-hidden="true"><img src="assets/xe.webp" width="645" height="386" alt="" loading="lazy" /><span class="car__plate" id="tilePlate"></span></div>
         <span><b>Biển ô tô</b><small data-count></small></span>
       </button>
       <button class="tile tile--pic tile--moto" type="button" data-quick="vehicle:Xe máy">
@@ -261,7 +262,6 @@
   <div class="wrap footer__in">
     <span class="brand"><img src="assets/logo.webp" width="92" height="38" alt="" loading="lazy" /><span><b>Biển số đẹp</b><small>Tiên Phong Official</small></span></span>
     <p>Giá và tình trạng biển trên web để tham khảo, vui lòng liên hệ để được xác nhận.</p>
-    <p class="footer__credit">Ảnh xe minh hoạ: <a href="https://www.flickr.com/photos/antonstetner/8451063540" rel="noopener" target="_blank">Anton Stetner</a> (<a href="https://www.flickr.com/photos/antonstetner/8451084256" rel="noopener" target="_blank">2</a>), <a href="https://www.flickr.com/photos/39302751@N06/8973663880" rel="noopener" target="_blank">Spanish Coches</a>, <a href="https://www.flickr.com/photos/aldenchadwick/14166233622" rel="noopener" target="_blank">Alden Chadwick</a>, <a href="https://www.flickr.com/photos/blipsman/5446921674" rel="noopener" target="_blank">Benjamin Lipsman</a>, giấy phép <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener license" target="_blank">CC BY 2.0</a>, đã tách nền và ghép biển.</p>
   </div>
 </footer>
 
@@ -274,7 +274,7 @@
 
 <dialog class="modal" id="modal" aria-labelledby="mTitle">
   <button class="modal__x" id="modalX" type="button" aria-label="Đóng">×</button>
-  <div class="modal__plate"><div class="car car--1" id="mCar"><img src="assets/xe-1.webp" width="854" height="635" alt="" loading="lazy" /><div class="car__plate" id="mPlate"></div></div><small>Hình minh hoạ biển trên xe</small></div>
+  <div class="modal__plate"><div class="car"><img src="assets/xe.webp" width="645" height="386" alt="" loading="lazy" /><div class="car__plate" id="mPlate"></div></div><small>Hình minh hoạ biển trên xe</small></div>
   <div class="modal__body">
     <h2 id="mTitle"></h2>
     <p class="modal__price" id="mPrice"></p>
