@@ -1,12 +1,15 @@
 /**
  * TIÊN PHONG: LƯU THÔNG TIN KHÁCH VÀ THỐNG KÊ WEBSITE VÀO GOOGLE SHEET
  *
- * 1. Mở https://sheet.new để tạo một Google Sheet MỚI, để riêng tư.
- *    Không dùng chung Sheet kho biển vì Sheet đó đang công khai trên web.
- * 2. Trong Sheet mới: Tiện ích mở rộng > Apps Script. Xoá mã có sẵn, dán toàn bộ file này, bấm Lưu.
+ * Apps Script là công cụ miễn phí có sẵn trong mọi tài khoản Google, không cần cài đặt.
+ *
+ * 1. Mở https://script.new trên máy tính, đăng nhập Google.
+ * 2. Xoá mã có sẵn, dán toàn bộ file này, bấm Lưu.
  * 3. Triển khai > Tuỳ chọn triển khai mới > biểu tượng bánh răng > Ứng dụng web.
  *    Thực thi bằng: Tôi. Người có quyền truy cập: Bất kỳ ai. Bấm Triển khai rồi cấp quyền.
- * 4. Chép link kết thúc bằng /exec, dán vào LEAD_ENDPOINT ở đầu file script.js của website.
+ * 4. Chép link kết thúc bằng /exec, mở thử một lần: Sheet "Khách hàng website Tiên Phong"
+ *    tự được tạo trong Google Drive, chỉ mình bạn xem được.
+ * 5. Dán link đó vào LEAD_ENDPOINT ở đầu file script.js của website.
  *
  * Ba trang tính tự được tạo: "Khách hàng", "Thống kê" (theo ngày), "Biển quan tâm".
  * Sửa mã sau này thì phải Triển khai > Quản lý các tuỳ chọn triển khai > Chỉnh sửa > Phiên bản mới.
@@ -36,7 +39,8 @@ function doPost(e) {
 
 // Mở link /exec trên trình duyệt để kiểm tra
 function doGet() {
-  return ContentService.createTextOutput("Tiên Phong: link đang hoạt động.");
+  locked(() => Object.keys(TABS).forEach(tab));
+  return ContentService.createTextOutput("Tiên Phong: link đang hoạt động. Sheet khách hàng đã có trong Google Drive của bạn.");
 }
 
 function saveLead(data) {
@@ -51,7 +55,7 @@ function saveLead(data) {
   // Thống kê hoặc email lỗi không được làm hỏng việc lưu thông tin
   try {
     locked(() => addToday([0, 0, 0, 0, 1, 0, 0, 0, 0]));
-    const text = FIELDS.map((k, i) => `${TABS["Khách hàng"][i + 1]}: ${values[i].slice(1) || "không ghi"}`).join("\n");
+    const text = FIELDS.map((k, i) => `${TABS["Khách hàng"][i + 1]}: ${values[i].slice(1) || "không ghi"}`).join("\n") + `\n\nXem tất cả: ${book().getUrl()}`;
     MailApp.sendEmail(NOTIFY_EMAIL || Session.getEffectiveUser().getEmail(), "Khách mới từ website Tiên Phong", text);
   } catch (err) {
     console.error(err);
@@ -98,11 +102,21 @@ function dayText(value) {
   return Utilities.formatDate(value instanceof Date ? value : new Date(), TIMEZONE, "dd/MM/yyyy");
 }
 
+// Sheet lưu dữ liệu: lần đầu thì tạo mới, các lần sau mở lại đúng Sheet đó
+function book() {
+  const props = PropertiesService.getScriptProperties(), id = props.getProperty("SHEET_ID");
+  if (id) return SpreadsheetApp.openById(id);
+  const made = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.create("Khách hàng website Tiên Phong");
+  made.setSpreadsheetTimeZone(TIMEZONE);
+  props.setProperty("SHEET_ID", made.getId());
+  return made;
+}
+
 function tab(name) {
-  const book = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = book.getSheetByName(name);
+  const file = book();
+  let sheet = file.getSheetByName(name);
   if (!sheet) {
-    sheet = book.insertSheet(name);
+    sheet = file.insertSheet(name);
     sheet.appendRow(TABS[name]);
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, TABS[name].length).setFontWeight("bold");
