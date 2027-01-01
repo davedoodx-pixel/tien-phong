@@ -206,8 +206,22 @@ button.car__plate::before{content:"";position:absolute;inset:-14px -8px}
 .stock{padding-block:clamp(36px,4.5vw,64px)}
 .finder{position:sticky;top:var(--stick);z-index:14;padding-block:10px;transition:top .2s}
 .finder::before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:var(--bg);border-bottom:1px solid var(--line)}
-.finder.open{z-index:18}
+.finder:is(.open,.leaving){z-index:18}
 .finder.open::after{content:"";position:fixed;z-index:-2;inset:0;background:rgba(0,0,0,.72)}
+.finder.noi{position:fixed;inset-inline:max(16px,env(safe-area-inset-left,0px),calc(50% - 600px)) max(16px,env(safe-area-inset-right,0px),calc(50% - 600px))}
+.finder.noi+*{margin-top:var(--finder-h)}
+.finder.leaving{pointer-events:none}
+@keyframes hien{from{opacity:0}}
+@keyframes tha{from{opacity:0;transform:translateY(-16px)}45%{opacity:1}}
+@keyframes tan{to{opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  .finder.open::after{animation:hien .2s ease-out}
+  .finder.open .filters{animation:tha .24s cubic-bezier(.2,.7,.3,1)}
+  .finder.noi.open .finder__bar,.finder.noi.open::before{animation:hien .18s ease-out}
+  .finder.leaving .filters{display:flex!important}
+  .finder.leaving::after{content:"";position:fixed;z-index:-2;inset:0;background:rgba(0,0,0,.72)}
+  .finder.leaving::after,.finder.leaving .filters,.finder.noi.leaving .finder__bar,.finder.noi.leaving::before{animation:tan .18s ease-in forwards}
+}
 .finder__bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .stock__head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px}
 .stock__head p{color:var(--soft)}

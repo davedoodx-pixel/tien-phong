@@ -560,7 +560,7 @@ function decode(raw, scroll) {
   }
   decoded = p;
   $("decodeQ").value = p.plate;
-  history.replaceState(null, "", `${location.pathname}?bien=${encodeURIComponent(p.plate)}`);
+  history.replaceState(history.state, "", `${location.pathname}?bien=${encodeURIComponent(p.plate)}`);
   renderStage(p);
   const list = meaningsOf(p.digits), { sum, nut } = soNut(p.digits);
   $("dTitle").textContent = `Biển ${p.plate}: ${list.slice(0, 3).map((x) => x.ten.replace(/^(?!Thần|Ông)./, (c) => c.toLowerCase())).join(", ")}`;
@@ -617,7 +617,7 @@ function showMenh(menh, year) {
     .map(([t, why, nums]) => `<li><span><strong>${t}</strong>${why}</span>${nums.map((n) => `<b>${n}</b>`).join("")}</li>`).join("");
   document.querySelectorAll("[data-menh]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.menh === menh));
   setZalo($("menhZalo"), `Mình ${born ? `sinh năm ${year}, ` : ""}mệnh ${menh}, muốn tìm biển số hợp mệnh. Nhờ Tiên Phong tư vấn giúp ạ.`);
-  history.replaceState(null, "", `${location.pathname}?${born ? `nam=${year}` : `menh=${encodeURIComponent(menh)}`}`);
+  history.replaceState(history.state, "", `${location.pathname}?${born ? `nam=${year}` : `menh=${encodeURIComponent(menh)}`}`);
   $("menhOut").hidden = false;
   renderMenhStock();
 }
@@ -696,7 +696,7 @@ if ($("namForm")) {
     $("namQ").setAttribute("aria-invalid", !ok);
     if (!ok) return;
     myYear = $("namQ").value = raw;
-    history.replaceState(null, "", `${location.pathname}?nam=${raw}`);
+    history.replaceState(history.state, "", `${location.pathname}?nam=${raw}`);
     renderYears();
     if (scroll) $("namOut").scrollIntoView();
   };
@@ -976,7 +976,7 @@ function saveURL() {
   for (const g in GROUPS) if (picked[g].size) u.set(GROUPS[g].param, [...picked[g]].join("|"));
   if ($("sort").value) u.set("sapxep", $("sort").value);
   const qs = u.toString();
-  history.replaceState(null, "", location.pathname + (qs ? `?${qs}` : "") + location.hash);
+  history.replaceState(history.state, "", location.pathname + (qs ? `?${qs}` : "") + location.hash);
 }
 
 function readURL() {
@@ -1014,7 +1014,7 @@ function apply() {
   renderList();
   renderBulk();
   saveURL();
-  if (!$("filters").hidden) pinFinder(); // danh sách vừa đổi: quay về đầu kết quả, thanh tìm kiếm vẫn ở trên cùng
+  if (!$("filters").hidden && !floating) pinFinder(); // danh sách vừa đổi: quay về đầu kết quả, thanh tìm kiếm vẫn ở trên cùng
   showNotice(shown.length ? "" : `<p>Kho chưa có biển khớp với lựa chọn của bạn. Để lại yêu cầu, chúng tôi tìm giúp.</p>
     <button class="btn btn--gold" type="button" data-request>Gửi yêu cầu tìm biển</button>
     <button class="btn btn--line" type="button" data-reset>Xoá lọc</button>`);
@@ -1054,44 +1054,64 @@ function pinFinder() {
   scrollTo({ top: $("loc").parentElement.querySelector("h2").getBoundingClientRect().bottom + scrollY - top + 1, behavior: "instant" });
 }
 
+// Chưa cuộn tới kho thì cả thanh tìm kiếm và bảng lọc nổi ngay trên chỗ khách đang xem (class noi), trang bên dưới đứng yên.
+// Đóng mà chưa tìm hay chọn gì thì khách ở nguyên chỗ cũ; đã chọn thì sang kết quả trong kho.
+const chosen = () => JSON.stringify([$("q").value.trim(), ...Object.values(picked).map((s) => [...s])]);
+let floating = null;
+
 function openFinder(focusQ) {
+  const loc = $("loc");
   if ($("filters").hidden) {
+    endLeave();
+    const h = loc.offsetHeight;
+    if ($("results").getBoundingClientRect().top > h) {
+      floating = { was: chosen(), bar: root.classList.contains("bar-off"), from: document.activeElement === $("heroQ") ? "heroQ" : "filtersOpen" };
+      loc.style.setProperty("--finder-h", `${h}px`);
+      loc.parentElement.style.setProperty("--finder-h", `${h}px`);
+      loc.classList.add("noi");
+    }
     $("filters").hidden = false;
-    $("loc").classList.add("open");
+    loc.classList.add("open");
     root.classList.add("finding");
     $("filtersOpen").setAttribute("aria-expanded", true);
     if (small.matches) setBar(true); // nhường chỗ cho bảng lọc trên điện thoại
-    // Chưa cuộn tới kho thì đưa thanh tìm kiếm lên trên cùng
-    if ($("results").getBoundingClientRect().top > $("loc").offsetHeight) pinFinder();
-    $("filters").scrollTop = 0;
+    $("filters").querySelector(".filters__in").scrollTop = 0;
   }
   if (focusQ) $("q").focus({ preventScroll: true });
 }
 
-// Mở bảng lọc từ ô tìm lớn ở đầu trang chủ. Đóng lại mà chưa tìm hay chọn gì thì về đúng chỗ cũ.
-const chosen = () => JSON.stringify([$("q").value.trim(), ...Object.values(picked).map((s) => [...s])]);
-let cameFrom = null;
+// Ô tìm lớn ở đầu trang chủ
 function openFromHero() {
   const typed = $("heroQ").value.trim();
-  const from = scrollY;
-  if (typed) { $("q").value = typed; $("heroQ").value = ""; apply(); }
+  $("heroQ").focus({ preventScroll: true });
   openFinder(true);
-  cameFrom = { y: from, was: chosen() };
+  if (typed) { $("q").value = typed; $("heroQ").value = ""; apply(); }
 }
 
-function closeFinder() {
+// Dọn phần mờ dần sau khi đóng
+function endLeave() {
+  clearTimeout(endLeave.t);
+  $("loc").classList.remove("leaving");
+  if (!floating) $("loc").classList.remove("noi");
+}
+
+function closeFinder(toResults) {
   if (!$("filters") || $("filters").hidden) return;
-  const back = cameFrom;
-  cameFrom = null;
+  const f = floating;
+  floating = null;
   $("filters").hidden = true;
   $("loc").classList.remove("open");
   root.classList.remove("finding");
   $("filtersOpen").setAttribute("aria-expanded", false);
-  if (back && back.was === chosen()) { setBar(false); scrollTo({ top: back.y, behavior: "instant" }); }
+  $("loc").classList.add("leaving");
+  if (f && (toResults || f.was !== chosen())) { $("loc").classList.remove("noi"); pinFinder(); }
+  else if (f) setBar(f.bar);
+  clearTimeout(endLeave.t);
+  endLeave.t = setTimeout(endLeave, 200);
 }
 
 function showResults() {
-  closeFinder();
+  closeFinder(true);
   clearTimeout(apply.t);
   document.activeElement?.blur(); // đóng bàn phím điện thoại
   pinFinder();
@@ -1173,7 +1193,7 @@ function openPlate(plate) {
   $("mSimilarList").innerHTML = near.map((x) => `<button type="button" data-view="${esc(x.plate)}" aria-label="Xem biển ${esc(x.plate)}, ${esc(priceText(x))}">${plateHTML(x)}<b>${esc(priceText(x))}</b></button>`).join("");
   $("mLead").onclick = () => goLead(p.plate);
   $("mCopy").onclick = async () => toast((await copy(plateLink(p.plate))) ? "Đã sao chép link biển số." : "Không sao chép được, bạn hãy chép link trên thanh địa chỉ.");
-  history.replaceState(null, "", `${location.pathname}${location.search}#plate=${encodeURIComponent(p.plate)}`);
+  history.replaceState(history.state, "", `${location.pathname}${location.search}#plate=${encodeURIComponent(p.plate)}`);
   if (!$("modal").open) $("modal").showModal();
   $("modal").scrollTop = 0;
   return true;
@@ -1192,7 +1212,9 @@ function openFromHash() {
 function goLead(plate) {
   ["modal", "savedBox", "callBox", "menu"].forEach((id) => $(id).open && $(id).close());
   if (plate) $("leadPlate").value = plate;
-  $("lienhe").scrollIntoView();
+  // Điện thoại: ô nhập nằm dưới số điện thoại nên đưa khách tới thẳng ô nhập
+  const below = $("leadForm").getBoundingClientRect().top - $("lienhe").getBoundingClientRect().top > 200;
+  $(below ? "leadForm" : "lienhe").scrollIntoView();
   $("leadName").focus({ preventScroll: true });
 }
 
@@ -1424,9 +1446,10 @@ if ($("list")) {
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || $("filters").hidden || document.querySelector("dialog[open]")) return;
     e.preventDefault();
-    const hero = cameFrom?.was === chosen();
+    const back = floating?.was === chosen() ? floating.from : "filtersOpen";
     closeFinder();
-    $(hero ? "heroQ" : "filtersOpen").focus({ preventScroll: true });
+    if (back === "heroQ" || !$("loc").classList.contains("noi")) $(back).focus({ preventScroll: true });
+    else document.activeElement?.blur();
   });
 }
 
@@ -1493,8 +1516,42 @@ $("leadForm").addEventListener("submit", submitLead);
 
 $("modalX").addEventListener("click", () => $("modal").close());
 $("modal").addEventListener("close", () => {
-  if (location.hash.startsWith("#plate=")) history.replaceState(null, "", location.pathname + location.search);
+  if (location.hash.startsWith("#plate=")) history.replaceState(history.state, "", location.pathname + location.search);
 });
 window.addEventListener("hashchange", openFromHash);
+
+/* ====== NÚT QUAY LẠI CỦA ĐIỆN THOẠI ====== */
+// Đang mở bảng lọc, chi tiết biển, menu… thì nút quay lại chỉ đóng bảng đó, không rời trang.
+// Lần đầu mở một bảng, lịch sử được thêm một mục (lop) ngay sau mục đang đứng (goc). Quay về goc: còn bảng thì đóng,
+// bảng đã đóng bằng nút X từ trước thì lùi tiếp để khách không phải bấm hai lần.
+const layerIds = ["menu", "callBox", "modal", "savedBox", "shareBox"].filter((id) => $(id));
+const cleanURL = () => location.pathname + location.search + (location.hash.startsWith("#plate=") ? "" : location.hash);
+let layers = [], layerURL = "";
+function syncLayers() {
+  const now = layerIds.filter((id) => $(id).open);
+  if ($("filters") && !$("filters").hidden) now.push("filters");
+  layers = [...layers.filter((id) => now.includes(id)), ...now.filter((id) => !layers.includes(id))];
+  if (!layers.length) return;
+  layerURL = cleanURL();
+  if (history.state?.lop) return;
+  const here = location.href;
+  history.scrollRestoration = "manual"; // về goc thì giữ nguyên chỗ đang xem
+  history.replaceState({ goc: 1 }, "", layerURL);
+  history.pushState({ lop: 1 }, "", here);
+  history.scrollRestoration = "auto";
+}
+const layerWatch = new MutationObserver(syncLayers);
+layerIds.forEach((id) => layerWatch.observe($(id), { attributes: true, attributeFilter: ["open"] }));
+if ($("filters")) layerWatch.observe($("filters"), { attributes: true, attributeFilter: ["hidden"] });
+addEventListener("popstate", () => {
+  const top = layers[layers.length - 1], { goc, lop } = history.state || {};
+  if (top ? !goc && location.hash.startsWith("#plate=") : !goc) return;
+  if (!lop) history.replaceState(null, "", top && goc ? layerURL : cleanURL());
+  history.scrollRestoration = "auto";
+  if (!top) { history.back(); return; }
+  if ($("list")) saveURL();
+  if (top === "filters") closeFinder();
+  else $(top).close();
+});
 
 load();
