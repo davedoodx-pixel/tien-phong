@@ -177,18 +177,18 @@ function readAuction({ gio, vang, bien }) {
   return list.sort((a, b) => a.rank - b.rank || (a.plate < b.plate ? -1 : 1));
 }
 
-// Xếp biển đẹp lên trước: số nhỏ là đẹp hơn. Biển có số 4, 7 xếp sau trong cùng nhóm.
+// Xếp biển đẹp lên trước: điểm thấp là đẹp hơn. Biển có số 4, 7 và các số nhỏ xếp lùi lại.
 function auctionRank(d) {
   const at = [
     /^(\d)\1{4}$/, BEAUTY["Sảnh tiến"][0], /(\d)\1{3}$/, /^(\d)\1{3}/, /^[689]*([689])\1\1$/, /([5-9])\1\1$/, /(\d)\1\1$/,
     /(\d)(?!\1)(\d)\1\2$/, /(\d)\1(?!\1)(\d)\2$/, KINDS["so-to"], /(68|86|79|39|88|99|66|89|98)$/,
   ].findIndex((re) => re.test(d));
-  return (at < 0 ? 11 : at) + (at > 1 && /[47]/.test(d) ? 2.5 : 0);
+  return (at < 0 ? 11 : at) + (at > 1 ? [...d].reduce((n, c) => n + (/[047]/.test(c) ? 0.6 : c < 5 ? 0.3 : 0), 0) : 0);
 }
 
-// Vài biển đẹp của Bắc Ninh và Hà Nội cho trang chủ, xen kẽ hai nơi
+// Vài biển đẹp của Bắc Ninh và Hà Nội cho trang chủ, xen kẽ hai nơi, bỏ biển có số 0, 4, 7
 function auctionBest(data, n) {
-  const list = readAuction(data), [a, b] = ["Bắc Ninh", "Hà Nội"].map((r) => list.filter((p) => p.region === r && p.vehicle !== "Biển vàng"));
+  const list = readAuction(data), [a, b] = ["Bắc Ninh", "Hà Nội"].map((r) => list.filter((p) => p.region === r && p.vehicle !== "Biển vàng" && !/[047]/.test(p.digits)));
   return Array.from({ length: n }, (_, i) => (i % 2 ? b : a)[i >> 1]).filter(Boolean).map((p) => p.plate);
 }
 

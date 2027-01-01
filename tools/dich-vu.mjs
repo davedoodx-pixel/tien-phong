@@ -7,8 +7,11 @@ export const ABOUT = {
   title: "Giới thiệu Tiên Phong: kho biển số đẹp, cách làm việc và cam kết",
   desc: "Tiên Phong bán biển số đẹp ô tô, xe máy, tìm biển theo yêu cầu, hỗ trợ đấu giá và lo thủ tục đến khi biển về định danh của bạn.",
 };
+// Ghi cạnh giá ở trang của từng biển; cùng nội dung với ô chi tiết biển trong index.html
+export const OWN = "Biển thuộc kho chính chủ của Tiên Phong. Thấy giá khác ở nơi khác, bạn gọi 0396.298.999 để xác nhận trước khi đặt cọc.";
 // Cam kết: chỉ ghi điều đã làm thật, khớp với trang quy trình giao dịch
 export const PROMISES = [
+  ["Kho chính chủ", "Biển trong kho là của Tiên Phong. Bạn hỏi giá và giao dịch thẳng với chủ biển, không qua bên đăng lại."],
   ["Giá ghi rõ trên website", "Bạn xem và so sánh giá trước khi liên hệ. Biển nào chưa ghi giá, chúng tôi báo ngay khi bạn hỏi."],
   ["Xác nhận trước, chốt sau", "Chúng tôi kiểm tra lại tình trạng và giá mới nhất của biển rồi bạn mới quyết định."],
   ["Thanh toán khi ký công chứng", "Với biển trúng đấu giá, bạn trả đủ tiền khi hai bên đã ký hợp đồng công chứng sang tên xe kèm biển số."],
@@ -16,6 +19,12 @@ export const PROMISES = [
   ["Giữ giấy tờ của bạn an toàn", "Chúng tôi chỉ nhận giấy tờ qua hai số 0396.298.999 và 085.226.5555. Số khác nhắn đòi giấy tờ, bạn gọi lại để kiểm tra."],
   ...(COMPANY.refund ? [["Hoàn tiền cọc", COMPANY.refund]] : []),
 ];
+
+export const SOON = {
+  slug: "bien-sap-dau-gia", name: "Biển sắp đấu giá", group: "Tiên Phong",
+  title: "Biển số sắp đấu giá: danh sách ô tô, xe máy mới nhất | Tiên Phong",
+  desc: "Tìm biển số ô tô, xe máy sắp đấu giá theo tỉnh thành, dạng số, số nút. Danh sách do Bộ Công an công bố, kèm ngày giờ đấu và hạn nộp tiền.",
+};
 
 export const BID = {
   slug: "dau-gia-ho", name: "Đấu giá hộ", group: "Tiên Phong",

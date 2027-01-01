@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import { createCanvas, GlobalFonts, loadImage } from "@napi-rs/canvas";
 import { page, crumb, SITE_URL } from "./build-pages.mjs";
 import { PAGES } from "./pages.mjs";
+import { OWN } from "./dich-vu.mjs";
 
 const require = createRequire(import.meta.url);
 const K = require("../kho.js");
@@ -63,6 +64,7 @@ for (const p of stock) {
         ${crumb(p.plate, parent)}
         <h1>Biển số ${p.plate}</h1>
         <p class="own__price" id="pPrice">${K.priceText(p)}</p>
+        <p class="own__note" id="pOwn">${OWN}</p>
         <dl>${[["Dạng biển", p.tags.join(", ")], ["Loại biển", p.vehicle], place && ["Tỉnh thành", p.region], ["Số nút", `${nut} nút (tổng ${sum})`], menh.length && ["Hợp mệnh", menh.join(", ")]].filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
         <p class="own__gone" id="pGone" role="status" hidden>Biển này không còn trong kho. Bạn xem các biển tương tự bên dưới, hoặc nhắn Zalo để chúng tôi tìm giúp.</p>
         <div class="own__btns">

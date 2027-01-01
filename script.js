@@ -713,7 +713,7 @@ function renderPlatePage() {
   if (!ownPlate) return;
   const p = DATA.find((x) => x.plate === ownPlate);
   $("pGone").hidden = !!p;
-  $("pBuy").hidden = $("pPrice").hidden = !p;
+  $("pBuy").hidden = $("pPrice").hidden = $("pOwn").hidden = !p;
   if (p) { $("pPrice").textContent = priceText(p); setZalo($("pZalo"), plateMessage(p)); addSeen(p.plate); tick("xem", p.plate); }
   document.querySelectorAll("#pSimilar [data-plate]").forEach((a) => {
     const x = DATA.find((y) => y.plate === a.dataset.plate);
@@ -1292,6 +1292,39 @@ async function submitLead(e) {
     btn.disabled = false;
   }
 }
+
+/* ====== BIỂN SẮP ĐẤU GIÁ ====== */
+// Ngày giờ trong dau-gia/lich.json là giờ Việt Nam, dạng 2026-12-28T16:30. Quá hạn nộp tiền thì ẩn.
+const vnNow = () => new Date(Date.now() + 252e5).toISOString().slice(0, 16);
+const auctionPlans = async () => {
+  const res = await fetch("dau-gia/lich.json", { cache: "no-cache" });
+  if (!res.ok) throw new Error(`Lịch đấu giá trả về ${res.status}`);
+  return (await res.json()).filter((x) => x.han > vnNow());
+};
+const WEEKDAYS = ["Chủ nhật", "thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy"];
+const dayText = (day, long) => {
+  const [y, m, d] = day.slice(0, 10).split("-").map(Number);
+  return long ? `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${d}/${m}/${y}`.replace(/^t/, "T") : `${d}/${m}`;
+};
+const dueText = (due) => {
+  const days = Math.round((Date.parse(due.slice(0, 10)) - Date.parse(vnNow().slice(0, 10))) / 864e5);
+  return `${due.slice(11).replace(":", "h")} ngày ${dayText(due)} (${days ? `còn ${days} ngày` : "hôm nay"})`;
+};
+const bidMessage = (p, plan) => `Mình muốn nhờ Tiên Phong đấu giá hộ biển ${p.plate}, đấu lúc ${p.at} ngày ${dayText(plan.ngay)}. Nhờ tư vấn giúp ạ.`;
+
+// Mục ở trang chủ chỉ hiện khi có phiên còn hạn
+if ($("soon")) auctionPlans().then((plans) => {
+  if (!plans.length) return;
+  const days = [...new Set(plans.map((x) => x.ngay))], total = plans.reduce((n, x) => n + x.so, 0);
+  $("soonNote").textContent = `${total.toLocaleString("vi-VN")} biển đấu ngày ${days.map((d) => dayText(d)).join(", ")}. Hạn nộp tiền đặt trước gần nhất: ${dueText(plans.map((x) => x.han).sort()[0])}.`;
+  const car = plans.find((x) => x.xe === "Ô tô"), moto = plans.find((x) => x.xe === "Xe máy");
+  const pick = [...(car?.dep || []).slice(0, moto ? 4 : 6).map((s) => [s, car]), ...(moto?.dep || []).slice(0, car ? 2 : 6).map((s) => [s, moto])];
+  $("soonList").innerHTML = pick.map(([s, x]) => {
+    const [head, serial] = s.split("-"), region = REGION_BY_CODE[head.slice(0, 2)] || "";
+    return `<a class="item item--link" href="bien-sap-dau-gia?phien=${x.tep}&amp;q=${encodeURIComponent(s)}"><span class="item__view">${plateHTML({ plate: s, head, serial, vehicle: x.xe })}</span><span class="item__body"><span><b>${esc(region)}</b><small class="item__meta">Đấu ngày ${dayText(x.ngay)}</small></span></span></a>`;
+  }).join("");
+  $("soon").hidden = false;
+}).catch((err) => console.error(err));
 
 /* ====== THỐNG KÊ ====== */
 // Chỉ đếm số lượt, không lưu ai là ai. Gửi gộp một lần khi khách rời trang.

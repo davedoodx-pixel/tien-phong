@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { PAGES } from "./pages.mjs";
 import { COMPANY } from "./cong-ty.mjs";
-import { ABOUT, BID, PROMISES } from "./dich-vu.mjs";
+import { ABOUT, BID, PROMISES, SOON } from "./dich-vu.mjs";
 import { ARTICLES, DAILY, GUIDES, UPDATED } from "./articles.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -26,7 +26,7 @@ const US = "Tiên Phong";
 const TAIL = "Đuôi số"; // danh sách dài nên để cuối
 const BUDGET = "Ngân sách"; // ở chân trang nằm thành một hàng ngang, như Đuôi số
 const groups = [...new Set([...PAGES.map((p) => p.group).filter((g) => g !== TAIL && g !== BUDGET), TOOLS, NEWS, US, BUDGET, TAIL])];
-const footerLinks = [...PAGES, BIRTH, ALL, DECODE, FATE, FINE, ...GUIDES.slice(1, 6).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }, ABOUT, BID, { slug: GUIDES[0].slug, name: "Quy trình giao dịch", group: US }];
+const footerLinks = [...PAGES, BIRTH, ALL, DECODE, FATE, FINE, ...GUIDES.slice(1, 6).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }, ABOUT, BID, SOON, { slug: GUIDES[0].slug, name: "Quy trình giao dịch", group: US }];
 const links = groups.map((g) => `
     <div><b>${g}</b>${footerLinks.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`).join("");
 
@@ -458,6 +458,7 @@ page({
           <button class="btn btn--gold" type="submit">Gửi yêu cầu</button>
         </form>
         <p class="lead__error" id="bidError" role="alert" hidden>Bạn nhập con số hoặc đuôi số muốn tìm.</p>
+        <p class="chips"><a class="btn btn--line" href="${SOON.slug}">Xem biển sắp đấu giá</a></p>
       </div>
       ${art({ car: "99A-123.45" })}
     </div>
@@ -480,6 +481,63 @@ ${parts.map(([h, html], i) => `        <h2 id="muc-${i + 1}">${h}</h2>\n        
   </section>`,
   });
 }
+
+/* ====== BIỂN SẮP ĐẤU GIÁ ====== */
+// Danh sách do dau-gia.js điền, lấy từ thư mục dau-gia/ (tools/build-auction.mjs)
+page({
+  ...SOON, skip: "dg", js: "dau-gia.js", parent: BID,
+  main: `  <section class="lead-in lead-in--slim">
+    <div class="wrap">
+      ${crumb(SOON.name, BID)}
+      <h1>Biển số sắp đấu giá</h1>
+      <p>Danh sách do Bộ Công an công bố, cập nhật mỗi ngày. Bạn chọn số, Tiên Phong đấu giá hộ trên tài khoản của bạn.</p>
+    </div>
+  </section>
+
+  <section class="bids" id="dg">
+    <div class="wrap">
+      <p id="dgWait" role="status">Đang tải lịch đấu giá…</p>
+      <div class="notice" id="dgNone" hidden><p>Hiện chưa có phiên nào còn hạn đăng ký. Bộ Công an thường đăng danh sách trước ngày đấu từ 3 đến 7 ngày. Bạn gửi trước con số bên dưới, có phiên mới chúng tôi tìm giúp.</p></div>
+      <div id="dgBox" hidden>
+        <div class="chips bids__plans" id="dgPlans" role="group" aria-label="Chọn phiên đấu giá"></div>
+        <dl class="bids__info" id="dgInfo"></dl>
+        <form class="bids__form" id="dgForm" role="search">
+          <label>Số cần tìm<input id="dgQ" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" maxlength="16" placeholder="Ví dụ: 888, *68" /></label>
+          <label>Tỉnh thành<select id="dgTinh"><option value="">Tất cả tỉnh thành</option></select></label>
+          <label>Dạng số<select id="dgDang"></select></label>
+          <label>Số nút<select id="dgNut"></select></label>
+        </form>
+        <p class="bids__count" id="dgCount" role="status"></p>
+        <div class="list" id="dgList"></div>
+        <button class="btn btn--line more" id="dgMore" type="button" hidden></button>
+        <p class="post__note">Nguồn: <a id="dgSource" href="https://bocongan.gov.vn/" target="_blank" rel="noopener">thông báo đấu giá trên Cổng thông tin Bộ Công an</a>. Đây là biển đưa ra đấu giá công khai, không phải biển trong kho của Tiên Phong. Chúng tôi kiểm tra lại với đơn vị tổ chức trước khi đăng ký cho bạn.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="prose">
+    <div class="wrap bids__ask">
+      <h2>Chưa thấy số bạn thích?</h2>
+      <p>Gửi con số hoặc đuôi số, chúng tôi tìm ở các phiên sau và trong kho.</p>
+      <form class="search" id="bidForm">
+        <label class="sr" for="bidQ">Con số bạn muốn đấu giá</label>
+        <input id="bidQ" type="text" autocomplete="off" enterkeyhint="next" maxlength="45" placeholder="Ví dụ: 99A đuôi 68" />
+        <button class="btn btn--gold" type="submit">Gửi yêu cầu</button>
+      </form>
+      <p class="lead__error" id="bidError" role="alert" hidden>Bạn nhập con số hoặc đuôi số muốn tìm.</p>
+    </div>
+    <div class="wrap prose__in">
+      <article><h2>Nhờ đấu giá hộ thế nào?</h2><p>Bấm “Nhờ đấu giá hộ” ở biển bạn thích để gửi số biển qua Zalo. Hai bên chốt giá cao nhất và phí dịch vụ trước khi đăng ký. Biển trúng đứng tên bạn. <a href="${BID.slug}">Xem sáu bước và chi phí</a></p></article>
+      <article><h2>Vì sao cần gửi sớm?</h2><p>Tiền hồ sơ và tiền đặt trước phải nộp trước ngày đấu khoảng hai ngày. Quá hạn đó thì không đăng ký được nữa, nên trang này cũng ẩn phiên đã hết hạn.</p></article>
+      <article><h2>Giá khởi điểm có phải giá mua được?</h2><p>Không. Giá cuối cùng tuỳ vào số người cùng thích biển đó, biển càng đẹp thường càng nhiều người trả. Không ai chắc trúng.</p></article>
+      <article><h2>Cần biển ngay?</h2><p>Biển trong <a href="./#kho">kho chính chủ của Tiên Phong</a> có giá ghi sẵn, không phải chờ lịch đấu và không phải cạnh tranh với người khác.</p></article>
+    </div>
+    <div class="wrap related">
+      <h2>Xem thêm</h2>
+      <div><a href="${BID.slug}">${BID.name}</a><a href="dau-gia-bien-so-xe">Cách tham gia đấu giá</a><a href="${DECODE.slug}">${DECODE.name}</a><a href="${FATE.slug}">${FATE.name}</a></div>
+    </div>
+  </section>`,
+});
 
 for (const a of ARTICLES) {
   const date = a.date || UPDATED, day = date.split("-").reverse().join("/");
@@ -603,7 +661,7 @@ page({
   main: lost("Tìm biển thay thế", "Biển bạn tìm có thể đã được gỡ khỏi kho. Bạn xem cả kho hoặc nhắn Zalo để chúng tôi tìm giúp."),
 });
 
-const urls = ["", ABOUT.slug, BID.slug, ...PAGES.map((p) => p.slug), BIRTH.slug, DECODE.slug, FATE.slug, FINE.slug, BLOG.slug, ...ARTICLES.map((a) => a.slug)];
+const urls = ["", ABOUT.slug, BID.slug, SOON.slug, ...PAGES.map((p) => p.slug), BIRTH.slug, DECODE.slug, FATE.slug, FINE.slug, BLOG.slug, ...ARTICLES.map((a) => a.slug)];
 writeFileSync(new URL("sitemap.xml", root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(new URL("robots.txt", root), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\nSitemap: ${SITE}sitemap-bien.xml\n`);
 console.log(`Đã tạo ${urls.length - 1} trang, sitemap.xml và robots.txt`);
