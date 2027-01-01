@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="format-detection" content="telephone=no" />
   <title>Đấu giá hộ biển số xe: cách làm, chi phí, rủi ro | Tiên Phong</title>
-  <meta name="description" content="Gửi con số bạn muốn, Tiên Phong tìm biển sắp đấu giá và trả giá thay bạn, không vượt mức đã chốt. Biển trúng đứng tên bạn." />
+  <meta name="description" content="Gửi con số bạn muốn, Tiên Phong tìm biển sắp đấu giá và trả giá giúp bạn, không vượt mức đã chốt. Biển trúng về tên bạn." />
   <meta name="theme-color" content="#0c0b0a" />
   <link rel="canonical" href="https://biensodeptienphong.com/dau-gia-ho" />
   <meta name="google-site-verification" content="ZzzN8NKuiceTSSh9tDXaEvxiTCwVcJZ_TJ-56g7u7Iw" />
@@ -19,7 +19,7 @@
   <meta property="og:site_name" content="Tổng kho biển số đẹp Tiên Phong" />
   <meta property="og:url" content="https://biensodeptienphong.com/dau-gia-ho" />
   <meta property="og:title" content="Đấu giá hộ biển số xe: cách làm, chi phí, rủi ro | Tiên Phong" />
-  <meta property="og:description" content="Gửi con số bạn muốn, Tiên Phong tìm biển sắp đấu giá và trả giá thay bạn, không vượt mức đã chốt. Biển trúng đứng tên bạn." />
+  <meta property="og:description" content="Gửi con số bạn muốn, Tiên Phong tìm biển sắp đấu giá và trả giá giúp bạn, không vượt mức đã chốt. Biển trúng về tên bạn." />
   <meta property="og:image" content="https://biensodeptienphong.com/assets/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -29,7 +29,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20270104a" />
+  <link rel="stylesheet" href="style.css?v=20270104b" />
+  <script>
+  // Giao diện Tết tự bật từ 15/12 đến hết 15/1 âm lịch (22/1 đến 20/2/2027, giờ Việt Nam) rồi tự về như cũ.
+  // Xem trước: mở trang với ?xemtet=1, tắt bằng ?xemtet=0
+  (function (d) {
+    var ngay = new Date(Date.now() + 252e5).toISOString().slice(0, 10), xem = (location.search.match(/[?&]xemtet=([01])/) || [])[1];
+    try { if (xem) sessionStorage.xemtet = xem; else xem = sessionStorage.xemtet; } catch (e) {}
+    if (xem === "1" || (ngay >= "2027-01-22" && ngay <= "2027-02-20" && xem !== "0")) {
+      d.documentElement.classList.add("tet");
+      d.querySelector('meta[name="theme-color"]').content = "#4a0b0a";
+    }
+  })(document);
+  </script>
 
   <script type="application/ld+json">
   {
@@ -38,7 +50,8 @@
     "legalName": "Công ty Cổ phần Biển Số Đẹp Tiên Phong",
     "taxID": "2401002537",
     "email": "biensodeptienphong@gmail.com",
-    "address": {"@type":"PostalAddress","streetAddress":"Lô biệt thự số 2, Tiểu khu 1, TDP Thanh Bình, xã Lục Nam, tỉnh Bắc Ninh","addressCountry":"VN"},
+    "address": {"@type":"PostalAddress","streetAddress":"Biệt thự Tiên Phong, TDP Bình Minh, phường Lục Nam, thành phố Bắc Ninh","addressCountry":"VN"},
+    "sameAs": ["https://www.tiktok.com/@biensodeptienphong"],
     "name": "Tổng kho biển số đẹp Tiên Phong",
     "url": "https://biensodeptienphong.com/",
     "logo": "https://biensodeptienphong.com/assets/apple-touch-icon.png",
@@ -49,7 +62,7 @@
   }
   </script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https://biensodeptienphong.com/"},{"@type":"ListItem","position":2,"name":"Đấu giá hộ","item":"https://biensodeptienphong.com/dau-gia-ho"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Đấu giá hộ biển số xe","description":"Gửi con số bạn muốn, Tiên Phong tìm biển sắp đấu giá và trả giá thay bạn, không vượt mức đã chốt. Biển trúng đứng tên bạn.","areaServed":"VN","url":"https://biensodeptienphong.com/dau-gia-ho","provider":{"@type":"Organization","name":"Biển số đẹp Tiên Phong","url":"https://biensodeptienphong.com/","logo":{"@type":"ImageObject","url":"https://biensodeptienphong.com/assets/logo.webp"}}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Đấu giá hộ biển số xe","description":"Gửi con số bạn muốn, Tiên Phong tìm biển sắp đấu giá và trả giá giúp bạn, không vượt mức đã chốt. Biển trúng về tên bạn.","areaServed":"VN","url":"https://biensodeptienphong.com/dau-gia-ho","provider":{"@type":"Organization","name":"Biển số đẹp Tiên Phong","url":"https://biensodeptienphong.com/","logo":{"@type":"ImageObject","url":"https://biensodeptienphong.com/assets/logo.webp"}}}</script>
 </head>
 <body id="top">
 <a class="skip" href="#bai">Đến nội dung chính</a>
@@ -87,7 +100,7 @@
       <div>
         <nav class="crumb" aria-label="Đường dẫn"><a href="./">Trang chủ</a> <span aria-hidden="true">›</span> <span aria-current="page">Đấu giá hộ</span></nav>
         <h1>Đấu giá hộ biển số xe</h1>
-        <p>Bạn cho biết con số và mức giá cao nhất. Tiên Phong theo dõi danh sách, làm hồ sơ và vào phòng đấu giá thay bạn. Biển trúng đứng tên bạn.</p>
+        <p>Bạn cho biết con số và mức giá cao nhất. Tiên Phong theo dõi danh sách, làm hồ sơ và vào phòng đấu giá giúp bạn. Biển trúng về tên bạn.</p>
         <form class="search" id="bidForm">
           <label class="sr" for="bidQ">Con số bạn muốn đấu giá</label>
           <input id="bidQ" type="text" autocomplete="off" enterkeyhint="next" maxlength="45" placeholder="Ví dụ: 99A đuôi 68" />
@@ -104,19 +117,19 @@
       <article>
         <h2 id="muc-1">Khi nào nên nhờ đấu giá hộ?</h2>
         <ul><li>Bạn đã có con số trong đầu, như ngày sinh hoặc đuôi 68, mà kho chưa có.</li><li>Bạn bận, không tiện theo dõi lịch và vào phòng đấu giá đúng giờ.</li><li>Bạn chưa đấu bao giờ và muốn có người làm cùng.</li></ul><p>Nếu cần biển sớm, hãy <a href="./#kho">xem kho biển</a> trước. Biển có sẵn thì biết ngay giá, không phải chờ lịch đấu.</p>
-        <h2 id="muc-2">Bảy bước đấu giá hộ</h2>
-        <ol class="steps"><li><div><h3>Gửi con số bạn muốn</h3><p>Cho chúng tôi biết dãy số hoặc đuôi số, tỉnh thành, loại xe và ngân sách.</p></div><dl><div><dt>Ai làm</dt><dd>Bạn</dd></div><div><dt>Kết quả</dt><dd>Yêu cầu rõ ràng</dd></div></dl></li><li><div><h3>Tìm biển sắp đấu giá</h3><p>Chúng tôi dò danh sách biển đưa ra đấu giá và gửi bạn các biển gần ý nhất.</p></div><dl><div><dt>Ai làm</dt><dd>Tiên Phong</dd></div><div><dt>Kết quả</dt><dd>Danh sách biển để chọn</dd></div></dl></li><li><div><h3>Chốt biển và giá cao nhất</h3><p>Hai bên thống nhất biển, mức giá cao nhất được trả và phí dịch vụ trước khi đăng ký.</p></div><dl><div><dt>Ai làm</dt><dd>Bạn và Tiên Phong</dd></div><div><dt>Kết quả</dt><dd>Giá cao nhất và phí đã chốt</dd></div></dl></li><li><div><h3>Ký giấy uỷ quyền</h3><p>Giấy ghi rõ biển số, phiên đấu giá, phạm vi uỷ quyền và giá cao nhất được trả.</p></div><dl><div><dt>Ai làm</dt><dd>Bạn và Tiên Phong</dd></div><div><dt>Kết quả</dt><dd>Giấy uỷ quyền</dd></div></dl></li><li><div><h3>Đăng ký và nộp tiền đặt trước</h3><p>Chúng tôi hướng dẫn hồ sơ, đứng tên bạn. Tiền đặt trước do bạn nộp, muộn nhất 2 ngày trước ngày mở cuộc đấu giá.</p></div><dl><div><dt>Ai làm</dt><dd>Bạn và Tiên Phong</dd></div><div><dt>Kết quả</dt><dd>Đủ điều kiện vào phòng đấu giá</dd></div></dl></li><li><div><h3>Trả giá</h3><p>Chúng tôi trả giá đúng giờ và dừng lại khi chạm mức bạn đã chốt.</p></div><dl><div><dt>Ai làm</dt><dd>Tiên Phong</dd></div><div><dt>Kết quả</dt><dd>Kết quả đấu giá</dd></div></dl></li><li><div><h3>Nộp tiền và đăng ký xe</h3><p>Nếu trúng, bạn nộp đủ tiền trong 30 ngày và đăng ký biển vào xe trong 12 tháng. Chúng tôi nhắc bạn trước hạn.</p></div><dl><div><dt>Ai làm</dt><dd>Bạn</dd></div><div><dt>Kết quả</dt><dd>Biển đứng tên bạn</dd></div></dl></li></ol>
+        <h2 id="muc-2">Sáu bước đấu giá hộ</h2>
+        <ol class="steps"><li><div><h3>Gửi con số bạn muốn</h3><p>Cho chúng tôi biết dãy số hoặc đuôi số, tỉnh thành, loại xe và ngân sách.</p></div><dl><div><dt>Ai làm</dt><dd>Bạn</dd></div><div><dt>Kết quả</dt><dd>Yêu cầu rõ ràng</dd></div></dl></li><li><div><h3>Tìm biển sắp đấu giá</h3><p>Chúng tôi dò danh sách biển đưa ra đấu giá và gửi bạn các biển gần ý nhất.</p></div><dl><div><dt>Ai làm</dt><dd>Tiên Phong</dd></div><div><dt>Kết quả</dt><dd>Danh sách biển để chọn</dd></div></dl></li><li><div><h3>Chốt biển và giá cao nhất</h3><p>Hai bên thống nhất biển, mức giá cao nhất được trả và phí dịch vụ trước khi đăng ký.</p></div><dl><div><dt>Ai làm</dt><dd>Bạn và Tiên Phong</dd></div><div><dt>Kết quả</dt><dd>Giá cao nhất và phí đã chốt</dd></div></dl></li><li><div><h3>Đăng ký và nộp tiền đặt trước</h3><p>Chúng tôi lo hồ sơ cho biển bạn đã chọn. Tiền đặt trước phải nộp muộn nhất 2 ngày trước ngày mở cuộc đấu giá.</p></div><dl><div><dt>Ai làm</dt><dd>Bạn và Tiên Phong</dd></div><div><dt>Kết quả</dt><dd>Đủ điều kiện vào phòng đấu giá</dd></div></dl></li><li><div><h3>Trả giá</h3><p>Chúng tôi trả giá đúng giờ và dừng lại khi chạm mức bạn đã chốt.</p></div><dl><div><dt>Ai làm</dt><dd>Tiên Phong</dd></div><div><dt>Kết quả</dt><dd>Kết quả đấu giá</dd></div></dl></li><li><div><h3>Nộp tiền và đăng ký xe</h3><p>Tiền trúng đấu giá phải nộp đủ trong 30 ngày, biển phải đăng ký vào xe trong 12 tháng. Chúng tôi nhắc bạn trước hạn.</p></div><dl><div><dt>Ai làm</dt><dd>Bạn và Tiên Phong</dd></div><div><dt>Kết quả</dt><dd>Biển về tên bạn</dd></div></dl></li></ol>
         <h2 id="muc-3">Chi phí gồm những gì?</h2>
-        <table><thead><tr><th scope="col"></th><th scope="col">Ô tô</th><th scope="col">Xe máy</th></tr></thead><tbody><tr><th scope="row">Giá khởi điểm</th><td>40 triệu</td><td>5 triệu</td></tr><tr><th scope="row">Tiền đặt trước mỗi biển</th><td>40 triệu</td><td>5 triệu</td></tr><tr><th scope="row">Tiền hồ sơ mỗi biển</th><td>100.000 đ</td><td>50.000 đ</td></tr><tr><th scope="row">Mỗi bước giá</th><td>5 triệu</td><td>500.000 đ</td></tr></tbody></table><p>Tiền đặt trước được trừ vào tiền trúng. Nếu không trúng, bạn được hoàn trong 3 ngày làm việc kể từ khi kết thúc cuộc đấu giá.</p><p><b>Phí dịch vụ</b> của Tiên Phong được báo trước khi bạn đồng ý đăng ký. Ngoài ra còn lệ phí đăng ký xe khi bạn gắn biển.</p>
+        <table><thead><tr><th scope="col"></th><th scope="col">Ô tô</th><th scope="col">Xe máy</th></tr></thead><tbody><tr><th scope="row">Giá khởi điểm</th><td>40 triệu</td><td>5 triệu</td></tr><tr><th scope="row">Tiền đặt trước mỗi biển</th><td>40 triệu</td><td>5 triệu</td></tr><tr><th scope="row">Tiền hồ sơ mỗi biển</th><td>100.000 đ</td><td>50.000 đ</td></tr><tr><th scope="row">Mỗi bước giá</th><td>5 triệu</td><td>500.000 đ</td></tr></tbody></table><p>Tiền đặt trước được trừ vào tiền trúng. Nếu không trúng, tiền này được hoàn trong 3 ngày làm việc kể từ khi kết thúc cuộc đấu giá.</p><p><b>Phí dịch vụ</b> của Tiên Phong được báo trước khi bạn đồng ý đăng ký. Ngoài ra còn lệ phí đăng ký xe khi bạn gắn biển.</p>
         <h2 id="muc-4">Điều cần biết trước khi nhờ</h2>
-        <ul><li><b>Không ai chắc trúng.</b> Giá cuối cùng tuỳ vào số người cùng thích biển đó. Nơi nào hứa chắc trúng, bạn nên cẩn thận.</li><li><b>Uỷ quyền phải bằng văn bản.</b> Luật cho phép nhờ người khác đấu giá thay, nhưng không tính lời nói miệng.</li><li><b>Mỗi biển chỉ nhận một khách.</b> Luật cấm một người nhận uỷ quyền của từ hai người trở lên cho cùng một biển. Nếu đã nhận biển đó cho khách khác, chúng tôi sẽ báo bạn ngay.</li><li><b>Trúng mà bỏ thì mất tiền.</b> Quá 30 ngày không nộp đủ, bạn mất số tiền đã nộp và không được đấu giá trong 12 tháng.</li></ul>
+        <ul><li><b>Không ai chắc trúng.</b> Giá cuối cùng tuỳ vào số người cùng thích biển đó. Nơi nào hứa chắc trúng, bạn nên cẩn thận.</li><li><b>Trúng mà bỏ thì mất tiền.</b> Quá 30 ngày không nộp đủ, số tiền đã nộp không được hoàn và người trúng không được đấu giá trong 12 tháng.</li></ul>
         <h2 id="muc-5">Câu hỏi thường gặp</h2>
-        <h3>Biển trúng đứng tên ai?</h3><p>Đứng tên bạn, vì hồ sơ đăng ký tham gia là của bạn. Tiên Phong chỉ thay bạn trả giá theo giấy uỷ quyền.</p><h3>Tôi tự đấu giá được không?</h3><p>Được. Bài <a href="dau-gia-bien-so-xe">cách tham gia đấu giá biển số xe</a> hướng dẫn từng bước để bạn tự làm.</p><h3>Không trúng thì sao?</h3><p>Bạn nhận lại tiền đặt trước. Tiên Phong tìm biển khác gần ý bạn, trong danh sách đấu giá hoặc trong kho.</p>
+        <h3>Biển trúng đứng tên ai?</h3><p>Biển về tên bạn. Hai bên thống nhất cách đứng tên khi đăng ký đấu giá, rồi Tiên Phong theo thủ tục đến khi biển về định danh của bạn.</p><h3>Tôi tự đấu giá được không?</h3><p>Được. Bài <a href="dau-gia-bien-so-xe">cách tham gia đấu giá biển số xe</a> hướng dẫn từng bước để bạn tự làm.</p><h3>Không trúng thì sao?</h3><p>Tiền đặt trước được hoàn lại. Tiên Phong tìm biển khác gần ý bạn, trong danh sách đấu giá hoặc trong kho.</p>
         <h2 id="muc-6">Căn cứ pháp lý</h2>
-        <ul><li>Luật Đấu giá tài sản 2016, được sửa đổi bởi Luật số 37/2024/QH15 (Điều 9 và Điều 38)</li><li>Luật Trật tự, an toàn giao thông đường bộ 2024, Điều 37 và Điều 38</li><li>Nghị định 156/2024/NĐ-CP về đấu giá biển số xe</li></ul><p class="post__note">Nội dung tổng hợp theo quy định tính đến ngày 01/01/2027, để bạn tham khảo. Mỗi phiên có quy chế riêng, chúng tôi kiểm tra lại trước khi đăng ký cho bạn.</p>
+        <ul><li>Luật Trật tự, an toàn giao thông đường bộ 2024, Điều 37 và Điều 38</li><li>Nghị định 156/2024/NĐ-CP về đấu giá biển số xe</li></ul><p class="post__note">Nội dung tổng hợp theo quy định tính đến ngày 01/01/2027, để bạn tham khảo. Mỗi phiên có quy chế riêng, chúng tôi kiểm tra lại trước khi đăng ký cho bạn.</p>
       </article>
       <aside>
-        <nav aria-labelledby="mucluc"><b id="mucluc">Trong trang này</b><ol><li><a href="#muc-1">Khi nào nên nhờ đấu giá hộ?</a></li><li><a href="#muc-2">Bảy bước đấu giá hộ</a></li><li><a href="#muc-3">Chi phí gồm những gì?</a></li><li><a href="#muc-4">Điều cần biết trước khi nhờ</a></li><li><a href="#muc-5">Câu hỏi thường gặp</a></li><li><a href="#muc-6">Căn cứ pháp lý</a></li></ol></nav>
+        <nav aria-labelledby="mucluc"><b id="mucluc">Trong trang này</b><ol><li><a href="#muc-1">Khi nào nên nhờ đấu giá hộ?</a></li><li><a href="#muc-2">Sáu bước đấu giá hộ</a></li><li><a href="#muc-3">Chi phí gồm những gì?</a></li><li><a href="#muc-4">Điều cần biết trước khi nhờ</a></li><li><a href="#muc-5">Câu hỏi thường gặp</a></li><li><a href="#muc-6">Căn cứ pháp lý</a></li></ol></nav>
         <div class="post__ask"><b>Đã có con số trong đầu?</b><p>Nhắn Zalo, chúng tôi kiểm tra biển đó có sắp đấu giá không.</p><a class="btn btn--zalo" data-zalo>Chat Zalo</a></div>
       </aside>
     </div>
@@ -134,7 +147,7 @@
         <a class="contact__phone" href="tel:0396298999">0396.298.999</a>
         <a class="contact__phone" href="tel:0852265555">085.226.5555</a>
         <div class="contact__btns"><a class="btn btn--zalo" data-zalo>Chat Zalo</a></div>
-        <!-- dia-chi --><p class="contact__at">Văn phòng: Lô biệt thự số 2, Tiểu khu 1, TDP Thanh Bình, xã Lục Nam, tỉnh Bắc Ninh. <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></p><!-- /dia-chi -->
+        <!-- dia-chi --><p class="contact__at">Văn phòng: Biệt thự Tiên Phong, TDP Bình Minh, phường Lục Nam, thành phố Bắc Ninh. <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></p><p class="contact__at">TikTok: <a href="https://www.tiktok.com/@biensodeptienphong" target="_blank" rel="noopener">@biensodeptienphong</a></p><!-- /dia-chi -->
       </div>
 
       <form class="lead" id="leadForm" novalidate>
@@ -185,7 +198,7 @@
   <div class="wrap footer__in">
     <span class="brand"><img src="assets/logo.webp" width="92" height="38" alt="" loading="lazy" /><span><b>Biển số đẹp</b><small>Tiên Phong Official</small></span></span>
     <p>Giá và tình trạng biển trên web để tham khảo, vui lòng liên hệ để được xác nhận.</p>
-    <p class="footer__us"><!-- cong-ty --><span><b>Công ty Cổ phần Biển Số Đẹp Tiên Phong</b></span><span>Lô biệt thự số 2, Tiểu khu 1, TDP Thanh Bình, xã Lục Nam, tỉnh Bắc Ninh · <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></span><span>Mã số thuế: 2401002537</span><!-- /cong-ty --></p>
+    <p class="footer__us"><!-- cong-ty --><span><b>Công ty Cổ phần Biển Số Đẹp Tiên Phong</b></span><span>Biệt thự Tiên Phong, TDP Bình Minh, phường Lục Nam, thành phố Bắc Ninh · <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></span><span>Mã số thuế: 2401002537</span><span><a href="https://www.tiktok.com/@biensodeptienphong" target="_blank" rel="noopener">TikTok</a></span><!-- /cong-ty --></p>
   </div>
 </footer>
 
@@ -299,8 +312,8 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="y-nghia.js?v=20270104a"></script>
-<script src="kho.js?v=20270104a"></script>
-<script src="script.js?v=20270104a"></script>
+<script src="y-nghia.js?v=20270104b"></script>
+<script src="kho.js?v=20270104b"></script>
+<script src="script.js?v=20270104b"></script>
 </body>
 </html>

@@ -52,7 +52,7 @@ const C = COMPANY;
 const office = [C.name && `<b>${C.name}</b>`, C.address && `${C.address}${C.map ? ` · ${link(C.map, "Chỉ đường")}` : ""}`, C.taxCode && `Mã số thuế: ${C.taxCode}`, C.hours && `Giờ làm việc: ${C.hours}`,
   [C.facebook && link(C.facebook, "Facebook"), C.tiktok && link(C.tiktok, "TikTok")].filter(Boolean).join(" · ")].filter(Boolean);
 home = home.replace(/<!-- cong-ty -->[\s\S]*?<!-- \/cong-ty -->/, `<!-- cong-ty -->${office.map((x) => `<span>${x}</span>`).join("")}<!-- /cong-ty -->`);
-home = home.replace(/<!-- dia-chi -->[\s\S]*?<!-- \/dia-chi -->/, `<!-- dia-chi -->${C.address ? `<p class="contact__at">Văn phòng: ${C.address}${C.map ? `. ${link(C.map, "Chỉ đường")}` : ""}</p>` : ""}<!-- /dia-chi -->`);
+home = home.replace(/<!-- dia-chi -->[\s\S]*?<!-- \/dia-chi -->/, `<!-- dia-chi -->${C.address ? `<p class="contact__at">Văn phòng: ${C.address}${C.map ? `. ${link(C.map, "Chỉ đường")}` : ""}</p>` : ""}${C.tiktok ? `<p class="contact__at">TikTok: ${link(C.tiktok, `@${C.tiktok.split("@")[1]}`)}</p>` : ""}<!-- /dia-chi -->`);
 home = home.replace(/("@type": "Organization",\n)[\s\S]*?( {4}"name": )/, (m, a, b) => a + [
   C.name && ["legalName", C.name], C.taxCode && ["taxID", C.taxCode], C.email && ["email", C.email],
   C.address && ["address", { "@type": "PostalAddress", streetAddress: C.address, addressCountry: "VN" }],
@@ -424,14 +424,14 @@ page({
       <h2>Chúng tôi làm gì?</h2>
       <div class="prose__in">
         <article><h3>Bán biển có sẵn</h3><p>Kho gồm biển ô tô, xe máy và biển vàng, có giá và ý nghĩa từng con số. Bạn lọc được theo tỉnh thành, ngân sách, mệnh hay số nút. <a href="./#kho">Xem kho biển</a></p></article>
-        <article><h3>Tìm biển và đấu giá hộ</h3><p>Chưa có biển ưng ý, bạn gửi con số và ngân sách. Chúng tôi tìm giúp hoặc thay bạn vào phòng đấu giá. <a href="${BID.slug}">Xem cách đấu giá hộ</a></p></article>
+        <article><h3>Tìm biển và đấu giá hộ</h3><p>Chưa có biển ưng ý, bạn gửi con số và ngân sách. Chúng tôi tìm giúp hoặc vào phòng đấu giá giúp bạn. <a href="${BID.slug}">Xem cách đấu giá hộ</a></p></article>
         <article><h3>Làm thủ tục</h3><p>Chúng tôi chuẩn bị hồ sơ, ký công chứng, sang tên và thu hồi đăng ký theo đúng quy định. <a href="${GUIDES[0].slug}">Xem chín bước giao dịch</a></p></article>
       </div>
     </div>
     <div class="wrap about__shots">
-      ${photo("khach.webp", 800, 660, "Đón khách tại văn phòng Tiên Phong")}
-      ${photo("giao4.webp", 748, 598, "Tiên Phong trao biển 30L-333.31 cho khách")}
-      ${photo("hop.webp", 600, 450, "Buổi họp tại văn phòng Tiên Phong")}
+      ${photo("doi.webp", 720, 560, "Đội ngũ Tiên Phong trước bảng trưng bày biển số")}
+      ${photo("giao2.webp", 1000, 800, "Tiên Phong bàn giao xe gắn biển 99B-339.93 cho khách")}
+      ${photo("giao3.webp", 900, 720, "Tiên Phong trao biển 99B-338.99 cho khách")}
     </div>
     <div class="wrap">
       <h2>Thông tin liên hệ</h2>

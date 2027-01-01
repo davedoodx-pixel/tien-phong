@@ -872,14 +872,15 @@ function renderAds() {
   if (copyAd) copyAd.innerHTML = document.querySelector("[data-ad]").innerHTML;
 }
 
-// Banner theo dịp: chỉ hiện trong khoảng data-from đến data-to. data-tet là ngày mùng Một, dùng để đếm ngày.
-document.querySelectorAll(".ad[data-to]").forEach((a) => {
+// Mùa Tết (thẻ html có class tet, đặt ở đầu trang): hiện banner Tết thay banner tam hoa, thêm cánh đào rơi ở đầu trang chủ
+const TET = document.documentElement.classList.contains("tet");
+document.querySelectorAll(TET ? ".ad--thuong" : ".ad--tet").forEach((a) => a.remove());
+document.querySelectorAll(".ad--tet").forEach((a) => {
   const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10); // ngày theo giờ Việt Nam
-  if (today < a.dataset.from || today > a.dataset.to) return a.remove();
   const days = Math.round((Date.parse(a.dataset.tet) - Date.parse(today)) / 864e5);
-  if (days > 0) a.querySelector("small").textContent = `Còn ${days} ngày nữa là Tết`;
-  else { a.querySelector("b").textContent = "Biển đẹp đầu xuân"; a.querySelector("small").textContent = "Chúc mừng năm mới Đinh Mùi"; }
+  a.querySelector("small").textContent = days > 0 ? `Còn ${days} ngày nữa là Tết` : "Chúc mừng năm mới";
 });
+if (TET && autoplay) document.querySelector(".hero")?.insertAdjacentHTML("beforeend", `<div class="roi" aria-hidden="true">${[6, 17, 29, 38, 52, 63, 74, 82, 93].map((x, i) => `<i style="left:${x}%;--s:${[14, 10, 17, 12, 15, 10, 18, 12, 14][i]}px;--t:${[13, 17, 11, 19, 14, 21, 12, 16, 18][i]}s;--d:-${i * 3.1}s;--x:${[60, -40, 90, 50, -70, 40, -60, 80, -50][i]}px"></i>`).join("")}</div>`);
 
 if ($("adsTrack")) {
   const track = $("adsTrack"), nav = $("adsNav"), n = track.children.length;

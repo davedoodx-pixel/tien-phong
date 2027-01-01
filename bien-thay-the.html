@@ -29,7 +29,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20270104a" />
+  <link rel="stylesheet" href="style.css?v=20270104b" />
+  <script>
+  // Giao diện Tết tự bật từ 15/12 đến hết 15/1 âm lịch (22/1 đến 20/2/2027, giờ Việt Nam) rồi tự về như cũ.
+  // Xem trước: mở trang với ?xemtet=1, tắt bằng ?xemtet=0
+  (function (d) {
+    var ngay = new Date(Date.now() + 252e5).toISOString().slice(0, 10), xem = (location.search.match(/[?&]xemtet=([01])/) || [])[1];
+    try { if (xem) sessionStorage.xemtet = xem; else xem = sessionStorage.xemtet; } catch (e) {}
+    if (xem === "1" || (ngay >= "2027-01-22" && ngay <= "2027-02-20" && xem !== "0")) {
+      d.documentElement.classList.add("tet");
+      d.querySelector('meta[name="theme-color"]').content = "#4a0b0a";
+    }
+  })(document);
+  </script>
 
   <script type="application/ld+json">
   {
@@ -38,7 +50,8 @@
     "legalName": "Công ty Cổ phần Biển Số Đẹp Tiên Phong",
     "taxID": "2401002537",
     "email": "biensodeptienphong@gmail.com",
-    "address": {"@type":"PostalAddress","streetAddress":"Lô biệt thự số 2, Tiểu khu 1, TDP Thanh Bình, xã Lục Nam, tỉnh Bắc Ninh","addressCountry":"VN"},
+    "address": {"@type":"PostalAddress","streetAddress":"Biệt thự Tiên Phong, TDP Bình Minh, phường Lục Nam, thành phố Bắc Ninh","addressCountry":"VN"},
+    "sameAs": ["https://www.tiktok.com/@biensodeptienphong"],
     "name": "Tổng kho biển số đẹp Tiên Phong",
     "url": "https://biensodeptienphong.com/",
     "logo": "https://biensodeptienphong.com/assets/apple-touch-icon.png",
@@ -104,7 +117,7 @@
         <a class="contact__phone" href="tel:0396298999">0396.298.999</a>
         <a class="contact__phone" href="tel:0852265555">085.226.5555</a>
         <div class="contact__btns"><a class="btn btn--zalo" data-zalo>Chat Zalo</a></div>
-        <!-- dia-chi --><p class="contact__at">Văn phòng: Lô biệt thự số 2, Tiểu khu 1, TDP Thanh Bình, xã Lục Nam, tỉnh Bắc Ninh. <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></p><!-- /dia-chi -->
+        <!-- dia-chi --><p class="contact__at">Văn phòng: Biệt thự Tiên Phong, TDP Bình Minh, phường Lục Nam, thành phố Bắc Ninh. <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></p><p class="contact__at">TikTok: <a href="https://www.tiktok.com/@biensodeptienphong" target="_blank" rel="noopener">@biensodeptienphong</a></p><!-- /dia-chi -->
       </div>
 
       <form class="lead" id="leadForm" novalidate>
@@ -155,7 +168,7 @@
   <div class="wrap footer__in">
     <span class="brand"><img src="assets/logo.webp" width="92" height="38" alt="" loading="lazy" /><span><b>Biển số đẹp</b><small>Tiên Phong Official</small></span></span>
     <p>Giá và tình trạng biển trên web để tham khảo, vui lòng liên hệ để được xác nhận.</p>
-    <p class="footer__us"><!-- cong-ty --><span><b>Công ty Cổ phần Biển Số Đẹp Tiên Phong</b></span><span>Lô biệt thự số 2, Tiểu khu 1, TDP Thanh Bình, xã Lục Nam, tỉnh Bắc Ninh · <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></span><span>Mã số thuế: 2401002537</span><!-- /cong-ty --></p>
+    <p class="footer__us"><!-- cong-ty --><span><b>Công ty Cổ phần Biển Số Đẹp Tiên Phong</b></span><span>Biệt thự Tiên Phong, TDP Bình Minh, phường Lục Nam, thành phố Bắc Ninh · <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></span><span>Mã số thuế: 2401002537</span><span><a href="https://www.tiktok.com/@biensodeptienphong" target="_blank" rel="noopener">TikTok</a></span><!-- /cong-ty --></p>
   </div>
 </footer>
 
@@ -269,8 +282,8 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="y-nghia.js?v=20270104a"></script>
-<script src="kho.js?v=20270104a"></script>
-<script src="script.js?v=20270104a"></script>
+<script src="y-nghia.js?v=20270104b"></script>
+<script src="kho.js?v=20270104b"></script>
+<script src="script.js?v=20270104b"></script>
 </body>
 </html>
