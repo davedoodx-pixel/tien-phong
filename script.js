@@ -859,13 +859,16 @@ const autoplay = !matchMedia("(prefers-reduced-motion:reduce)").matches;
 /* ====== BANNER TỰ LƯỚT ====== */
 // Khách vuốt tay được; tự lướt mỗi 5 giây, dừng khi đang chạm, trỏ chuột, bấm Dừng hoặc banner khuất màn hình.
 function renderAds() {
-  const cars = DATA.filter((p) => p.vehicle === "Ô tô").sort((a, b) => b.price - a.price);
+  const cars = DATA.filter((p) => p.vehicle === "Ô tô").sort((a, b) => b.price - a.price), used = new Set(); // không lặp biển giữa các banner
   document.querySelectorAll("[data-ad]").forEach((box) => {
     const [g, v] = box.dataset.ad.split(":");
-    const list = g === "budget" && !v ? BANDS.slice(1, 4).map(([name]) => cars.find((p) => p.band === name)).filter(Boolean)
-      : (v === "Xe máy" ? DATA : cars).filter((p) => GROUPS[g].test(p, new Set([v]))).sort((a, b) => b.price - a.price).slice(0, 3);
+    const list = g === "budget" && !v ? BANDS.slice(1, 4).map(([name]) => cars.find((p) => p.band === name && !used.has(p))).filter(Boolean)
+      : (v === "Xe máy" ? DATA : cars).filter((p) => !used.has(p) && GROUPS[g].test(p, new Set([v]))).sort((a, b) => b.price - a.price).slice(0, 3);
+    list.forEach((p) => used.add(p));
     box.innerHTML = list.map(plateHTML).join("");
   });
+  const copyAd = $("adsTrack")?.lastElementChild.querySelector("[data-ad]"); // bản sao của banner đầu, hiện đúng biển như banner đầu
+  if (copyAd) copyAd.innerHTML = document.querySelector("[data-ad]").innerHTML;
 }
 
 if ($("adsTrack")) {

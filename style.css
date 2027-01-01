@@ -103,6 +103,7 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .ads__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border:1px solid #665742;border-radius:14px}
 .ads__track::-webkit-scrollbar{display:none}
 .ad{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:space-between;gap:16px;height:96px;padding:0 28px;background:linear-gradient(90deg,#2b2219 30%,rgba(43,34,25,.1)),url(assets/dau-trang.webp) right 36%/78% auto #2b2219;color:var(--ink);text-decoration:none;overflow:hidden}
+.ad--alt{background-position:0 0,right 46%;background-size:auto,62% auto}
 .ad--moto{background:linear-gradient(90deg,#2b2219 52%,rgba(43,34,25,.1)),url(assets/xe-may.webp) right 30%/50% auto #2b2219}
 .ad:focus-visible{outline-offset:-4px;border-radius:13px}
 .ad__text{min-width:0}
@@ -535,6 +536,8 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
   .topbar__in{gap:12px;min-height:58px}
   .ads{padding-top:10px}
   .ad{height:84px;padding:0 14px;gap:10px;background:linear-gradient(90deg,#2b2219 35%,rgba(43,34,25,.1)),url(assets/dau-trang-dt.webp) right 30%/110% auto #2b2219}
+  .ad--alt{background-position:0 0,right 47%;background-size:auto,100% auto}
+  .ads__nav button{width:24px}
   .ad--moto{background:linear-gradient(90deg,#2b2219 42%,rgba(43,34,25,.1)),url(assets/xe-may.webp) right 30%/62% auto #2b2219}
   .ad--photo{background:linear-gradient(90deg,#2b2219,#1a1613)}
   .ad b{font-size:17px}
