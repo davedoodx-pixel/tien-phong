@@ -1,7 +1,10 @@
-// Các bài viết ở mục Kinh nghiệm.
+// Các bài viết ở mục Kinh nghiệm. Bài nền nằm trong GUIDES; bài đăng hằng ngày là từng file trong tools/bai-viet/.
 // art: biển minh hoạ ở đầu bài, viết [chữ trên biển, kiểu], kiểu là "" | "gold" | "blue" | "red"; car: biển gắn trên xe.
 // legal: bài có quy định pháp luật, tự thêm phần căn cứ và lời nhắc ở cuối. Sửa nội dung thì sửa luôn UPDATED.
 // body: [tiêu đề mục, HTML]
+import { readdirSync } from "node:fs";
+import { table, ul, ol, p, LAW, TT79, ND156, steps, papers } from "./viet.mjs";
+
 export const UPDATED = "2026-12-30";
 
 // [tỉnh thành sau 1/7/2025, [mã, địa phương trước sáp nhập]…]
@@ -43,20 +46,7 @@ export const CODES = [
 ];
 const PROVINCE_PAGES = { "Hà Nội": "bien-so-dep-ha-noi", "Bắc Ninh": "bien-so-dep-bac-ninh", "TP HCM": "bien-so-dep-tp-hcm" };
 
-const table = (head, rows) => `<table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join("")}</tr>`).join("")}</tbody></table>`;
-const ul = (...items) => `<ul>${items.map((t) => `<li>${t}</li>`).join("")}</ul>`;
-const ol = (...items) => `<ol>${items.map((t) => `<li>${t}</li>`).join("")}</ol>`;
-const p = (...items) => items.map((t) => `<p>${t}</p>`).join("");
-
-const LAW = "Luật Trật tự, an toàn giao thông đường bộ 2024";
-const TT79 = "Thông tư 79/2024/TT-BCA về đăng ký xe, được sửa đổi bởi các Thông tư 51/2025, 37/2026 và 62/2026/TT-BCA";
-const ND156 = "Nghị định 156/2024/NĐ-CP về đấu giá biển số xe";
-
-// Các bước có người thực hiện: [tên bước, mô tả, ai làm, kết quả]
-const steps = (list) => `<ol class="steps">${list.map(([name, text, who, done]) => `<li><div><h3>${name}</h3><p>${text}</p></div><dl><div><dt>Ai làm</dt><dd>${who}</dd></div><div><dt>Kết quả</dt><dd>${done}</dd></div></dl></li>`).join("")}</ol>`;
-const papers = (list) => `<div class="papers">${list.map(([name, items]) => `<section><h3>${name}</h3>${ul(...items)}</section>`).join("")}</div>`;
-
-export const ARTICLES = [
+export const GUIDES = [
   {
     slug: "quy-trinh-giao-dich-bien-so", name: "Quy trình giao dịch tại Tiên Phong", art: [], car: "99A-123.45",
     title: "Quy trình giao dịch biển số đấu giá tại Tiên Phong: 9 bước, hồ sơ | Tiên Phong",
@@ -339,3 +329,9 @@ export const ARTICLES = [
     ],
   },
 ];
+
+// Bài hằng ngày: <ngày>-<slug>.mjs, mới nhất lên đầu. Cách viết: tools/bai-viet/huong-dan.txt
+const dir = new URL("./bai-viet/", import.meta.url);
+export const DAILY = await Promise.all(readdirSync(dir).filter((f) => f.endsWith(".mjs")).sort().reverse()
+  .map(async (f) => ({ ...(await import(new URL(f, dir))).default, date: f.slice(0, 10), slug: f.slice(11, -4) })));
+export const ARTICLES = [...DAILY, ...GUIDES];

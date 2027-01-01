@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { PAGES } from "./pages.mjs";
-import { ARTICLES, UPDATED } from "./articles.mjs";
+import { ARTICLES, DAILY, GUIDES, UPDATED } from "./articles.mjs";
 
 const root = new URL("../", import.meta.url);
 const { DIGITS, PHRASES, MENH, HANH_SO, SINH, KHAC, soTheoMenh, menhCuaNam } = createRequire(import.meta.url)("../y-nghia.js");
@@ -20,7 +20,7 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g
 // Danh sách liên kết ở chân trang, dùng chung cho mọi trang
 const NEWS = "Kinh nghiệm";
 const groups = [...new Set([...PAGES.map((p) => p.group), TOOLS, NEWS])];
-const footerLinks = [...PAGES, ALL, DECODE, FATE, FINE, ...ARTICLES.slice(0, 5).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
+const footerLinks = [...PAGES, ALL, DECODE, FATE, FINE, ...GUIDES.slice(0, 5).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
 const links = groups.map((g) => `
     <div><b>${g}</b>${footerLinks.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`).join("");
 
@@ -33,12 +33,12 @@ const post = (a, tag = "h3") => `<a class="post-card" href="${a.slug}">${art(a)}
 
 let home = readFileSync(new URL("index.html", root), "utf8");
 home = home.replace(/<!-- links -->[\s\S]*?<!-- \/links -->/, `<!-- links -->${links}\n    <!-- /links -->`);
-home = home.replace(/<!-- posts -->[\s\S]*?<!-- \/posts -->/, `<!-- posts -->\n${ARTICLES.slice(0, 3).map((a) => `        ${post(a)}`).join("\n")}\n        <!-- /posts -->`);
+home = home.replace(/<!-- posts -->[\s\S]*?<!-- \/posts -->/, `<!-- posts -->\n${[GUIDES[0], ...DAILY, ...GUIDES.slice(1)].slice(0, 3).map((a) => `        ${post(a)}`).join("\n")}\n        <!-- /posts -->`);
 // Bảng "Loại biển" ở đầu trang và danh sách trong menu
 const byGroup = (g) => `<div><b>${g}</b>${PAGES.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`;
 const kinds = [...new Set(PAGES.map((p) => p.group))].map(byGroup).join("");
 home = home.replace(/<!-- kinds -->[\s\S]*?<!-- \/kinds -->/, `<!-- kinds -->${kinds}<!-- /kinds -->`);
-home = home.replace(/<!-- menu -->[\s\S]*?<!-- \/menu -->/, `<!-- menu -->${kinds}<div><b>Bài viết</b>${ARTICLES.map((a) => `<a href="${a.slug}">${a.name}</a>`).join("")}</div><!-- /menu -->`);
+home = home.replace(/<!-- menu -->[\s\S]*?<!-- \/menu -->/, `<!-- menu -->${kinds}<div><b>Bài viết</b>${GUIDES.map((a) => `<a href="${a.slug}">${a.name}</a>`).join("")}</div><!-- /menu -->`);
 writeFileSync(new URL("index.html", root), home);
 
 const cut = (from, to) => {
@@ -328,22 +328,23 @@ page({
 
 /* ====== BÀI VIẾT ====== */
 const org = { "@type": "Organization", name: "Biển số đẹp Tiên Phong", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}assets/logo.webp` } };
-const day = UPDATED.split("-").reverse().join("/");
 for (const a of ARTICLES) {
+  const date = a.date || UPDATED, day = date.split("-").reverse().join("/");
   const others = ARTICLES.filter((x) => x !== a);
   const at = ARTICLES.indexOf(a);
   const next = [...others.slice(at), ...others.slice(0, at)].slice(0, 3);
-  const parts = a.legal ? [...a.body, ["Căn cứ pháp lý", `<ul>${a.legal.map((x) => `<li>${x}</li>`).join("")}</ul><p class="post__note">Nội dung tổng hợp theo quy định tính đến ngày ${day}, để bạn tham khảo. Quy định có thể thay đổi, hãy hỏi cơ quan đăng ký xe nơi bạn làm thủ tục trước khi quyết định.</p>`]] : a.body;
+  const sources = a.sources ? `<p class="post__note">Nguồn tham khảo: ${a.sources.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener nofollow">${name}</a>`).join(", ")}.</p>` : "";
+  const parts = a.legal ? [...a.body, ["Căn cứ pháp lý", `<ul>${a.legal.map((x) => `<li>${x}</li>`).join("")}</ul><p class="post__note">Nội dung tổng hợp theo quy định tính đến ngày ${day}, để bạn tham khảo. Quy định có thể thay đổi, hãy hỏi cơ quan đăng ký xe nơi bạn làm thủ tục trước khi quyết định.</p>${sources}`]] : a.body;
   page({
     ...a, skip: "bai", parent: BLOG,
-    ld: [{ "@context": "https://schema.org", "@type": "Article", headline: a.h1, description: a.desc, inLanguage: "vi", datePublished: UPDATED, dateModified: UPDATED, image: `${SITE}assets/og-image.jpg`, author: org, publisher: org, mainEntityOfPage: SITE + a.slug }],
+    ld: [{ "@context": "https://schema.org", "@type": "Article", headline: a.h1, description: a.desc, inLanguage: "vi", datePublished: date, dateModified: date, image: `${SITE}assets/og-image.jpg`, author: org, publisher: org, mainEntityOfPage: SITE + a.slug }],
     main: `  <section class="lead-in">
     <div class="wrap lead-in__in">
       <div>
         ${crumb(a.name, BLOG)}
         <h1>${a.h1}</h1>
         <p>${a.lead}</p>
-        <p class="post__date">Tiên Phong, cập nhật <time datetime="${UPDATED}">${day}</time></p>
+        <p class="post__date">Tiên Phong, cập nhật <time datetime="${date}">${day}</time></p>
       </div>
       ${art(a)}
     </div>
