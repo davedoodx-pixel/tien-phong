@@ -164,6 +164,34 @@ function similarTo(p, list, min = 3, max = 4) {
     .sort((a, b) => b[0] - a[0]).slice(0, max).map(([, x]) => x);
 }
 
+/* ====== BIỂN SẮP ĐẤU GIÁ ====== */
+// Danh sách của Bộ Công an trong dau-gia/ (tools/build-auction.mjs). Mỗi đầu biển là một chuỗi, cứ 5 số và 1 chữ chỉ giờ đấu là một biển.
+function readAuction({ gio, vang, bien }) {
+  const list = [];
+  for (const head in bien) {
+    for (let i = 0; i < bien[head].length; i += 6) {
+      const d = bien[head].slice(i, i + 5), plate = `${head}-${d.slice(0, 3)}.${d.slice(3)}`;
+      list.push({ plate, head, digits: d, serial: plate.split("-")[1], key: searchKey(plate), rank: auctionRank(d), vehicle: vang.includes(head) ? "Biển vàng" : vehicleOf(head), region: REGION_BY_CODE[head.slice(0, 2)] || "Khác", at: gio[bien[head].charCodeAt(i + 5) - 97] });
+    }
+  }
+  return list.sort((a, b) => a.rank - b.rank || (a.plate < b.plate ? -1 : 1));
+}
+
+// Xếp biển đẹp lên trước: số nhỏ là đẹp hơn. Biển có số 4, 7 xếp sau trong cùng nhóm.
+function auctionRank(d) {
+  const at = [
+    /^(\d)\1{4}$/, BEAUTY["Sảnh tiến"][0], /(\d)\1{3}$/, /^(\d)\1{3}/, /^[689]*([689])\1\1$/, /([5-9])\1\1$/, /(\d)\1\1$/,
+    /(\d)(?!\1)(\d)\1\2$/, /(\d)\1(?!\1)(\d)\2$/, KINDS["so-to"], /(68|86|79|39|88|99|66|89|98)$/,
+  ].findIndex((re) => re.test(d));
+  return (at < 0 ? 11 : at) + (at > 1 && /[47]/.test(d) ? 2.5 : 0);
+}
+
+// Vài biển đẹp của Bắc Ninh và Hà Nội cho trang chủ, xen kẽ hai nơi
+function auctionBest(data, n) {
+  const list = readAuction(data), [a, b] = ["Bắc Ninh", "Hà Nội"].map((r) => list.filter((p) => p.region === r && p.vehicle !== "Biển vàng"));
+  return Array.from({ length: n }, (_, i) => (i % 2 ? b : a)[i >> 1]).filter(Boolean).map((p) => p.plate);
+}
+
 /* ====== HÌNH BIỂN SỐ ====== */
 function plateHTML(p) {
   return p.vehicle === "Xe máy"
@@ -211,4 +239,4 @@ function roundRect(g, x, y, w, h, r) { // ctx.roundRect chưa có trên iOS cũ
   g.closePath();
 }
 
-if (typeof module !== "undefined") module.exports = { SHEET_URL, esc, readStock, plateSlug, slugPlate, priceText, similarTo, BEAUTY, KINDS, KIND_NAMES, plateHTML, bikeHTML, carHTML, meanHTML, meaningsOf, drawPlate, roundRect };
+if (typeof module !== "undefined") module.exports = { SHEET_URL, esc, readStock, plateSlug, slugPlate, priceText, similarTo, readAuction, auctionBest, BEAUTY, KINDS, KIND_NAMES, plateHTML, bikeHTML, carHTML, meanHTML, meaningsOf, drawPlate, roundRect };
