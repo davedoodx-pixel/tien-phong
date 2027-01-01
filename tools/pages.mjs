@@ -1,6 +1,9 @@
 // Nội dung các trang theo loại biển và tỉnh thành.
 // scope: nhóm lọc cố định của trang, viết như data-quick ở trang chủ.
+// Trang theo hai số cuối nằm ở tools/duoi-so.mjs.
 // chips: [chữ trên nút, từ khoá tìm trong trang]
+import { TAILS } from "./duoi-so.mjs";
+
 export const PAGES = [
   {
     slug: "bien-so-tu-quy", group: "Dạng biển", name: "Biển tứ quý", scope: "beauty:Tứ quý",
@@ -205,4 +208,5 @@ export const PAGES = [
       ]],
     ],
   },
+  ...TAILS,
 ];

@@ -19,7 +19,8 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g
 
 // Danh sách liên kết ở chân trang, dùng chung cho mọi trang
 const NEWS = "Kinh nghiệm";
-const groups = [...new Set([...PAGES.map((p) => p.group), TOOLS, NEWS])];
+const TAIL = "Đuôi số"; // danh sách dài nên để cuối
+const groups = [...new Set([...PAGES.map((p) => p.group).filter((g) => g !== TAIL), TOOLS, NEWS, TAIL])];
 const footerLinks = [...PAGES, ALL, DECODE, FATE, FINE, ...GUIDES.slice(0, 5).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
 const links = groups.map((g) => `
     <div><b>${g}</b>${footerLinks.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`).join("");
@@ -103,7 +104,7 @@ const here = (html, slug, parent) => {
 export const crumb = (name, parent) => `<nav class="crumb" aria-label="Đường dẫn"><a href="./">Trang chủ</a> <span aria-hidden="true">›</span> ${parent ? `<a href="${parent.slug}">${parent.name}</a> <span aria-hidden="true">›</span> ` : ""}<span aria-current="page">${name}</span></nav>`;
 
 // Bài viết nên đọc thêm ở mỗi nhóm trang
-const READ = { "Dạng biển": "cac-dang-bien-so-dep", "Loại xe": "chon-bien-so-theo-ngan-sach", "Tỉnh thành": "ky-hieu-bien-so-34-tinh-thanh" };
+const READ = { "Dạng biển": "cac-dang-bien-so-dep", "Loại xe": "chon-bien-so-theo-ngan-sach", "Tỉnh thành": "ky-hieu-bien-so-34-tinh-thanh", "Đuôi số": "cac-dang-bien-so-dep" };
 for (const p of PAGES) {
   const related = [...PAGES.filter((x) => x !== p && x.group === p.group), ...PAGES.filter((x) => x.group !== p.group)].slice(0, 6);
   page({

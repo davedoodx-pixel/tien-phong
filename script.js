@@ -207,9 +207,17 @@ const loadImage = (src) => new Promise((ok, fail) => {
   img.src = src;
 });
 
+// Ảnh vuông 1080x1080 để đăng bài, ảnh dọc 1080x1920 cho Story, Reels, TikTok.
+// Ở ảnh dọc, chữ và biển nằm trong vùng không bị nút và phần mô tả của ứng dụng che.
+const TALL = 1920;
+const drawBack = (g, bg, H, up = 0) => {
+  g.fillStyle = "rgb(12,11,10)"; g.fillRect(0, 0, 1080, H);
+  g.drawImage(bg, (1080 - H) / 2, -up, H, H);
+};
+
 // Tấm biển lớn trên nền ảnh xe đã làm mờ sẵn. Không ghi giá và số điện thoại.
-async function shareImage(p) {
-  const S = 1080, moto = p.vehicle === "Xe máy";
+async function shareImage(p, tall) {
+  const S = 1080, H = tall ? TALL : S, moto = p.vehicle === "Xe máy";
   const label = `Biển số đẹp Tiên Phong ${p.beauty} ${p.region}`;
   const [bg, logo] = await Promise.all([
     loadImage(moto ? "assets/nen-xe-may.webp" : "assets/nen-o-to.webp"),
@@ -217,28 +225,31 @@ async function shareImage(p) {
     ...['700 80px "Barlow Semi Condensed"', '800 80px Montserrat', '500 30px "Be Vietnam Pro"'].map((f) => document.fonts.load(f, label).catch(() => {})),
   ]);
   const c = document.createElement("canvas");
-  c.width = c.height = S;
+  c.width = S; c.height = H;
   const g = c.getContext("2d");
-  g.drawImage(bg, 0, 0, S, S);
+  drawBack(g, bg, H, tall && !moto ? 115 : 0); // kéo xe lên để biển lớn che kín biển của xe
   const fade = (y0, y1, from, to) => {
     const f = g.createLinearGradient(0, y0, 0, y1);
     f.addColorStop(0, from); f.addColorStop(1, to);
     g.fillStyle = f; g.fillRect(0, y0, S, y1 - y0);
   };
-  fade(0, 260, "rgba(12,11,10,.85)", "rgba(12,11,10,0)");
-  fade(740, S, "rgba(12,11,10,0)", "rgba(12,11,10,.95)");
+  fade(0, tall ? 620 : 260, "rgba(12,11,10,.85)", "rgba(12,11,10,0)");
+  fade(tall ? 1240 : 740, tall ? 1805 : H, "rgba(12,11,10,0)", tall ? "rgb(12,11,10)" : "rgba(12,11,10,.95)");
   // Biển lớn nằm đúng chỗ biển của xe phía sau, che kín biển đó
-  if (moto) drawPlate(g, p, 230, 330, 620, 460);
-  else drawPlate(g, p, 70, 588, 940, 216);
+  if (tall) drawPlate(g, p, ...(moto ? [190, 740, 700, 519] : [120, 1137, 840, 193]));
+  else drawPlate(g, p, ...(moto ? [230, 330, 620, 460] : [70, 588, 940, 216]));
   const lw = 170, lh = lw * logo.height / logo.width;
+  if (tall) g.translate(64, 150); // tránh thanh tên tài khoản ở đầu Story
   g.drawImage(logo, 56, 52, lw, lh);
   g.textAlign = "left"; g.fillStyle = "#f1d5a6";
   g.font = '800 38px Montserrat, sans-serif'; g.fillText("Biển số đẹp", 250, 86);
   g.fillStyle = "#e3d8c8"; g.font = '500 27px "Be Vietnam Pro", sans-serif'; g.fillText("Tiên Phong Official", 250, 124);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  if (tall) g.translate(0, moto ? 460 : 500);
   g.textAlign = "center";
   const gold = g.createLinearGradient(300, 0, 780, 0);
   gold.addColorStop(0, "#c1935a"); gold.addColorStop(0.5, "#f0d2a0"); gold.addColorStop(1, "#c99b60");
-  g.fillStyle = gold; g.font = '800 54px Montserrat, sans-serif'; g.fillText(`${p.beauty} · ${p.region}`, S / 2, 930, S - 112);
+  g.fillStyle = gold; g.font = '800 54px Montserrat, sans-serif'; g.fillText(`${p.beauty} · ${p.region}`, S / 2, 930, S - (tall ? 260 : 112));
   g.fillRect(S / 2 - 60, 962, 120, 2);
   g.fillStyle = "#f5efe6"; g.font = '500 32px "Be Vietnam Pro", sans-serif'; g.fillText("biensodeptienphong.com", S / 2, 1016);
   return new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error("Không xuất được ảnh"))), "image/jpeg", 0.92));
@@ -257,41 +268,43 @@ function sheetPages(list) {
   });
 }
 
-async function shareSheet(list, withPrice) {
-  const S = 1080, n = list.length;
+async function shareSheet(list, withPrice, tall) {
+  const S = 1080, H = tall ? TALL : S, n = list.length;
   const [bg, logo] = await Promise.all([
     loadImage(list.every((p) => p.vehicle === "Xe máy") ? "assets/nen-xe-may.webp" : "assets/nen-o-to.webp"),
     loadImage("assets/logo.webp"),
     ...['700 80px "Barlow Semi Condensed"', '800 80px Montserrat', '500 30px "Be Vietnam Pro"'].map((f) => document.fonts.load(f, "Biển số đẹp Tiên Phong triệu tỷ liên hệ").catch(() => {})),
   ]);
   const c = document.createElement("canvas");
-  c.width = c.height = S;
+  c.width = S; c.height = H;
   const g = c.getContext("2d");
-  g.drawImage(bg, 0, 0, S, S);
-  g.fillStyle = "rgba(12,11,10,.84)"; g.fillRect(0, 0, S, S);
+  drawBack(g, bg, H);
+  g.fillStyle = "rgba(12,11,10,.84)"; g.fillRect(0, 0, S, H);
   const gold = g.createLinearGradient(56, 0, S - 56, 0);
   gold.addColorStop(0, "#c1935a"); gold.addColorStop(0.5, "#f0d2a0"); gold.addColorStop(1, "#c99b60");
-  g.strokeStyle = gold; g.lineWidth = 3; g.beginPath(); roundRect(g, 24, 24, S - 48, S - 48, 26); g.stroke();
+  g.strokeStyle = gold; g.lineWidth = 3; g.beginPath(); roundRect(g, 24, 24, S - 48, H - 48, 26); g.stroke();
+  if (tall) g.translate(56, 130);
   g.drawImage(logo, 64, 58, 170, 170 * logo.height / logo.width);
   g.textAlign = "left"; g.fillStyle = "#f1d5a6"; g.font = '800 38px Montserrat, sans-serif'; g.fillText("Biển số đẹp", 258, 92);
   g.fillStyle = "#e3d8c8"; g.font = '500 27px "Be Vietnam Pro", sans-serif'; g.fillText("Tiên Phong Official", 258, 130);
+  g.setTransform(1, 0, 0, 1, 0, 0);
 
   // Biển ô tô dài nên xếp ít cột, biển xe máy gần vuông xếp được nhiều cột hơn
   const wide = list.some((p) => p.vehicle !== "Xe máy");
-  const cols = wide ? (n < 4 ? 1 : n < 9 ? 2 : 3) : n === 4 ? 2 : n > 9 ? 4 : Math.min(n, 3);
-  const rows = Math.ceil(n / cols), left = 50, top = 182, gap = 20;
-  const cw = (S - left * 2 - gap * (cols - 1)) / cols, ch = (962 - top) / rows, note = withPrice ? 54 : 0;
+  const cols = tall ? (wide ? (n < 7 ? 1 : 2) : n < 3 ? 1 : n < 9 ? 2 : 3) : wide ? (n < 4 ? 1 : n < 9 ? 2 : 3) : n === 4 ? 2 : n > 9 ? 4 : Math.min(n, 3);
+  const rows = Math.ceil(n / cols), left = tall ? 120 : 50, top = tall ? 330 : 182, end = tall ? 1440 : 962, gap = 20;
+  const cw = (S - left * 2 - gap * (cols - 1)) / cols, ch = (end - top) / rows, note = withPrice ? 54 : 0;
   list.forEach((p, i) => {
     const r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols);
     const x = (S - inRow * cw - (inRow - 1) * gap) / 2 + (i % cols) * (cw + gap) + cw / 2, y = top + r * ch + ch / 2;
     const ratio = p.vehicle === "Xe máy" ? 1.35 : 4.35;
-    const h = Math.min(ch - note - 34, cw / ratio, wide ? 178 : 320), w = h * ratio;
+    const h = Math.min(ch - note - 34, cw / ratio, wide ? 178 : tall ? 420 : 320), w = h * ratio;
     drawPlate(g, p, x - w / 2, y - (h + note) / 2, w, h);
     if (!withPrice) return;
     g.fillStyle = "#f1d5a6"; g.textAlign = "center"; g.font = '800 36px Montserrat, sans-serif';
     g.fillText(priceText(p), x, y + (h + note) / 2 - 4, cw);
   });
-  g.textAlign = "center"; g.fillStyle = "#f5efe6"; g.font = '500 32px "Be Vietnam Pro", sans-serif'; g.fillText("biensodeptienphong.com", S / 2, 1022);
+  g.textAlign = "center"; g.fillStyle = "#f5efe6"; g.font = '500 32px "Be Vietnam Pro", sans-serif'; g.fillText("biensodeptienphong.com", S / 2, tall ? 1510 : 1022);
   return new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error("Không xuất được ảnh"))), "image/jpeg", 0.92));
 }
 
@@ -299,22 +312,24 @@ let sharing = []; // một biển: ảnh biển lớn; nhiều biển: một ho�
 let shareFiles = [], shareAt = 0;
 async function openShare(plates) {
   sharing = [].concat(plates);
-  const many = sharing.length > 1, price = many && $("sharePrice").checked;
+  const many = sharing.length > 1, price = many && $("sharePrice").checked, tall = $("shareTall").checked;
   const all = many ? sheetPages(sharing) : [sharing], pages = all.slice(0, SHEET_PAGES);
-  const key = $("shareBox").dataset.key = `${Date.now()} ${price}`;
+  const key = $("shareBox").dataset.key = `${Date.now()} ${price} ${tall}`;
   shareFiles.forEach((f) => URL.revokeObjectURL(f.url));
   shareFiles = []; shareAt = 0;
   $("sharePriceBox").hidden = !many;
   $("shareTitle").textContent = many ? "Ảnh tổng hợp" : "Ảnh chia sẻ";
   $("shareImg").removeAttribute("src");
+  $("shareImg").height = tall ? TALL : 1080;
+  $("shareImg").classList.toggle("share__img--tall", tall);
   $("shareSend").hidden = $("shareSave").hidden = $("shareStep").hidden = true;
   $("shareNote").textContent = "Đang tạo ảnh…";
   if (!$("shareBox").open) $("shareBox").showModal();
   try {
     for (const [i, list] of pages.entries()) {
-      const blob = await (many ? shareSheet(list, price) : shareImage(list[0]));
+      const blob = await (many ? shareSheet(list, price, tall) : shareImage(list[0], tall));
       if ($("shareBox").dataset.key !== key || !$("shareBox").open) return; // khách đã đóng hoặc đổi biển
-      const name = pages.length > 1 ? `bien-so-dep-${i + 1}.jpg` : many ? `${list.length}-bien-so-dep.jpg` : `bien-so-${list[0].plate.replace(/[^0-9A-Z]/gi, "-")}.jpg`;
+      const name = `${pages.length > 1 ? `bien-so-dep-${i + 1}` : many ? `${list.length}-bien-so-dep` : `bien-so-${list[0].plate.replace(/[^0-9A-Z]/gi, "-")}`}${tall ? "-doc" : ""}.jpg`;
       shareFiles.push({
         file: new File([blob], name, { type: "image/jpeg" }), url: URL.createObjectURL(blob),
         alt: many ? `Các biển ${list.map((p) => p.plate).join(", ")}, biensodeptienphong.com` : `Biển ${list[0].plate}, ${list[0].beauty}, ${list[0].region}, biensodeptienphong.com`,
@@ -331,7 +346,7 @@ async function openShare(plates) {
     $("shareNote").textContent = [
       n > 1 && `${count} biển chia thành ${n} ảnh.`,
       all.length > n && `Còn ${sharing.length - count} biển chưa vào ảnh, bạn lọc hẹp lại để tạo tiếp.`,
-      $("shareSend").hidden ? "Tải ảnh về rồi đăng lên Facebook, Zalo." : "Chia sẻ thẳng lên Facebook, Zalo hoặc nhấn giữ ảnh để lưu.",
+      $("shareSend").hidden ? `Tải ảnh về rồi đăng lên ${tall ? "TikTok, Story, Reels" : "Facebook, Zalo"}.` : `Chia sẻ thẳng lên ${tall ? "TikTok, Story, Reels" : "Facebook, Zalo"} hoặc nhấn giữ ảnh để lưu.`,
     ].filter(Boolean).join(" ");
   } catch (err) {
     console.error(err);
@@ -418,6 +433,7 @@ function renderFresh() {
 /* ====== TRANG THEO LOẠI BIỂN, TỈNH THÀNH ====== */
 // <body data-scope="beauty:Tứ quý">: danh sách của trang chỉ gồm các biển thuộc nhóm đó
 const [scopeGroup, scopeValue] = (document.body.dataset.scope || ":").split(":");
+const scopeName = scopeGroup === "tail" ? `đuôi ${scopeValue}` : scopeValue; // "tail:88" là các biển có hai số cuối 88
 let POOL = []; // các biển được hiện trong danh sách; ở trang chủ là cả kho
 
 function renderStage(p) {
@@ -1067,7 +1083,7 @@ async function load() {
     if (!DATA.length) throw new Error("Google Sheet không có biển hợp lệ");
     markFresh(await days);
     renderFresh();
-    POOL = scopeGroup ? DATA.filter((p) => GROUPS[scopeGroup].test(p, new Set([scopeValue]))) : DATA;
+    POOL = !scopeGroup ? DATA : DATA.filter((p) => (scopeGroup === "tail" ? p.digits.endsWith(scopeValue) : GROUPS[scopeGroup].test(p, new Set([scopeValue]))));
     if (list) readURL();
     renderScope();
     renderDecodedStock();
@@ -1118,7 +1134,7 @@ document.addEventListener("click", (e) => {
   else if (view) { if ($("savedBox").open) $("savedBox").close(); openPlate(view.dataset.view); }
   else if (e.target.closest("[data-reset]")) { clearAll(); apply(); }
   else if (e.target.closest("[data-reload]")) load();
-  else if (e.target.closest("[data-request]")) goLead([scopeValue, $("q").value.trim(), ...Object.keys(GROUPS).flatMap((g) => [...picked[g]].map((v) => labelOf(g, v)))].filter(Boolean).join(", ").slice(0, 60));
+  else if (e.target.closest("[data-request]")) goLead([scopeName, $("q").value.trim(), ...Object.keys(GROUPS).flatMap((g) => [...picked[g]].map((v) => labelOf(g, v)))].filter(Boolean).join(", ").slice(0, 60));
 });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-opt],[data-find],[data-quick]");
@@ -1200,7 +1216,7 @@ $("savedCopy").addEventListener("click", () => copySet(savedPlates()));
 $("savedImage").addEventListener("click", () => openShare(savedPlates()));
 $("savedClear").addEventListener("click", clearSaved);
 $("freshAll")?.addEventListener("click", () => { clearAll(); $("sort").value = "moi"; apply(); showResults(); });
-$("sharePrice").addEventListener("change", () => openShare(sharing));
+for (const id of ["sharePrice", "shareWide", "shareTall"]) $(id).addEventListener("change", () => openShare(sharing));
 $("shareSave").addEventListener("click", saveSheets);
 $("sharePrev").addEventListener("click", () => showSheet(shareAt - 1));
 $("shareNext").addEventListener("click", () => showSheet(shareAt + 1));
