@@ -163,24 +163,6 @@ function similarTo(p, list, min = 3, max = 4) {
     .sort((a, b) => b[0] - a[0]).slice(0, max).map(([, x]) => x);
 }
 
-/* ====== BIỂN CẶP ĐÔI ====== */
-// Các biển trùng cả năm số (khác tỉnh, sê ri hoặc loại xe), rồi các biển liền số cùng sê ri.
-// Trả về [{ kind, list }], kind là một khoá trong PAIR_KINDS; cặp giá cao đứng trước, cặp có biển vàng đứng sau.
-const PAIR_KINDS = { "hai-loai": "Ô tô và xe máy", "o-to": "Cùng là ô tô", "xe-may": "Cùng là xe máy", "lien-so": "Liền số" };
-function pairsOf(stock) {
-  const same = new Map();
-  for (const p of stock) same.set(p.digits, [...(same.get(p.digits) || []), p]);
-  const isMoto = (p) => p.vehicle === "Xe máy";
-  const top = (x) => Math.max(...x.list.map((p) => p.price));
-  const gold = (x) => x.list.some((p) => p.vehicle === "Biển vàng");
-  const byPrice = (a, b) => gold(a) - gold(b) || top(b) - top(a);
-  const twins = [...same.values()].filter((list) => list.length > 1)
-    .map((list) => ({ kind: list.every(isMoto) ? "xe-may" : list.some(isMoto) ? "hai-loai" : "o-to", list: [...list].sort((a, b) => b.price - a.price) }));
-  const next = stock.map((p) => [p, stock.find((x) => x.head === p.head && Number(x.digits) === Number(p.digits) + 1)])
-    .filter(([, x]) => x).map((list) => ({ kind: "lien-so", list }));
-  return [...twins.sort(byPrice), ...next.sort(byPrice)];
-}
-
 /* ====== HÌNH BIỂN SỐ ====== */
 function plateHTML(p) {
   return p.vehicle === "Xe máy"
@@ -228,4 +210,4 @@ function roundRect(g, x, y, w, h, r) { // ctx.roundRect chưa có trên iOS cũ
   g.closePath();
 }
 
-if (typeof module !== "undefined") module.exports = { SHEET_URL, esc, readStock, plateSlug, slugPlate, priceText, similarTo, pairsOf, BEAUTY, KINDS, KIND_NAMES, plateHTML, bikeHTML, carHTML, meanHTML, meaningsOf, drawPlate, roundRect };
+if (typeof module !== "undefined") module.exports = { SHEET_URL, esc, readStock, plateSlug, slugPlate, priceText, similarTo, BEAUTY, KINDS, KIND_NAMES, plateHTML, bikeHTML, carHTML, meanHTML, meaningsOf, drawPlate, roundRect };

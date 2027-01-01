@@ -13,7 +13,6 @@ const DECODE = { slug: "dich-bien-so", name: "Dịch biển số", group: TOOLS 
 const FATE = { slug: "bien-so-hop-menh", name: "Biển số hợp mệnh", group: TOOLS };
 const FINE = { slug: "tra-cuu-phat-nguoi", name: "Tra cứu phạt nguội", group: TOOLS };
 const BIRTH = { slug: "bien-so-nam-sinh", name: "Biển năm sinh", group: "Dạng biển" }; // trang có ô nhập năm
-const PAIR = { slug: "bien-so-cap-doi", name: "Biển cặp đôi", group: "Dạng biển" }; // trang liệt kê theo cặp
 const ALL = { slug: "danh-sach-bien", name: "Tất cả biển trong kho", group: "Loại xe" };
 const BLOG = { slug: "kinh-nghiem", name: "Kinh nghiệm chọn biển" };
 export const SITE_URL = SITE;
@@ -23,7 +22,7 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g
 const NEWS = "Kinh nghiệm";
 const TAIL = "Đuôi số"; // danh sách dài nên để cuối
 const groups = [...new Set([...PAGES.map((p) => p.group).filter((g) => g !== TAIL), TOOLS, NEWS, TAIL])];
-const footerLinks = [...PAGES, BIRTH, PAIR, ALL, DECODE, FATE, FINE, ...GUIDES.slice(0, 5).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
+const footerLinks = [...PAGES, BIRTH, ALL, DECODE, FATE, FINE, ...GUIDES.slice(0, 5).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
 const links = groups.map((g) => `
     <div><b>${g}</b>${footerLinks.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`).join("");
 
@@ -38,7 +37,7 @@ let home = readFileSync(new URL("index.html", root), "utf8");
 home = home.replace(/<!-- links -->[\s\S]*?<!-- \/links -->/, `<!-- links -->${links}\n    <!-- /links -->`);
 home = home.replace(/<!-- posts -->[\s\S]*?<!-- \/posts -->/, `<!-- posts -->\n${[GUIDES[0], ...DAILY, ...GUIDES.slice(1)].slice(0, 3).map((a) => `        ${post(a)}`).join("\n")}\n        <!-- /posts -->`);
 // Bảng "Loại biển" ở đầu trang và danh sách trong menu
-const byGroup = (g) => `<div><b>${g}</b>${[...PAGES, BIRTH, PAIR].filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`;
+const byGroup = (g) => `<div><b>${g}</b>${[...PAGES, BIRTH].filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`;
 const kinds = [...new Set(PAGES.map((p) => p.group))].map(byGroup).join("");
 const columns = [["Dạng biển"], ["Ý nghĩa số"], ["Loại xe", "Tỉnh thành"], [TAIL]].map((c) => (c.length > 1 ? `<div>${c.map(byGroup).join("")}</div>` : byGroup(c[0]))).join("");
 home = home.replace(/<!-- kinds -->[\s\S]*?<!-- \/kinds -->/, `<!-- kinds -->${columns}<!-- /kinds -->`);
@@ -107,7 +106,7 @@ const here = (html, slug, parent) => {
 export const crumb = (name, parent) => `<nav class="crumb" aria-label="Đường dẫn"><a href="./">Trang chủ</a> <span aria-hidden="true">›</span> ${parent ? `<a href="${parent.slug}">${parent.name}</a> <span aria-hidden="true">›</span> ` : ""}<span aria-current="page">${name}</span></nav>`;
 
 // Bài viết nên đọc thêm ở mỗi nhóm trang
-const SHAPES = [...PAGES.filter((p) => ["Dạng biển", "Ý nghĩa số"].includes(p.group)), BIRTH, PAIR];
+const SHAPES = [...PAGES.filter((p) => ["Dạng biển", "Ý nghĩa số"].includes(p.group)), BIRTH];
 const READ = { "Dạng biển": "cac-dang-bien-so-dep", "Ý nghĩa số": "cac-dang-bien-so-dep", "Loại xe": "chon-bien-so-theo-ngan-sach", "Tỉnh thành": "ky-hieu-bien-so-34-tinh-thanh", "Đuôi số": "cac-dang-bien-so-dep" };
 for (const p of PAGES) {
   const related = [...PAGES.filter((x) => x !== p && x.group === p.group), ...PAGES.filter((x) => x.group !== p.group)].slice(0, 6);
@@ -252,41 +251,6 @@ page({
     <div class="wrap related">
       <h2>Xem thêm</h2>
       <div><a href="${FATE.slug}">${FATE.name}</a><a href="${DECODE.slug}">${DECODE.name}</a>${SHAPES.filter((x) => x !== BIRTH).map((x) => `<a href="${x.slug}">${x.name}</a>`).join("")}</div>
-    </div>
-  </section>`,
-});
-
-/* ====== BIỂN CẶP ĐÔI ====== */
-page({
-  slug: PAIR.slug, name: PAIR.name, skip: "cap",
-  title: "Biển số cặp đôi: hai xe trùng số, liền số | Tiên Phong",
-  desc: "Các cặp biển số trùng cả năm số hoặc liền số đang có tại Tiên Phong, cho hai ô tô hoặc ô tô và xe máy. Xem giá từng biển và giá cả cặp.",
-  main: `  <section class="lead-in lead-in--slim" id="cap">
-    <div class="wrap">
-      ${crumb(PAIR.name)}
-      <h1>Biển số cặp đôi</h1>
-      <p>Hai xe trong nhà mang cùng năm số, hoặc hai số liền nhau. <span id="pairStat" role="status"></span></p>
-      <div class="chips years" id="pairKinds" role="group" aria-label="Chọn kiểu cặp"></div>
-    </div>
-  </section>
-
-  <section class="set">
-    <div class="wrap">
-      <div class="pairs" id="pairList"></div>
-      <button class="btn btn--line more" id="pairMore" type="button" hidden></button>
-    </div>
-  </section>
-
-  <section class="prose">
-    <div class="wrap prose__in">
-      <article><h2>Thế nào là biển cặp đôi?</h2><p>Là hai biển có năm số giống hệt nhau, chỉ khác mã tỉnh, sê ri hoặc loại xe, ví dụ 99B-686.98 và 30D-686.98. Trong mỗi sê ri, một dãy năm số chỉ có một biển, nên muốn có đôi phải ghép từ hai sê ri khác nhau.</p><p>Trang này có thêm các cặp liền số, như đuôi 98 và 99 trong cùng một sê ri.</p></article>
-      <article><h2>Ai hợp với biển cặp đôi?</h2><p>Vợ chồng mỗi người một xe, gia đình có cả ô tô và xe máy, hai anh em, hoặc cửa hàng muốn các xe dễ nhận ra. Cùng một con số thì cả nhà chỉ cần nhớ một lần.</p></article>
-      <article><h2>Nên chọn trùng số hay liền số?</h2><p>Trùng số tạo cảm giác thành đôi rõ nhất. Liền số hợp khi bạn muốn cả hai biển cùng một sê ri, chỉ hơn kém nhau một đơn vị.</p></article>
-      <article><h2>Mua cả cặp thế nào?</h2><p>Bấm Zalo ngay dưới cặp bạn thích, tin nhắn có sẵn cả hai biển. Mỗi biển là một hồ sơ riêng, chúng tôi xác nhận tình trạng từng biển và hướng dẫn thủ tục theo trường hợp của bạn. Giá cả cặp trên trang là tổng giá từng biển.</p></article>
-    </div>
-    <div class="wrap related">
-      <h2>Xem thêm</h2>
-      <div><a href="${FATE.slug}">${FATE.name}</a>${SHAPES.filter((x) => x !== PAIR).map((x) => `<a href="${x.slug}">${x.name}</a>`).join("")}</div>
     </div>
   </section>`,
 });
@@ -537,7 +501,7 @@ page({
   main: lost("Tìm biển thay thế", "Biển bạn tìm có thể đã được gỡ khỏi kho. Bạn xem cả kho hoặc nhắn Zalo để chúng tôi tìm giúp."),
 });
 
-const urls = ["", ...PAGES.map((p) => p.slug), BIRTH.slug, PAIR.slug, DECODE.slug, FATE.slug, FINE.slug, BLOG.slug, ...ARTICLES.map((a) => a.slug)];
+const urls = ["", ...PAGES.map((p) => p.slug), BIRTH.slug, DECODE.slug, FATE.slug, FINE.slug, BLOG.slug, ...ARTICLES.map((a) => a.slug)];
 writeFileSync(new URL("sitemap.xml", root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(new URL("robots.txt", root), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\nSitemap: ${SITE}sitemap-bien.xml\n`);
 console.log(`Đã tạo ${urls.length - 1} trang, sitemap.xml và robots.txt`);

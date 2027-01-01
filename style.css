@@ -164,21 +164,6 @@ button.car__plate::before{content:"";position:absolute;inset:-14px -8px}
 .picks .plate{font-size:min(25px,15.5cqw)}
 .picks b{font:700 16px/1.3 var(--head);color:var(--ink)}
 .picks small{min-height:20px;font-size:14px;color:var(--muted)}
-.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
-.pair{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto 1fr;align-items:baseline;gap:0 12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#2b241d,#191614 62%)}
-.pair h3{font-size:19px;color:var(--ink)}
-.pair small{font-size:14px;color:var(--muted)}
-.pair__plates,.pair p,.pair__btns{grid-column:1/-1}
-.pair__plates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.pair__plates button{container-type:inline-size;display:grid;justify-items:center;align-content:space-evenly;gap:8px;min-height:88px;padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--gold-hi);font-size:15px;font-weight:600;cursor:pointer}
-.pair__plates button:hover{border-color:var(--gold)}
-.pair__plates .plate{font-size:min(25px,16cqw)}
-.pair__plates .plate--moto{font-size:20px}
-.pair p{font-size:15px;color:var(--soft)}
-.pair p b{color:var(--gold-hi)}
-.pair__btns{align-self:end;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;padding-top:12px}
-.pair__btns>*{display:grid;place-items:center;min-height:44px;padding:0 14px;border:1px solid #665742;border-radius:10px;background:none;color:var(--gold-hi);font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
-.pair__btns a{border-color:var(--zalo);background:var(--zalo);color:#fff}
 #setAlt{margin-top:36px}
 .set h2+.list{margin-top:16px}
 .tile .car{position:absolute;right:-1%;top:6px;width:44%;transition:transform .35s}
@@ -566,9 +551,6 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
   .picks a{min-height:106px;padding:10px 4px}
   .picks [data-show]{height:30px;margin-bottom:4px}
   .picks b{font-size:15px}
-  .pairs{grid-template-columns:minmax(0,1fr)}
-  .pair{padding:14px 12px}
-  .pair__btns>*{padding:0 10px}
   .tile--pic{height:150px}
   .tile .car{width:74%;right:13%;top:8px}
   .tile--pic:not(.tile--moto)::after{content:"";position:absolute;inset:58% 0 0;background:linear-gradient(transparent,#14110f 40%)}

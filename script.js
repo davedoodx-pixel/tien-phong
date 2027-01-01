@@ -99,7 +99,6 @@ function renderSaved() {
   if (list.length) setZalo($("savedZalo"), savedMessage(list));
   renderSet();
   renderBulk();
-  document.querySelectorAll("[data-pair-save]").forEach((b) => (b.textContent = b.dataset.pairSave.split(",").every((s) => saved.includes(s)) ? "Đã lưu" : "Lưu cả cặp"));
 }
 
 // Lưu hoặc bỏ lưu nhiều biển một lúc; trả về số biển vừa đổi
@@ -760,51 +759,6 @@ if (lostPlate) {
   setZalo($("altZalo"), `Mình đang tìm biển ${lostPlate} hoặc biển tương tự. Nhờ Tiên Phong tìm giúp ạ.`);
 }
 
-/* ====== BIỂN CẶP ĐÔI ====== */
-const PAIRS_SIZE = 18;
-let pairKind = "", pairMore = PAIRS_SIZE;
-function renderPairs() {
-  if (!$("pairList") || !DATA.length) return;
-  const all = pairsOf(DATA), list = all.filter((x) => !pairKind || x.kind === pairKind);
-  const twins = all.filter((x) => x.kind !== "lien-so").length;
-  $("pairStat").textContent = all.length ? `Kho đang có ${twins} nhóm biển trùng cả năm số và ${all.length - twins} cặp liền số.` : "Hiện kho chưa có cặp biển nào. Bạn nhắn Zalo để chúng tôi tìm giúp.";
-  $("pairKinds").innerHTML = [["", "Tất cả", all.length], ...Object.entries(PAIR_KINDS).map(([k, t]) => [k, t, all.filter((x) => x.kind === k).length])]
-    .filter(([, , n]) => n).map(([k, t, n]) => `<button type="button" data-pair="${k}" aria-pressed="${k === pairKind}">${t}<small>${n}</small></button>`).join("");
-  $("pairList").innerHTML = list.slice(0, pairMore).map(({ kind, list: l }) => {
-    const ids = esc(l.map((p) => p.plate).join(",")), msg = savedMessage(l), name = kind === "lien-so" ? l.map((p) => p.serial).join(" và ") : l[0].serial;
-    const total = l.every((p) => p.price) ? `Cả ${l.length} biển: <b>${esc(priceText({ price: l.reduce((a, p) => a + p.price, 0) }))}</b>` : `${l.length} biển`;
-    return `<article class="pair">
-      <h3>${esc(name)}</h3><small>${PAIR_KINDS[kind]}</small>
-      <div class="pair__plates">${l.map((p) => `<button type="button" data-view="${esc(p.plate)}" aria-label="Xem chi tiết biển ${esc(p.plate)}">${plateHTML(p)}<span>${esc(priceText(p))}</span></button>`).join("")}</div>
-      <p>${total}</p>
-      <div class="pair__btns"><a href="${esc(zaloLink(msg))}" data-msg="${esc(msg)}" target="_blank" rel="noopener" aria-label="Hỏi các biển ${ids} qua Zalo">Zalo</a><button type="button" data-pair-save="${ids}">${l.every((p) => saved.includes(p.plate)) ? "Đã lưu" : "Lưu cả cặp"}</button><button type="button" data-pair-image="${ids}">Tạo ảnh</button></div>
-    </article>`;
-  }).join("");
-  $("pairMore").hidden = list.length <= pairMore;
-  $("pairMore").textContent = `Xem thêm ${Math.min(PAIRS_SIZE, list.length - pairMore)} cặp`;
-}
-if ($("pairList")) {
-  const first = new URLSearchParams(location.search).get("loai");
-  if (first in PAIR_KINDS) pairKind = first;
-  $("pairKinds").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-pair]");
-    if (!b) return;
-    pairKind = b.dataset.pair; pairMore = PAIRS_SIZE;
-    history.replaceState(null, "", location.pathname + (pairKind ? `?loai=${pairKind}` : ""));
-    renderPairs();
-    $("pairKinds").querySelector(`[data-pair="${pairKind}"]`).focus({ preventScroll: true });
-  });
-  $("pairMore").addEventListener("click", () => { pairMore += PAIRS_SIZE; renderPairs(); });
-  $("pairList").addEventListener("click", (e) => {
-    const save = e.target.closest("[data-pair-save]"), image = e.target.closest("[data-pair-image]");
-    if (image) openShare(image.dataset.pairImage.split(",").map((s) => DATA.find((p) => p.plate === s)), "anh");
-    if (!save) return;
-    const plates = save.dataset.pairSave.split(","), on = plates.some((s) => !readSaved().includes(s));
-    saveMany(plates, on);
-    toast(on ? `Đã lưu ${plates.length} biển. Bấm hình trái tim ở đầu trang để xem lại.` : `Đã bỏ lưu ${plates.length} biển.`);
-  });
-}
-
 /* ====== TRA CỨU PHẠT NGUỘI ====== */
 // Cổng của Cục CSGT chỉ trả kết quả sau khi chủ xe xác thực qua VNeTraffic, nên trang này
 // chỉ chuẩn bị biển số đúng dạng và dẫn tới kênh chính thức. Biển số không gửi đi đâu.
@@ -889,15 +843,15 @@ function renderPicks() {
   const used = new Set();
   const cars = DATA.filter((p) => p.vehicle === "Ô tô").sort((a, b) => b.price - a.price);
   document.querySelectorAll("[data-pick]").forEach((a) => {
-    const [g, v] = a.dataset.pick.split(":"), pairs = g === "pair" && pairsOf(DATA);
+    const [g, v] = a.dataset.pick.split(":");
     const fits = (p) => (g === "tail" ? p.digits.endsWith(v) : GROUPS[g].test(p, new Set([v])));
-    const pool = pairs ? pairs.flatMap((x) => x.list) : DATA.filter(fits);
+    const pool = DATA.filter(fits);
     const star = cars.find((p) => pool.includes(p) && !used.has(p.plate)) || pool[0];
     a.hidden = !star;
     if (!star) return;
     used.add(star.plate);
     a.querySelector("[data-show]").innerHTML = plateHTML(star);
-    a.querySelector("small").textContent = pairs ? `${pairs.length} cặp` : `${pool.length} biển`;
+    a.querySelector("small").textContent = `${pool.length} biển`;
   });
 }
 
@@ -1309,7 +1263,6 @@ async function load() {
     renderYears();
     renderPlatePage();
     renderLost();
-    renderPairs();
     renderShow();
     renderMotoTile();
     renderPicks();
@@ -1327,7 +1280,6 @@ async function load() {
   } catch (err) {
     console.error(err);
     if (lostPlate) $("altNote").textContent = "Chưa kiểm tra được kho. Bạn tải lại trang hoặc nhắn Zalo giúp chúng tôi nhé.";
-    if ($("pairStat")) $("pairStat").textContent = "Chưa tải được kho biển. Bạn tải lại trang hoặc nhắn Zalo giúp chúng tôi nhé.";
     if ($("setNote")) $("setNote").textContent = "Chưa tải được kho biển. Bạn tải lại trang hoặc nhắn Zalo giúp chúng tôi nhé.";
     if (!list) return;
     list.innerHTML = "";
