@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20270102k" />
+  <link rel="stylesheet" href="style.css?v=20270103c" />
 
   <script type="application/ld+json">
   {
@@ -102,7 +102,7 @@
       <div class="hero__find">
         <form class="search" id="heroForm" role="search">
           <label class="sr" for="heroQ">Nhập số cần tìm</label>
-          <input id="heroQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Ví dụ: 888 hoặc 99A" />
+          <input id="heroQ" type="search" aria-controls="filters" autocomplete="off" enterkeyhint="search" placeholder="Ví dụ: 888 hoặc 99A" />
           <button class="btn btn--gold" type="submit">Tìm biển</button>
         </form>
         <p class="hero__try">Tìm nhanh:
@@ -179,7 +179,7 @@
             <input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-controls="filters" placeholder="Ví dụ: 888" />
             <button class="tools__clear" id="qClear" type="button" aria-label="Xoá số đang tìm" hidden>×</button>
           </form>
-          <button class="btn btn--line tools__open" id="filtersOpen" type="button" aria-expanded="false" aria-controls="filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h3m5 0h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg><span id="filtersText">Bộ lọc</span></button>
+          <button class="btn btn--line tools__open" id="filtersOpen" type="button" aria-expanded="false" aria-controls="filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h3m5 0h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg><span id="filtersText">Bộ lọc</span><span class="tools__x">Đóng</span></button>
         </div>
         <div class="filters" id="filters" role="group" aria-label="Bộ lọc" hidden>
           <div class="filters__in">
@@ -505,8 +505,8 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="y-nghia.js?v=20270102k"></script>
-<script src="kho.js?v=20270102k"></script>
-<script src="script.js?v=20270102k"></script>
+<script src="y-nghia.js?v=20270103c"></script>
+<script src="kho.js?v=20270103c"></script>
+<script src="script.js?v=20270103c"></script>
 </body>
 </html>

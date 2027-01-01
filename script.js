@@ -1068,12 +1068,26 @@ function openFinder(focusQ) {
   if (focusQ) $("q").focus({ preventScroll: true });
 }
 
+// Mở bảng lọc từ ô tìm lớn ở đầu trang chủ. Đóng lại mà chưa tìm hay chọn gì thì về đúng chỗ cũ.
+const chosen = () => JSON.stringify([$("q").value.trim(), ...Object.values(picked).map((s) => [...s])]);
+let cameFrom = null;
+function openFromHero() {
+  const typed = $("heroQ").value.trim();
+  const from = scrollY;
+  if (typed) { $("q").value = typed; $("heroQ").value = ""; apply(); }
+  openFinder(true);
+  cameFrom = { y: from, was: chosen() };
+}
+
 function closeFinder() {
   if (!$("filters") || $("filters").hidden) return;
+  const back = cameFrom;
+  cameFrom = null;
   $("filters").hidden = true;
   $("loc").classList.remove("open");
   root.classList.remove("finding");
   $("filtersOpen").setAttribute("aria-expanded", false);
+  if (back && back.was === chosen()) { setBar(false); scrollTo({ top: back.y, behavior: "instant" }); }
 }
 
 function showResults() {
@@ -1384,8 +1398,11 @@ document.addEventListener("click", (e) => {
 });
 $("heroForm")?.addEventListener("submit", (e) => {
   e.preventDefault();
-  find($("heroQ").value.trim());
+  const typed = $("heroQ").value.trim();
+  if (typed) find(typed);
+  else openFromHero();
 });
+$("heroQ")?.addEventListener("click", openFromHero);
 if ($("list")) {
   $("searchForm").addEventListener("submit", (e) => { e.preventDefault(); apply(); showResults(); });
   $("q").addEventListener("input", () => {
@@ -1404,11 +1421,12 @@ if ($("list")) {
   // Bấm vào lớp nền mờ hoặc chỗ khác trên trang
   document.addEventListener("pointerdown", (e) => { if (e.target === $("loc") || !$("loc").contains(e.target)) closeFinder(); });
   $("loc").addEventListener("focusout", (e) => { if (e.relatedTarget && !$("loc").contains(e.relatedTarget)) closeFinder(); });
-  $("loc").addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || $("filters").hidden) return;
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || $("filters").hidden || document.querySelector("dialog[open]")) return;
     e.preventDefault();
+    const hero = cameFrom?.was === chosen();
     closeFinder();
-    $("filtersOpen").focus({ preventScroll: true });
+    $(hero ? "heroQ" : "filtersOpen").focus({ preventScroll: true });
   });
 }
 

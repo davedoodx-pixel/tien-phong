@@ -236,6 +236,10 @@ button.car__plate::before{content:"";position:absolute;inset:-14px -8px}
 .tools__open{gap:9px;min-height:48px;background:var(--bg)}
 .tools__open svg,.dock svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tools__open svg{width:21px;height:21px}
+.tools__open{position:relative}
+.tools__x{position:absolute;inset:0;display:grid;place-items:center;visibility:hidden}
+.tools__open[aria-expanded=true]>:not(.tools__x){visibility:hidden}
+.tools__open[aria-expanded=true] .tools__x{visibility:visible}
 .tools__tip{margin-top:18px;font-size:14px;color:var(--muted)}
 .tools__tip b{color:var(--gold-hi)}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
