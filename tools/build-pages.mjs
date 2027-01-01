@@ -12,6 +12,7 @@ const TOOLS = "Tiện ích";
 const DECODE = { slug: "dich-bien-so", name: "Dịch biển số", group: TOOLS };
 const FATE = { slug: "bien-so-hop-menh", name: "Biển số hợp mệnh", group: TOOLS };
 const FINE = { slug: "tra-cuu-phat-nguoi", name: "Tra cứu phạt nguội", group: TOOLS };
+const BIRTH = { slug: "bien-so-nam-sinh", name: "Biển năm sinh", group: "Dạng biển" }; // trang có ô nhập năm
 const ALL = { slug: "danh-sach-bien", name: "Tất cả biển trong kho", group: "Loại xe" };
 const BLOG = { slug: "kinh-nghiem", name: "Kinh nghiệm chọn biển" };
 export const SITE_URL = SITE;
@@ -21,7 +22,7 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g
 const NEWS = "Kinh nghiệm";
 const TAIL = "Đuôi số"; // danh sách dài nên để cuối
 const groups = [...new Set([...PAGES.map((p) => p.group).filter((g) => g !== TAIL), TOOLS, NEWS, TAIL])];
-const footerLinks = [...PAGES, ALL, DECODE, FATE, FINE, ...GUIDES.slice(0, 5).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
+const footerLinks = [...PAGES, BIRTH, ALL, DECODE, FATE, FINE, ...GUIDES.slice(0, 5).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
 const links = groups.map((g) => `
     <div><b>${g}</b>${footerLinks.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`).join("");
 
@@ -36,9 +37,10 @@ let home = readFileSync(new URL("index.html", root), "utf8");
 home = home.replace(/<!-- links -->[\s\S]*?<!-- \/links -->/, `<!-- links -->${links}\n    <!-- /links -->`);
 home = home.replace(/<!-- posts -->[\s\S]*?<!-- \/posts -->/, `<!-- posts -->\n${[GUIDES[0], ...DAILY, ...GUIDES.slice(1)].slice(0, 3).map((a) => `        ${post(a)}`).join("\n")}\n        <!-- /posts -->`);
 // Bảng "Loại biển" ở đầu trang và danh sách trong menu
-const byGroup = (g) => `<div><b>${g}</b>${PAGES.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`;
+const byGroup = (g) => `<div><b>${g}</b>${[...PAGES, BIRTH].filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`;
 const kinds = [...new Set(PAGES.map((p) => p.group))].map(byGroup).join("");
-home = home.replace(/<!-- kinds -->[\s\S]*?<!-- \/kinds -->/, `<!-- kinds -->${kinds}<!-- /kinds -->`);
+const columns = [["Dạng biển"], ["Ý nghĩa số"], ["Loại xe", "Tỉnh thành"], [TAIL]].map((c) => (c.length > 1 ? `<div>${c.map(byGroup).join("")}</div>` : byGroup(c[0]))).join("");
+home = home.replace(/<!-- kinds -->[\s\S]*?<!-- \/kinds -->/, `<!-- kinds -->${columns}<!-- /kinds -->`);
 home = home.replace(/<!-- menu -->[\s\S]*?<!-- \/menu -->/, `<!-- menu -->${kinds}<div><b>Bài viết</b>${GUIDES.map((a) => `<a href="${a.slug}">${a.name}</a>`).join("")}</div><!-- /menu -->`);
 writeFileSync(new URL("index.html", root), home);
 
@@ -104,7 +106,8 @@ const here = (html, slug, parent) => {
 export const crumb = (name, parent) => `<nav class="crumb" aria-label="Đường dẫn"><a href="./">Trang chủ</a> <span aria-hidden="true">›</span> ${parent ? `<a href="${parent.slug}">${parent.name}</a> <span aria-hidden="true">›</span> ` : ""}<span aria-current="page">${name}</span></nav>`;
 
 // Bài viết nên đọc thêm ở mỗi nhóm trang
-const READ = { "Dạng biển": "cac-dang-bien-so-dep", "Loại xe": "chon-bien-so-theo-ngan-sach", "Tỉnh thành": "ky-hieu-bien-so-34-tinh-thanh", "Đuôi số": "cac-dang-bien-so-dep" };
+const SHAPES = [...PAGES.filter((p) => ["Dạng biển", "Ý nghĩa số"].includes(p.group)), BIRTH];
+const READ = { "Dạng biển": "cac-dang-bien-so-dep", "Ý nghĩa số": "cac-dang-bien-so-dep", "Loại xe": "chon-bien-so-theo-ngan-sach", "Tỉnh thành": "ky-hieu-bien-so-34-tinh-thanh", "Đuôi số": "cac-dang-bien-so-dep" };
 for (const p of PAGES) {
   const related = [...PAGES.filter((x) => x !== p && x.group === p.group), ...PAGES.filter((x) => x.group !== p.group)].slice(0, 6);
   page({
@@ -116,7 +119,7 @@ for (const p of PAGES) {
         <h1>${p.h1}</h1>
         <p>${p.lead}</p>
         <p class="lead-in__stat" id="scopeStat" role="status"></p>
-        <p class="chips">${p.chips.map(([t, q]) => `<button type="button" data-find="${q}">${t}</button>`).join("")}</p>
+        <p class="chips">${(p.subs || []).map(([t, k], i) => `<button type="button" data-sub="${k}" aria-pressed="${!i}">${t}</button>`).join("")}${p.chips.map(([t, q]) => `<button type="button" data-find="${q}">${t}</button>`).join("")}</p>
       </div>
       <button class="stage" id="stage" type="button" aria-label="Xem biển minh hoạ"></button>
     </div>
@@ -200,7 +203,54 @@ page({
     </div>
     <div class="wrap related">
       <h2>Xem theo dạng biển</h2>
-      <div>${PAGES.filter((p) => p.group === "Dạng biển").map((x) => `<a href="${x.slug}">${x.name}</a>`).join("")}</div>
+      <div>${SHAPES.map((x) => `<a href="${x.slug}">${x.name}</a>`).join("")}</div>
+    </div>
+  </section>`,
+});
+
+/* ====== BIỂN THEO NĂM SINH ====== */
+page({
+  slug: BIRTH.slug, name: BIRTH.name, skip: "nam",
+  title: "Biển số theo năm sinh: tìm biển 1988, 1995, 1999 | Tiên Phong",
+  desc: "Nhập năm sinh để tìm biển số có đủ bốn số của năm hoặc đuôi hai số cuối, như 1989 và 89. Xem giá và biển đang có trong kho.",
+  main: `  <section class="lead-in" id="nam">
+    <div class="wrap lead-in__in">
+      <div>
+        ${crumb(BIRTH.name)}
+        <h1>Tìm biển số theo năm sinh</h1>
+        <p>Nhập năm sinh của bạn, của con hoặc năm cưới. Trang tìm biển có đủ bốn số của năm, rồi đến biển có hai số cuối trùng.</p>
+        <form class="search" id="namForm">
+          <label class="sr" for="namQ">Năm sinh</label>
+          <input id="namQ" name="nam" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go" maxlength="4" placeholder="Ví dụ: 1995" />
+          <button class="btn btn--gold" type="submit">Tìm biển</button>
+        </form>
+        <p class="lead__error" id="namError" role="alert" hidden>Bạn nhập năm gồm 4 số, ví dụ 1995.</p>
+        <div class="chips years" id="namYears" role="group" aria-label="Năm đang có biển trong kho"></div>
+      </div>
+      <button class="stage" id="stage" type="button" aria-label="Xem biển minh hoạ"></button>
+    </div>
+  </section>
+
+  <section class="decoded" id="namOut" aria-live="polite">
+    <div class="wrap">
+      <h2 id="namTitle">Đang tìm biển năm sinh…</h2>
+      <p class="decoded__note" id="namNote" hidden></p>
+      <div class="decoded__btns" id="namTools" hidden><button class="btn btn--line" id="namImage" type="button">Tạo ảnh</button><button class="btn btn--line" id="namPdf" type="button">Tạo PDF</button></div>
+      <div class="years__list" id="namList"></div>
+      <div class="decoded__btns"><a class="btn btn--zalo" id="namZalo" data-zalo>Nhờ tìm biển theo năm</a></div>
+    </div>
+  </section>
+
+  <section class="prose">
+    <div class="wrap prose__in">
+      <article><h2>Biển năm sinh là gì?</h2><p>Là biển có dãy số trùng với một năm đáng nhớ. Biển năm số nên bốn số của năm thường nằm ở cuối, như 619.89 đọc là 6 và 1989, hoặc 519.95 là 5 và 1995.</p><p>Không chỉ năm sinh của chủ xe: nhiều người chọn năm sinh của con, năm cưới hay năm mở cửa hàng.</p></article>
+      <article><h2>Mỗi năm có bao nhiêu biển?</h2><p>Mỗi sê ri có đúng 10 biển kết thúc bằng đủ bốn số của một năm, từ 0 đến 9 ở vị trí đầu. Nếu chỉ cần hai số cuối, như 95 cho năm 1995, số biển tăng lên 1.000. Vì vậy biển đủ năm khó tìm hơn hẳn, còn đuôi hai số thì bạn được kén thêm.</p></article>
+      <article><h2>Chọn số đứng đầu thế nào?</h2><p>Với biển đủ năm, bạn chỉ còn chọn một số ở đầu. 6 gần với “lộc”, 8 gần với “phát”, 5 gợi “sinh”, 9 là bền lâu. Hãy đọc cả dãy: 819.89 nghe thành “phát, 1989”.</p></article>
+      <article><h2>Nên dùng năm dương hay năm âm?</h2><p>Phần lớn mọi người lấy năm dương lịch ghi trên giấy tờ. Nếu bạn sinh đầu năm dương, trước Tết, tuổi âm có thể là năm trước đó; điều này chỉ cần để ý khi bạn xem thêm <a href="${FATE.slug}">biển hợp mệnh</a>.</p></article>
+    </div>
+    <div class="wrap related">
+      <h2>Xem thêm</h2>
+      <div><a href="${FATE.slug}">${FATE.name}</a><a href="${DECODE.slug}">${DECODE.name}</a>${SHAPES.filter((x) => x !== BIRTH).map((x) => `<a href="${x.slug}">${x.name}</a>`).join("")}</div>
     </div>
   </section>`,
 });
@@ -259,7 +309,7 @@ page({
     </div>
     <div class="wrap related">
       <h2>Xem thêm</h2>
-      <div><a href="${DECODE.slug}">${DECODE.name}</a>${PAGES.filter((p) => p.group === "Dạng biển").map((x) => `<a href="${x.slug}">${x.name}</a>`).join("")}</div>
+      <div><a href="${DECODE.slug}">${DECODE.name}</a>${SHAPES.map((x) => `<a href="${x.slug}">${x.name}</a>`).join("")}</div>
     </div>
   </section>`,
 });
@@ -402,6 +452,7 @@ page({
         <a class="btn btn--zalo" id="setZalo">Hỏi các biển này qua Zalo</a>
         <button class="btn btn--line" id="setCopy" type="button">Sao chép link</button>
         <button class="btn btn--line" id="setImage" type="button">Tạo ảnh</button>
+        <button class="btn btn--line" id="setPdf" type="button">Tạo PDF</button>
         <button class="btn btn--line" id="setSave" type="button">Lưu các biển này</button>
       </div>
       <div class="set__btns" id="setEmpty" hidden><a class="btn btn--gold" href="./#kho">Xem kho biển số</a></div>
@@ -433,7 +484,7 @@ page({
   </section>`,
 });
 
-const urls = ["", ...PAGES.map((p) => p.slug), DECODE.slug, FATE.slug, FINE.slug, BLOG.slug, ...ARTICLES.map((a) => a.slug)];
+const urls = ["", ...PAGES.map((p) => p.slug), BIRTH.slug, DECODE.slug, FATE.slug, FINE.slug, BLOG.slug, ...ARTICLES.map((a) => a.slug)];
 writeFileSync(new URL("sitemap.xml", root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(new URL("robots.txt", root), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\nSitemap: ${SITE}sitemap-bien.xml\n`);
 console.log(`Đã tạo ${urls.length - 1} trang, sitemap.xml và robots.txt`);

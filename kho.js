@@ -77,6 +77,23 @@ function beautyTags(digits) {
   return tags.length ? tags : ["Độc lạ"];
 }
 
+// Kiểu số: khách lọc thêm trong kho và mỗi kiểu có trang riêng. Không ghi trên thẻ biển như BEAUTY.
+const KINDS = {
+  "so-to": /^[6-9]{5}$/, // cả năm số đều từ 6 đến 9
+  "lap-kep": /(\d)(?!\1)(\d)\1\2|(\d)\3(?!\3)(\d)\4/,
+  "lap": /(\d)(?!\1)(\d)\1\2/,
+  "kep": /(\d)\1(?!\1)(\d)\2/,
+  "nam-sinh": /(19[5-9]\d|20[0-2]\d)$/, // bốn số cuối là một năm từ 1950 đến 2029
+  "phat-tai": /83|38/,
+  "ong-dia": /38|78/,
+  "tai-loc": /36|63/,
+  "sinh-loc": /56|58/,
+};
+const KIND_NAMES = {
+  "so-to": "Số to 6, 7, 8, 9", "lap": "Số lặp 6868", "kep": "Số kép 6688", "nam-sinh": "Năm sinh",
+  "phat-tai": "Phát tài 83, 38", "ong-dia": "Ông Địa 38, 78", "tai-loc": "Tài lộc 36, 63", "sinh-loc": "Sinh lộc 56, 58",
+};
+
 // Loại biển: 2 chữ cái = xe máy; chữ H = biển vàng; còn lại (A, B, C, D…) đều là ô tô
 const VEHICLES = ["Ô tô", "Xe máy", "Biển vàng"];
 function vehicleOf(head) {
@@ -193,4 +210,4 @@ function roundRect(g, x, y, w, h, r) { // ctx.roundRect chưa có trên iOS cũ
   g.closePath();
 }
 
-if (typeof module !== "undefined") module.exports = { SHEET_URL, esc, readStock, plateSlug, slugPlate, priceText, similarTo, BEAUTY, plateHTML, bikeHTML, carHTML, meanHTML, meaningsOf, drawPlate, roundRect };
+if (typeof module !== "undefined") module.exports = { SHEET_URL, esc, readStock, plateSlug, slugPlate, priceText, similarTo, BEAUTY, KINDS, KIND_NAMES, plateHTML, bikeHTML, carHTML, meanHTML, meaningsOf, drawPlate, roundRect };

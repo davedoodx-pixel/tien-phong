@@ -1,10 +1,11 @@
 // Nội dung các trang theo loại biển và tỉnh thành.
 // scope: nhóm lọc cố định của trang, viết như data-quick ở trang chủ.
-// Trang theo hai số cuối nằm ở tools/duoi-so.mjs.
+// Trang theo hai số cuối nằm ở tools/duoi-so.mjs, theo ý nghĩa con số và kiểu lặp ở tools/con-so.mjs.
 // chips: [chữ trên nút, từ khoá tìm trong trang]
+import { KIND_PAGES } from "./con-so.mjs";
 import { TAILS } from "./duoi-so.mjs";
 
-export const PAGES = [
+const LIST = [
   {
     slug: "bien-so-tu-quy", group: "Dạng biển", name: "Biển tứ quý", scope: "beauty:Tứ quý",
     title: "Biển số tứ quý đẹp cho ô tô, xe máy | Tiên Phong",
@@ -48,7 +49,7 @@ export const PAGES = [
     ],
   },
   {
-    slug: "bien-so-loc-phat", group: "Dạng biển", name: "Biển lộc phát 68, 86", scope: "beauty:Lộc phát",
+    slug: "bien-so-loc-phat", group: "Ý nghĩa số", name: "Biển lộc phát 68, 86", scope: "beauty:Lộc phát",
     title: "Biển số lộc phát 68, 86 đẹp | Kho biển Tiên Phong",
     desc: "Kho biển số lộc phát 68 và phát lộc 86 cho ô tô, xe máy, có giá tham khảo. Tìm nhanh đuôi 68, đuôi 86, 6868, 8686.",
     h1: "Biển số lộc phát 68, 86",
@@ -69,7 +70,7 @@ export const PAGES = [
     ],
   },
   {
-    slug: "bien-so-than-tai", group: "Dạng biển", name: "Biển thần tài 39, 79", scope: "beauty:Thần tài",
+    slug: "bien-so-than-tai", group: "Ý nghĩa số", name: "Biển thần tài 39, 79", scope: "beauty:Thần tài",
     title: "Biển số thần tài 39, 79 đẹp | Kho biển Tiên Phong",
     desc: "Biển số thần tài 39 và 79 cho ô tô, xe máy đang có trong kho Tiên Phong. Xem giá, ý nghĩa và hỏi nhanh qua Zalo.",
     h1: "Biển số thần tài 39, 79",
@@ -208,5 +209,10 @@ export const PAGES = [
       ]],
     ],
   },
+  ...KIND_PAGES,
   ...TAILS,
 ];
+
+// Xếp theo nhóm, đúng thứ tự trong menu
+const GROUPS = ["Dạng biển", "Ý nghĩa số", "Loại xe", "Tỉnh thành", "Đuôi số"];
+export const PAGES = GROUPS.flatMap((g) => LIST.filter((p) => p.group === g));

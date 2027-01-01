@@ -181,7 +181,8 @@ function renderCompare(list) {
 
 if ($("setList")) {
   $("setCopy").addEventListener("click", () => copySet(setPlates()));
-  $("setImage").addEventListener("click", () => openShare(setPlates()));
+  $("setImage").addEventListener("click", () => openShare(setPlates(), "anh"));
+  $("setPdf").addEventListener("click", () => openShare(setPlates(), "pdf"));
   $("setSave").addEventListener("click", () => {
     const add = setPlates().map((p) => p.plate).filter((s) => !readSaved().includes(s));
     toast(`Đã lưu ${saveMany(add)} biển vào máy này.`);
@@ -308,32 +309,63 @@ async function shareSheet(list, withPrice, tall) {
   return new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error("Không xuất được ảnh"))), "image/jpeg", 0.92));
 }
 
-let sharing = []; // một biển: ảnh biển lớn; nhiều biển: một hoặc nhiều ảnh tổng hợp
-let shareFiles = [], shareAt = 0;
-async function openShare(plates) {
+let sharing = []; // một biển: ảnh biển lớn; nhiều biển: một hoặc nhiều ảnh tổng hợp, hoặc một tệp PDF
+let shareFiles = [], shareViews = [], shareAt = 0; // tệp để tải, ảnh đang xem trước
+const fileURL = (file, alt) => ({ file, url: URL.createObjectURL(file), alt });
+
+// Phần tạo PDF chỉ tải khi cần
+let pdfReady;
+const loadPdf = () => (pdfReady ||= new Promise((ok, fail) => {
+  const s = document.createElement("script");
+  s.src = `pdf.js${document.querySelector('script[src^="script.js"]').getAttribute("src").slice(9)}`;
+  s.onload = ok;
+  s.onerror = () => { pdfReady = null; fail(new Error("Không tải được pdf.js")); };
+  document.body.append(s);
+}));
+
+// kind: "pdf" hoặc "anh" khi mở khung; bỏ trống là giữ lựa chọn đang có
+async function openShare(plates, kind) {
   sharing = [].concat(plates);
+  if (kind === "pdf") $("sharePdf").checked = true;
+  else if ($("sharePdf").checked && (kind === "anh" || sharing.length < 2)) $("shareWide").checked = true;
+  const pdf = $("sharePdf").checked;
   const many = sharing.length > 1, price = many && $("sharePrice").checked, tall = $("shareTall").checked;
   const all = many ? sheetPages(sharing) : [sharing], pages = all.slice(0, SHEET_PAGES);
-  const key = $("shareBox").dataset.key = `${Date.now()} ${price} ${tall}`;
-  shareFiles.forEach((f) => URL.revokeObjectURL(f.url));
-  shareFiles = []; shareAt = 0;
-  $("sharePriceBox").hidden = !many;
-  $("shareTitle").textContent = many ? "Ảnh tổng hợp" : "Ảnh chia sẻ";
+  const key = $("shareBox").dataset.key = `${Date.now()} ${price} ${tall} ${pdf}`;
+  new Set([...shareFiles, ...shareViews].map((f) => f.url)).forEach((url) => URL.revokeObjectURL(url));
+  shareFiles = []; shareViews = []; shareAt = 0;
+  $("sharePriceBox").hidden = $("sharePdfBox").hidden = !many;
+  $("sharePriceText").textContent = pdf ? "Ghi giá trong danh sách" : "Ghi giá trên ảnh";
+  $("shareTitle").textContent = pdf ? "Danh sách PDF" : many ? "Ảnh tổng hợp" : "Ảnh chia sẻ";
   $("shareImg").removeAttribute("src");
-  $("shareImg").height = tall ? TALL : 1080;
+  $("shareImg").height = pdf ? 1527 : tall ? TALL : 1080; // khổ A4 là 1080 x 1527
   $("shareImg").classList.toggle("share__img--tall", tall);
+  $("shareImg").classList.toggle("share__img--page", pdf);
   $("shareSend").hidden = $("shareSave").hidden = $("shareStep").hidden = true;
-  $("shareNote").textContent = "Đang tạo ảnh…";
+  $("shareNote").textContent = pdf ? "Đang tạo danh sách…" : "Đang tạo ảnh…";
   if (!$("shareBox").open) $("shareBox").showModal();
+  const stale = () => $("shareBox").dataset.key !== key || !$("shareBox").open; // khách đã đóng hoặc đổi lựa chọn
   try {
+    if (pdf) {
+      const [logo] = await Promise.all([loadImage("assets/logo.webp"), loadPdf()]);
+      const made = await makePdf(sharing, price, logo, (i, n) => { if (stale()) return false; $("shareNote").textContent = `Đang tạo trang ${i}/${n}…`; });
+      if (!made || stale()) return;
+      shareFiles = [fileURL(made.file)];
+      shareViews = made.views.map((v, i) => fileURL(v, `Trang ${i + 1} của danh sách ${sharing.length} biển`));
+      showSheet(0);
+      $("shareStep").hidden = shareViews.length < 2;
+      $("shareSave").textContent = "Tải PDF";
+      $("shareSave").hidden = false;
+      $("shareSend").hidden = !navigator.canShare?.({ files: [made.file] });
+      $("shareNote").textContent = `${sharing.length} biển, ${shareViews.length} trang A4. Bấm vào biển trong tệp sẽ mở trang của biển đó.`;
+      return;
+    }
     for (const [i, list] of pages.entries()) {
       const blob = await (many ? shareSheet(list, price, tall) : shareImage(list[0], tall));
-      if ($("shareBox").dataset.key !== key || !$("shareBox").open) return; // khách đã đóng hoặc đổi biển
+      if (stale()) return;
       const name = `${pages.length > 1 ? `bien-so-dep-${i + 1}` : many ? `${list.length}-bien-so-dep` : `bien-so-${list[0].plate.replace(/[^0-9A-Z]/gi, "-")}`}${tall ? "-doc" : ""}.jpg`;
-      shareFiles.push({
-        file: new File([blob], name, { type: "image/jpeg" }), url: URL.createObjectURL(blob),
-        alt: many ? `Các biển ${list.map((p) => p.plate).join(", ")}, biensodeptienphong.com` : `Biển ${list[0].plate}, ${list[0].beauty}, ${list[0].region}, biensodeptienphong.com`,
-      });
+      shareViews = shareFiles;
+      shareFiles.push(fileURL(new File([blob], name, { type: "image/jpeg" }), many ? `Các biển ${list.map((p) => p.plate).join(", ")}, biensodeptienphong.com` : `Biển ${list[0].plate}, ${list[0].beauty}, ${list[0].region}, biensodeptienphong.com`));
       if (!i) showSheet(0);
       if (pages.length > 1) $("shareNote").textContent = `Đang tạo ảnh ${i + 1}/${pages.length}…`;
     }
@@ -350,15 +382,15 @@ async function openShare(plates) {
     ].filter(Boolean).join(" ");
   } catch (err) {
     console.error(err);
-    $("shareNote").textContent = "Chưa tạo được ảnh. Bạn đóng khung này rồi thử lại nhé.";
+    $("shareNote").textContent = `Chưa tạo được ${pdf ? "danh sách" : "ảnh"}. Bạn đóng khung này rồi thử lại nhé.`;
   }
 }
 
 function showSheet(i) {
-  shareAt = (i + shareFiles.length) % shareFiles.length;
-  $("shareImg").src = shareFiles[shareAt].url;
-  $("shareImg").alt = shareFiles[shareAt].alt;
-  $("shareAt").textContent = `Ảnh ${shareAt + 1}/${shareFiles.length}`;
+  shareAt = (i + shareViews.length) % shareViews.length;
+  $("shareImg").src = shareViews[shareAt].url;
+  $("shareImg").alt = shareViews[shareAt].alt;
+  $("shareAt").textContent = `${$("sharePdf").checked ? "Trang" : "Ảnh"} ${shareAt + 1}/${shareViews.length}`;
 }
 
 async function saveSheets() {
@@ -433,7 +465,9 @@ function renderFresh() {
 /* ====== TRANG THEO LOẠI BIỂN, TỈNH THÀNH ====== */
 // <body data-scope="beauty:Tứ quý">: danh sách của trang chỉ gồm các biển thuộc nhóm đó
 const [scopeGroup, scopeValue] = (document.body.dataset.scope || ":").split(":");
-const scopeName = scopeGroup === "tail" ? `đuôi ${scopeValue}` : scopeValue; // "tail:88" là các biển có hai số cuối 88
+// "tail:88" là các biển có hai số cuối 88, "kind:lap-kep" là một nhóm trong KINDS (kho.js)
+const scopeName = scopeGroup === "tail" ? `đuôi ${scopeValue}` : scopeGroup === "kind" ? document.querySelector("h1").textContent : scopeValue;
+const inScope = (p, value = scopeValue) => !scopeGroup || (scopeGroup === "tail" ? p.digits.endsWith(value) : GROUPS[scopeGroup].test(p, new Set([value])));
 let POOL = []; // các biển được hiện trong danh sách; ở trang chủ là cả kho
 
 function renderStage(p) {
@@ -579,6 +613,57 @@ if ($("menhForm")) {
   else if (MENH.includes(u.get("menh"))) showMenh(u.get("menh"));
 }
 
+/* ====== BIỂN THEO NĂM SINH ====== */
+let myYear = "";
+const yearOf = (p) => p.digits.slice(-4);
+function renderYears() {
+  if (!$("namForm") || !DATA.length) return;
+  const full = DATA.filter((p) => KINDS["nam-sinh"].test(p.digits)).sort((a, b) => yearOf(a) - yearOf(b) || b.price - a.price);
+  const count = {};
+  full.forEach((p) => (count[yearOf(p)] = DATA.filter((x) => x.digits.includes(yearOf(p))).length));
+  $("namYears").innerHTML = Object.entries(count).map(([y, n]) => `<button type="button" data-nam="${y}" aria-pressed="${y === myYear}">${y}<small>${n} biển</small></button>`).join("");
+  let blocks = [[`${full.length} biển có năm ở bốn số cuối`, full]], list = full, tail = "";
+  if (myYear) {
+    const two = myYear.slice(2);
+    const whole = DATA.filter((p) => p.digits.includes(myYear));
+    const half = DATA.filter((p) => p.digits.endsWith(two) && !whole.includes(p));
+    const other = whole.length + half.length < 6 ? DATA.filter((p) => p.digits.includes(two) && !p.digits.endsWith(two) && !whole.includes(p)) : [];
+    blocks = [[`${whole.length} biển có đủ số ${myYear}`, whole], [`${half.length} biển kết thúc bằng ${two}`, half], [`${other.length} biển có ${two} ở vị trí khác`, other]].filter(([, l]) => l.length);
+    list = [...whole, ...half, ...other];
+    tail = two;
+    const { tuoi, menh } = menhCuaNam(Number(myYear));
+    $("namNote").innerHTML = `Năm âm lịch ${myYear}: tuổi ${tuoi}, mệnh ${menh}. <a href="bien-so-hop-menh?nam=${myYear}">Xem biển hợp mệnh ${menh}</a>`;
+  }
+  $("namNote").hidden = !myYear;
+  $("namTitle").textContent = !myYear ? "Biển năm sinh trong kho" : list.length ? `Biển cho năm ${myYear}` : `Kho chưa có biển cho năm ${myYear}`;
+  const MAX = 18;
+  $("namList").innerHTML = blocks.map(([name, l]) => `<h3>${name}</h3><div class="list">${l.slice(0, myYear ? MAX : l.length).map(cardHTML).join("")}</div>${myYear && l.length > MAX ? `<p><a class="btn btn--line" href="./?q=*${tail}#kho">Xem cả ${l.length} biển và lọc thêm</a></p>` : ""}`).join("");
+  $("namTools").hidden = !list.length;
+  $("namImage").onclick = () => openShare(list, "anh");
+  $("namPdf").onclick = () => openShare(list, "pdf");
+  setZalo($("namZalo"), myYear ? `Mình muốn tìm biển số có năm ${myYear} hoặc đuôi ${tail}. Nhờ Tiên Phong tư vấn giúp ạ.` : "Mình muốn tìm biển số theo năm sinh. Nhờ Tiên Phong tư vấn giúp ạ.");
+  const star = list[0] || full[0];
+  $("stage").hidden = !star;
+  if (star) { renderStage(star); $("stage").dataset.view = star.plate; $("stage").setAttribute("aria-label", `Xem chi tiết biển ${star.plate}`); }
+}
+
+if ($("namForm")) {
+  const submit = (raw, scroll) => {
+    const ok = /^(19[3-9]|20[0-4])\d$/.test(raw);
+    $("namError").hidden = ok;
+    $("namQ").setAttribute("aria-invalid", !ok);
+    if (!ok) return;
+    myYear = $("namQ").value = raw;
+    history.replaceState(null, "", `${location.pathname}?nam=${raw}`);
+    renderYears();
+    if (scroll) $("namOut").scrollIntoView();
+  };
+  $("namForm").addEventListener("submit", (e) => { e.preventDefault(); $("namQ").blur(); submit($("namQ").value.trim(), true); });
+  $("namYears").addEventListener("click", (e) => { const b = e.target.closest("[data-nam]"); if (b) submit(b.dataset.nam, true); });
+  const year = new URLSearchParams(location.search).get("nam");
+  if (year) submit(year.trim());
+}
+
 /* ====== TRANG RIÊNG CỦA MỘT BIỂN ====== */
 // Trang được tạo sẵn (tools/build-plates.mjs); ở đây cập nhật giá mới nhất và gắn nút bấm
 const ownPlate = document.body.dataset.plate;
@@ -696,6 +781,7 @@ const oneOf = (values) => (p, set) => values(p).some((v) => set.has(v));
 const GROUPS = {
   vehicle: { title: "Loại biển", param: "xe", options: () => VEHICLES, test: oneOf((p) => [p.vehicle]) },
   beauty: { title: "Dạng biển", param: "dang", options: () => Object.keys(BEAUTY), test: oneOf((p) => p.tags) },
+  kind: { title: "Kiểu số", param: "kieu", options: () => Object.keys(KIND_NAMES), label: (v) => KIND_NAMES[v], test: (p, set) => [...set].some((v) => KINDS[v].test(p.digits)) },
   budget: { title: "Ngân sách", param: "gia", options: () => BANDS.map((b) => b[0]), test: oneOf((p) => [p.band]) },
   region: { title: "Tỉnh thành", param: "tinh", options: regionsByCount, test: oneOf((p) => [p.region]) },
   menh: { title: "Hợp mệnh", param: "menh", options: () => MENH, label: (v) => `Mệnh ${v}`, test: oneOf((p) => p.menh) },
@@ -1083,11 +1169,12 @@ async function load() {
     if (!DATA.length) throw new Error("Google Sheet không có biển hợp lệ");
     markFresh(await days);
     renderFresh();
-    POOL = !scopeGroup ? DATA : DATA.filter((p) => (scopeGroup === "tail" ? p.digits.endsWith(scopeValue) : GROUPS[scopeGroup].test(p, new Set([scopeValue]))));
+    POOL = DATA.filter((p) => inScope(p));
     if (list) readURL();
     renderScope();
     renderDecodedStock();
     renderMenhStock();
+    renderYears();
     renderPlatePage();
     renderShow();
     renderMotoTile();
@@ -1137,8 +1224,14 @@ document.addEventListener("click", (e) => {
   else if (e.target.closest("[data-request]")) goLead([scopeName, $("q").value.trim(), ...Object.keys(GROUPS).flatMap((g) => [...picked[g]].map((v) => labelOf(g, v)))].filter(Boolean).join(", ").slice(0, 60));
 });
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-opt],[data-find],[data-quick]");
+  const b = e.target.closest("[data-opt],[data-find],[data-quick],[data-sub]");
   if (!b) return;
+  if (b.dataset.sub) { // nút chia nhỏ nhóm của trang, như lặp và kép
+    document.querySelectorAll("[data-sub]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    POOL = DATA.filter((p) => inScope(p, b.dataset.sub));
+    renderScope();
+    return find("");
+  }
   if (b.dataset.opt) toggle(b.dataset.opt);
   else if (b.dataset.find) find(b.dataset.find);
   else find("", b.dataset.quick);
@@ -1216,7 +1309,7 @@ $("savedCopy").addEventListener("click", () => copySet(savedPlates()));
 $("savedImage").addEventListener("click", () => openShare(savedPlates()));
 $("savedClear").addEventListener("click", clearSaved);
 $("freshAll")?.addEventListener("click", () => { clearAll(); $("sort").value = "moi"; apply(); showResults(); });
-for (const id of ["sharePrice", "shareWide", "shareTall"]) $(id).addEventListener("change", () => openShare(sharing));
+for (const id of ["sharePrice", "shareWide", "shareTall", "sharePdf"]) $(id).addEventListener("change", () => openShare(sharing));
 $("shareSave").addEventListener("click", saveSheets);
 $("sharePrev").addEventListener("click", () => showSheet(shareAt - 1));
 $("shareNext").addEventListener("click", () => showSheet(shareAt + 1));
@@ -1225,10 +1318,12 @@ $("bulkSave")?.addEventListener("click", () => {
   saveMany(shown.map((p) => p.plate), on);
   toast(on ? `Đã lưu ${n} biển. Bấm hình trái tim ở đầu trang để tạo ảnh hoặc sao chép link.` : `Đã bỏ lưu ${n} biển.`);
 });
-$("bulkImage")?.addEventListener("click", () => openShare(shown));
+$("bulkImage")?.addEventListener("click", () => openShare(shown, "anh"));
+$("bulkPdf")?.addEventListener("click", () => openShare(shown, "pdf"));
+$("allPdf")?.addEventListener("click", () => (DATA.length ? openShare(DATA, "pdf") : toast("Kho đang tải, bạn bấm lại sau giây lát nhé.")));
 $("shareX").addEventListener("click", () => $("shareBox").close());
 $("shareSend").addEventListener("click", () => {
-  navigator.share({ files: shareFiles.map((f) => f.file) }).catch((err) => { if (err.name !== "AbortError") toast("Máy chưa chia sẻ được, bạn bấm Tải ảnh nhé."); });
+  navigator.share({ files: shareFiles.map((f) => f.file) }).catch((err) => { if (err.name !== "AbortError") toast("Máy chưa chia sẻ được, bạn bấm nút tải nhé."); });
 });
 ["menu", "callBox", "modal", "savedBox", "shareBox"].forEach((id) => $(id) && closeOnBackdrop($(id)));
 

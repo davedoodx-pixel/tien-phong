@@ -41,6 +41,8 @@ if (!stock.length || (stock.length < old.length / 2 && !process.env.CHO_PHEP_XOA
 const pageOf = (scope) => PAGES.find((x) => x.scope === scope);
 const parentOf = (p) => pageOf(`beauty:${p.beauty}`) || pageOf(`vehicle:${p.vehicle}`) || { slug: "danh-sach-bien", name: "Tất cả biển" };
 const tailOf = (p) => pageOf(`tail:${p.digits.slice(-2)}`);
+const kindOf = (p) => K.KINDS["nam-sinh"].test(p.digits) ? { slug: `bien-so-nam-sinh?nam=${p.digits.slice(-4)}`, name: `Biển năm ${p.digits.slice(-4)}` }
+  : PAGES.find((x) => x.scope.startsWith("kind:") && K.KINDS[x.scope.slice(5)].test(p.digits));
 const link = (p) => `bien/${K.plateSlug(p.plate)}`;
 const lower = (s) => s.replace(/^(?!Thần|Ông)./, (c) => c.toLowerCase());
 const card = (p) => `<a class="item item--link" href="${link(p)}" data-plate="${p.plate}"><span class="item__view">${K.plateHTML(p)}</span><span class="item__body"><span><b class="item__price">${K.priceText(p)}</b><small class="item__meta">${p.beauty}</small></span></span></a>`;
@@ -90,7 +92,7 @@ for (const p of stock) {
     <div class="wrap decoded__stock">
       <h2>Biển tương tự trong kho</h2>
       <div class="list" id="pSimilar">${near.map(card).join("")}</div>
-      <div class="decoded__btns"><a class="btn btn--line" href="${parent.slug}">Xem thêm ${lower(parent.name)}</a>${tailOf(p) ? `<a class="btn btn--line" href="${tailOf(p).slug}">Xem ${lower(tailOf(p).name)}</a>` : ""}<a class="btn btn--line" href="quy-trinh-giao-dich-bien-so">Quy trình giao dịch</a></div>
+      <div class="decoded__btns"><a class="btn btn--line" href="${parent.slug}">Xem thêm ${lower(parent.name)}</a>${[tailOf(p), kindOf(p)].filter(Boolean).map((x) => `<a class="btn btn--line" href="${x.slug}">Xem ${lower(x.name)}</a>`).join("")}<a class="btn btn--line" href="quy-trinh-giao-dich-bien-so">Quy trình giao dịch</a></div>
     </div>
   </section>`,
   });
@@ -125,6 +127,7 @@ page({
       ${crumb("Tất cả biển")}
       <h1>Tất cả biển trong kho</h1>
       <p>${stock.length} biển, xếp theo tỉnh thành. Muốn lọc theo giá hoặc dạng số, <a href="./#loc">mở bộ lọc</a>.</p>
+      <div class="set__btns"><button class="btn btn--gold" id="allPdf" type="button">Tải danh sách PDF</button></div>
     </div>
   </section>
 
