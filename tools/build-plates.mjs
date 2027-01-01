@@ -43,6 +43,7 @@ const parentOf = (p) => pageOf(`beauty:${p.beauty}`) || pageOf(`vehicle:${p.vehi
 const tailOf = (p) => pageOf(`tail:${p.digits.slice(-2)}`);
 const kindOf = (p) => K.KINDS["nam-sinh"].test(p.digits) ? { slug: `bien-so-nam-sinh?nam=${p.digits.slice(-4)}`, name: `Biển năm ${p.digits.slice(-4)}` }
   : PAGES.find((x) => x.scope.startsWith("kind:") && K.KINDS[x.scope.slice(5)].test(p.digits));
+const inPair = new Set(K.pairsOf(stock).flatMap((x) => x.list));
 const link = (p) => `bien/${K.plateSlug(p.plate)}`;
 const lower = (s) => s.replace(/^(?!Thần|Ông)./, (c) => c.toLowerCase());
 const card = (p) => `<a class="item item--link" href="${link(p)}" data-plate="${p.plate}"><span class="item__view">${K.plateHTML(p)}</span><span class="item__body"><span><b class="item__price">${K.priceText(p)}</b><small class="item__meta">${p.beauty}</small></span></span></a>`;
@@ -92,7 +93,7 @@ for (const p of stock) {
     <div class="wrap decoded__stock">
       <h2>Biển tương tự trong kho</h2>
       <div class="list" id="pSimilar">${near.map(card).join("")}</div>
-      <div class="decoded__btns"><a class="btn btn--line" href="${parent.slug}">Xem thêm ${lower(parent.name)}</a>${[tailOf(p), kindOf(p)].filter(Boolean).map((x) => `<a class="btn btn--line" href="${x.slug}">Xem ${lower(x.name)}</a>`).join("")}<a class="btn btn--line" href="quy-trinh-giao-dich-bien-so">Quy trình giao dịch</a></div>
+      <div class="decoded__btns"><a class="btn btn--line" href="${parent.slug}">Xem thêm ${lower(parent.name)}</a>${[tailOf(p), kindOf(p), inPair.has(p) && { slug: "bien-so-cap-doi", name: "Biển cặp đôi" }].filter(Boolean).map((x) => `<a class="btn btn--line" href="${x.slug}">Xem ${lower(x.name)}</a>`).join("")}<a class="btn btn--line" href="quy-trinh-giao-dich-bien-so">Quy trình giao dịch</a></div>
     </div>
   </section>`,
   });
