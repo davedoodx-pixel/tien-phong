@@ -949,7 +949,6 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
 @media (max-width:760px){
   .bids__info{grid-template-columns:1fr 1fr;gap:12px 20px}
   .bids__form{grid-template-columns:1fr 1fr}
-  .bids__form label:first-child{grid-column:1/-1}
 }
 @media (max-width:640px){
   .hero__text .hero__own{margin-top:6px;font-size:15px}

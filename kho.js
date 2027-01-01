@@ -183,7 +183,7 @@ function auctionRank(d) {
     /^(\d)\1{4}$/, BEAUTY["Sảnh tiến"][0], /(\d)\1{3}$/, /^(\d)\1{3}/, /^[689]*([689])\1\1$/, /([5-9])\1\1$/, /(\d)\1\1$/,
     /(\d)(?!\1)(\d)\1\2$/, /(\d)\1(?!\1)(\d)\2$/, KINDS["so-to"], /(68|86|79|39|88|99|66|89|98)$/,
   ].findIndex((re) => re.test(d));
-  return (at < 0 ? 11 : at) + (at > 1 ? [...d].reduce((n, c) => n + (/[047]/.test(c) ? 0.6 : c < 5 ? 0.3 : 0), 0) : 0);
+  return (at < 0 ? 11 : at) + (at > 1 ? [...d].reduce((n, c) => n + (/[47]/.test(c) ? 1 : c === "0" ? 0.6 : c < 5 ? 0.3 : 0), 0) : 0);
 }
 
 // Vài biển đẹp của Bắc Ninh và Hà Nội cho trang chủ, xen kẽ hai nơi, bỏ biển có số 0, 4, 7
