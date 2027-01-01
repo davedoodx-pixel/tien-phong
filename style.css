@@ -432,6 +432,7 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
 .share__size small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 .share__size :checked+span{border-color:var(--gold);background:rgba(201,155,96,.16);color:var(--gold-hi)}
 .share__size :focus-visible+span{outline:2px solid var(--gold-hi);outline-offset:2px}
+#shareBox .modal__row{position:sticky;bottom:0;margin-bottom:-12px;padding-block:12px;background:var(--panel)}
 #shareSave:only-child,#shareSend[hidden]+#shareSave{grid-column:1/-1}
 .call .modal__body{padding-top:26px}
 .call p{color:var(--soft)}
