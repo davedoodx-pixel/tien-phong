@@ -101,13 +101,14 @@ function vehicleOf(head) {
   return head[2] === "H" ? "Biển vàng" : "Ô tô";
 }
 
-// Mức ngân sách (triệu đồng): [tên, từ, đến dưới]
+// Mức ngân sách (triệu đồng): [tên, từ, đến dưới]. Chia theo giá biển ô tô; dưới 86 triệu hiện chỉ có biển xe máy.
+// Đổi tên mức ở đây thì sửa theo trong tools/ngan-sach.mjs và hàng "Theo ngân sách" của index.html.
 const BANDS = [
-  ["Dưới 50 triệu", 0, 50],
-  ["50 – 100 triệu", 50, 100],
-  ["100 – 150 triệu", 100, 150],
-  ["150 – 200 triệu", 150, 200],
-  ["Từ 200 triệu", 200, Infinity],
+  ["Dưới 86 triệu", 0, 86],
+  ["86 – 90 triệu", 86, 100],
+  ["100 – 110 triệu", 100, 110.001],
+  ["Trên 110 – dưới 150 triệu", 110.001, 150],
+  ["Từ 150 triệu", 150, Infinity],
 ];
 
 function parsePrice(raw) {

@@ -855,6 +855,54 @@ function renderPicks() {
 }
 
 const autoplay = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ====== BANNER TỰ LƯỚT ====== */
+// Khách vuốt tay được; tự lướt mỗi 5 giây, dừng khi đang chạm, trỏ chuột, bấm Dừng hoặc banner khuất màn hình.
+function renderAds() {
+  const cars = DATA.filter((p) => p.vehicle === "Ô tô").sort((a, b) => b.price - a.price);
+  document.querySelectorAll("[data-ad]").forEach((box) => {
+    const [g, v] = box.dataset.ad.split(":");
+    const list = g === "budget" && !v ? BANDS.slice(1, 4).map(([name]) => cars.find((p) => p.band === name)).filter(Boolean)
+      : (v === "Xe máy" ? DATA : cars).filter((p) => GROUPS[g].test(p, new Set([v]))).sort((a, b) => b.price - a.price).slice(0, 3);
+    box.innerHTML = list.map(plateHTML).join("");
+  });
+}
+
+if ($("adsTrack")) {
+  const track = $("adsTrack"), nav = $("adsNav"), n = track.children.length;
+  let held = false, seenAds = true, paused = !autoplay, at = 0;
+  const copyAd = track.firstElementChild.cloneNode(true); // bản sao ở cuối để lướt nối vòng về đầu
+  copyAd.setAttribute("aria-hidden", "true");
+  copyAd.tabIndex = -1;
+  track.append(copyAd);
+  nav.innerHTML = [...Array(n).keys()].map((i) => `<button type="button" data-ad-to="${i}" aria-label="Banner ${i + 1}"></button>`).join("") + (autoplay ? `<button type="button" class="ads__stop" id="adsStop"></button>` : "");
+  nav.hidden = false;
+  const mark = () => nav.querySelectorAll("[data-ad-to]").forEach((b, i) => b.setAttribute("aria-current", i === at % n));
+  const showStop = () => { if (autoplay) { $("adsStop").setAttribute("aria-label", paused ? "Cho banner tự lướt" : "Dừng banner"); $("adsStop").dataset.paused = paused ? "1" : ""; } };
+  const go = (i, smooth = autoplay) => track.scrollTo({ left: i * track.clientWidth, behavior: smooth ? "smooth" : "instant" });
+  const settle = () => { // dừng ở bản sao thì nhảy về banner đầu, mắt không nhận ra
+    at = Math.round(track.scrollLeft / track.clientWidth);
+    if (at >= n) { at = 0; go(0, false); }
+    mark();
+  };
+  track.addEventListener("scroll", () => { clearTimeout(settle.t); settle.t = setTimeout(settle, 120); }, { passive: true });
+  addEventListener("resize", () => go(at, false));
+  nav.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.id === "adsStop") { paused = !paused; showStop(); } else go(Number(b.dataset.adTo));
+  });
+  for (const [type, on] of [["pointerenter", true], ["pointerleave", false], ["touchstart", true], ["touchend", false], ["touchcancel", false]]) $("ads").addEventListener(type, (e) => { if (e.pointerType !== "touch") held = on; }, { passive: true });
+  if (window.IntersectionObserver) new IntersectionObserver(([x]) => { seenAds = x.isIntersecting; }, { threshold: 0.5 }).observe(track);
+  let last = Date.now();
+  track.addEventListener("scroll", () => { last = Date.now(); }, { passive: true });
+  setInterval(() => {
+    if (held || paused || !seenAds || document.hidden || document.querySelector("dialog[open]") || track.contains(document.activeElement)) { last = Date.now(); return; }
+    if (Date.now() - last >= 4600) { last = Date.now(); go(at + 1); }
+  }, 400);
+  mark();
+  showStop();
+}
 setInterval(() => {
   if (autoplay && picks.length > cars.length && !document.hidden && !$("show").matches(":hover,:focus-within")) nextPlate();
 }, 3500);
@@ -1265,6 +1313,7 @@ async function load() {
     renderShow();
     renderMotoTile();
     renderPicks();
+    renderAds();
     document.querySelectorAll("[data-quick]").forEach((b) => {
       const [g, v] = b.dataset.quick.split(":");
       const n = POOL.filter((p) => GROUPS[g].test(p, new Set([v]))).length, count = b.querySelector("[data-count]");

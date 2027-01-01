@@ -99,6 +99,27 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .plate--moto span:first-child{font-size:.8em}
 
 /* Hero */
+.ads{padding-top:14px;background:var(--black)}
+.ads__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border:1px solid #665742;border-radius:14px}
+.ads__track::-webkit-scrollbar{display:none}
+.ad{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:space-between;gap:16px;height:96px;padding:0 28px;background:linear-gradient(90deg,#2b2219 30%,rgba(43,34,25,.1)),url(assets/dau-trang.webp) right 36%/78% auto #2b2219;color:var(--ink);text-decoration:none;overflow:hidden}
+.ad--moto{background:linear-gradient(90deg,#2b2219 52%,rgba(43,34,25,.1)),url(assets/xe-may.webp) right 30%/50% auto #2b2219}
+.ad:focus-visible{outline-offset:-4px;border-radius:13px}
+.ad__text{min-width:0}
+.ad b{display:block;font:800 24px/1.25 var(--head);color:var(--gold-hi)}
+.ad small{display:block;margin-top:4px;font-size:16px;line-height:1.35;color:var(--soft)}
+.ad__plates{flex:none;display:flex;gap:14px}
+.ad__plates .plate{font-size:27px}
+.ad__plates .plate--moto{font-size:25px}
+.ad--photo{background:linear-gradient(90deg,#2b2219,#1a1613)}
+.ad--photo img{position:absolute;right:0;top:0;width:min(36%,250px);height:100%;object-fit:cover;object-position:50% 42%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+.ads__nav{display:flex;justify-content:center;height:26px}
+.ads__nav[hidden]{display:none}
+.ads__nav button{display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer}
+.ads__nav button::before{content:"";width:8px;height:8px;border-radius:4px;background:#665742;transition:width .2s}
+.ads__nav [aria-current=true]::before{width:20px;background:var(--gold)}
+.ads__nav .ads__stop::before{box-sizing:border-box;width:10px;height:10px;border:solid var(--muted);border-width:0 3px;border-radius:0;background:none}
+.ads__nav .ads__stop[data-paused="1"]::before{width:0;height:0;border-width:6px 0 6px 10px;border-color:transparent transparent transparent var(--gold)}
 .hero{position:relative;background:linear-gradient(90deg,rgba(12,11,10,.9),rgba(12,11,10,.35) 55%,rgba(12,11,10,.7)),linear-gradient(transparent 55%,var(--black)),url(assets/marble.webp) center/cover;overflow:hidden}
 .hero__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px;align-items:end;padding-block:clamp(28px,3.4vw,46px) 0}
 :is(.hero,.lead-in) h1{font-size:clamp(32px,4.2vw,52px);line-height:1.18;color:var(--gold-hi)}
@@ -481,6 +502,8 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
 .toast{position:fixed;inset:auto auto calc(96px + env(safe-area-inset-bottom,0px)) 50%;margin:0;border:0;display:block;pointer-events:none;z-index:40;max-width:calc(100% - 32px);width:max-content;padding:12px 18px;border-radius:10px;background:var(--ink);color:#1a1613;font-size:15px;transform:translateX(-50%);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .toast.on{opacity:1;visibility:visible}
 
+@media (max-width:900px){.ad__plates .plate:nth-child(3){display:none}}
+@media (max-width:359px){.ads .ad small{display:none}.ads .ad b{font-size:16px}.ads .ad__plates .plate{font-size:19px}}
 @media (max-width:1260px){.kinds__box{column-gap:24px}}
 @media (max-width:1160px){
   .nav{display:none}
@@ -510,7 +533,17 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
   .fates button{min-height:70px;padding:8px 10px}
   body{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
   .topbar__in{gap:12px;min-height:58px}
-  .hero__in{gap:4px;padding-top:20px}
+  .ads{padding-top:10px}
+  .ad{height:84px;padding:0 14px;gap:10px;background:linear-gradient(90deg,#2b2219 35%,rgba(43,34,25,.1)),url(assets/dau-trang-dt.webp) right 30%/110% auto #2b2219}
+  .ad--moto{background:linear-gradient(90deg,#2b2219 42%,rgba(43,34,25,.1)),url(assets/xe-may.webp) right 30%/62% auto #2b2219}
+  .ad--photo{background:linear-gradient(90deg,#2b2219,#1a1613)}
+  .ad b{font-size:17px}
+  .ad small{margin-top:2px;font-size:14px}
+  .ad__plates .plate{font-size:21px}
+  .ad__plates .plate--moto{font-size:22px}
+  .ad__plates .plate:nth-child(n+2){display:none}
+  .ad--photo .ad__text{width:66%}
+  .hero__in{gap:4px;padding-top:12px}
   :is(.hero,.lead-in) h1{font-size:clamp(26px,8.2vw,34px)}
   .lead-in__in{padding-block:16px 24px;gap:20px}
   .lead-in__in>div>p{font-size:16px}
