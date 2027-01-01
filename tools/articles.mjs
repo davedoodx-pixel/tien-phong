@@ -297,7 +297,8 @@ export const GUIDES = [
         + ul("Đã đủ điều kiện nhưng không đăng nhập vào phòng đấu giá.", "Trúng nhưng không xác nhận biên bản.", "Bị truất quyền do gian lận hoặc thông đồng.")],
       ["Đấu giá hay chọn biển có sẵn?", p(
         "Đấu giá hợp với người chưa vội, đã có con số cụ thể trong đầu và sẵn sàng thua vài lần. Giá cuối cùng tuỳ vào số người cùng thích biển đó.",
-        "Biển có sẵn cho bạn biết trước mức giá và so được nhiều biển cùng lúc. Nếu còn phân vân, hãy <a href=\"./#kho\">xem kho biển</a> trước để có mốc giá, rồi quyết định có đấu hay không.")],
+        "Biển có sẵn cho bạn biết trước mức giá và so được nhiều biển cùng lúc. Nếu còn phân vân, hãy <a href=\"./#kho\">xem kho biển</a> trước để có mốc giá, rồi quyết định có đấu hay không.",
+        "Không có thời gian theo dõi lịch và vào phòng đấu giá, bạn có thể nhờ Tiên Phong <a href=\"dau-gia-ho\">đấu giá hộ</a>.")],
     ],
   },
   {

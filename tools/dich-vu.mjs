@@ -1,0 +1,59 @@
+// Hai trang của Tiên Phong: giới thiệu công ty và dịch vụ đấu giá hộ. Trang do tools/build-pages.mjs tạo.
+import { COMPANY } from "./cong-ty.mjs";
+import { table, ul, p, steps, LAW, ND156 } from "./viet.mjs";
+
+export const ABOUT = {
+  slug: "gioi-thieu", name: "Giới thiệu", group: "Tiên Phong",
+  title: "Giới thiệu Tiên Phong: kho biển số đẹp, cách làm việc và cam kết",
+  desc: "Tiên Phong bán biển số đẹp ô tô, xe máy, tìm biển theo yêu cầu, hỗ trợ đấu giá và lo thủ tục đến khi biển về định danh của bạn.",
+};
+// Cam kết: chỉ ghi điều đã làm thật, khớp với trang quy trình giao dịch
+export const PROMISES = [
+  ["Giá ghi rõ trên website", "Bạn xem và so sánh giá trước khi liên hệ. Biển nào chưa ghi giá, chúng tôi báo ngay khi bạn hỏi."],
+  ["Xác nhận trước, chốt sau", "Chúng tôi kiểm tra lại tình trạng và giá mới nhất của biển rồi bạn mới quyết định."],
+  ["Thanh toán khi ký công chứng", "Với biển trúng đấu giá, bạn trả tiền khi hai bên đã ký hợp đồng công chứng sang tên xe kèm biển số."],
+  ["Theo hồ sơ đến cùng", "Tiên Phong làm thủ tục đăng ký, thu hồi và sang tên cho đến khi biển về định danh của bạn."],
+  ["Giữ giấy tờ của bạn an toàn", "Chúng tôi chỉ nhận giấy tờ qua hai số 0396.298.999 và 085.226.5555. Số khác nhắn đòi giấy tờ, bạn gọi lại để kiểm tra."],
+  ...(COMPANY.refund ? [["Hoàn tiền cọc", COMPANY.refund]] : []),
+];
+
+export const BID = {
+  slug: "dau-gia-ho", name: "Đấu giá hộ", group: "Tiên Phong",
+  title: "Đấu giá hộ biển số xe: cách làm, chi phí, rủi ro | Tiên Phong",
+  desc: "Gửi con số bạn muốn, Tiên Phong tìm biển sắp đấu giá và trả giá thay bạn, không vượt mức đã chốt. Biển trúng đứng tên bạn.",
+  h1: "Đấu giá hộ biển số xe",
+  lead: "Bạn cho biết con số và mức giá cao nhất. Tiên Phong theo dõi danh sách, làm hồ sơ và vào phòng đấu giá thay bạn. Biển trúng đứng tên bạn.",
+  date: "2027-01-01",
+  legal: ["Luật Đấu giá tài sản 2016, được sửa đổi bởi Luật số 37/2024/QH15 (Điều 9 và Điều 38)", `${LAW}, Điều 37 và Điều 38`, ND156],
+  body: [
+    ["Khi nào nên nhờ đấu giá hộ?", ul(
+      "Bạn đã có con số trong đầu, như ngày sinh hoặc đuôi 68, mà kho chưa có.",
+      "Bạn bận, không tiện theo dõi lịch và vào phòng đấu giá đúng giờ.",
+      "Bạn chưa đấu bao giờ và muốn có người làm cùng.")
+      + p("Nếu cần biển sớm, hãy <a href=\"./#kho\">xem kho biển</a> trước. Biển có sẵn thì biết ngay giá, không phải chờ lịch đấu.")],
+    ["Bảy bước đấu giá hộ", steps([
+      ["Gửi con số bạn muốn", "Cho chúng tôi biết dãy số hoặc đuôi số, tỉnh thành, loại xe và ngân sách.", "Bạn", "Yêu cầu rõ ràng"],
+      ["Tìm biển sắp đấu giá", "Chúng tôi dò danh sách biển đưa ra đấu giá và gửi bạn các biển gần ý nhất.", "Tiên Phong", "Danh sách biển để chọn"],
+      ["Chốt biển và giá cao nhất", "Hai bên thống nhất biển, mức giá cao nhất được trả và phí dịch vụ trước khi đăng ký.", "Bạn và Tiên Phong", "Giá cao nhất và phí đã chốt"],
+      ["Ký giấy uỷ quyền", "Giấy ghi rõ biển số, phiên đấu giá, phạm vi uỷ quyền và giá cao nhất được trả.", "Bạn và Tiên Phong", "Giấy uỷ quyền"],
+      ["Đăng ký và nộp tiền đặt trước", "Chúng tôi hướng dẫn hồ sơ, đứng tên bạn. Tiền đặt trước do bạn nộp, muộn nhất 2 ngày trước ngày mở cuộc đấu giá.", "Bạn và Tiên Phong", "Đủ điều kiện vào phòng đấu giá"],
+      ["Trả giá", "Chúng tôi trả giá đúng giờ và dừng lại khi chạm mức bạn đã chốt.", "Tiên Phong", "Kết quả đấu giá"],
+      ["Nộp tiền và đăng ký xe", "Nếu trúng, bạn nộp đủ tiền trong 30 ngày và đăng ký biển vào xe trong 12 tháng. Chúng tôi nhắc bạn trước hạn.", "Bạn", "Biển đứng tên bạn"],
+    ])],
+    ["Chi phí gồm những gì?", table(["", "Ô tô", "Xe máy"], [
+      ["Giá khởi điểm", "40 triệu", "5 triệu"],
+      ["Tiền đặt trước mỗi biển", "40 triệu", "5 triệu"],
+      ["Tiền hồ sơ mỗi biển", "100.000 đ", "50.000 đ"],
+      ["Mỗi bước giá", "5 triệu", "500.000 đ"],
+    ]) + p("Tiền đặt trước được trừ vào tiền trúng. Nếu không trúng, bạn được hoàn trong 3 ngày làm việc kể từ khi kết thúc cuộc đấu giá.",
+      "<b>Phí dịch vụ</b> của Tiên Phong được báo trước khi bạn đồng ý đăng ký. Ngoài ra còn lệ phí đăng ký xe khi bạn gắn biển.")],
+    ["Điều cần biết trước khi nhờ", ul(
+      "<b>Không ai chắc trúng.</b> Giá cuối cùng tuỳ vào số người cùng thích biển đó. Nơi nào hứa chắc trúng, bạn nên cẩn thận.",
+      "<b>Uỷ quyền phải bằng văn bản.</b> Luật cho phép nhờ người khác đấu giá thay, nhưng không tính lời nói miệng.",
+      "<b>Mỗi biển chỉ nhận một khách.</b> Luật cấm một người nhận uỷ quyền của từ hai người trở lên cho cùng một biển. Nếu đã nhận biển đó cho khách khác, chúng tôi sẽ báo bạn ngay.",
+      "<b>Trúng mà bỏ thì mất tiền.</b> Quá 30 ngày không nộp đủ, bạn mất số tiền đã nộp và không được đấu giá trong 12 tháng.")],
+    ["Câu hỏi thường gặp", "<h3>Biển trúng đứng tên ai?</h3>" + p("Đứng tên bạn, vì hồ sơ đăng ký tham gia là của bạn. Tiên Phong chỉ thay bạn trả giá theo giấy uỷ quyền.")
+      + "<h3>Tôi tự đấu giá được không?</h3>" + p("Được. Bài <a href=\"dau-gia-bien-so-xe\">cách tham gia đấu giá biển số xe</a> hướng dẫn từng bước để bạn tự làm.")
+      + "<h3>Không trúng thì sao?</h3>" + p("Bạn nhận lại tiền đặt trước. Tiên Phong tìm biển khác gần ý bạn, trong danh sách đấu giá hoặc trong kho.")],
+  ],
+};

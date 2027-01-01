@@ -3,6 +3,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { PAGES } from "./pages.mjs";
+import { COMPANY } from "./cong-ty.mjs";
+import { ABOUT, BID, PROMISES } from "./dich-vu.mjs";
 import { ARTICLES, DAILY, GUIDES, UPDATED } from "./articles.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -20,10 +22,11 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g
 
 // Danh sách liên kết ở chân trang, dùng chung cho mọi trang
 const NEWS = "Kinh nghiệm";
+const US = "Tiên Phong";
 const TAIL = "Đuôi số"; // danh sách dài nên để cuối
 const BUDGET = "Ngân sách"; // ở chân trang nằm thành một hàng ngang, như Đuôi số
-const groups = [...new Set([...PAGES.map((p) => p.group).filter((g) => g !== TAIL && g !== BUDGET), TOOLS, NEWS, BUDGET, TAIL])];
-const footerLinks = [...PAGES, BIRTH, ALL, DECODE, FATE, FINE, ...GUIDES.slice(0, 5).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
+const groups = [...new Set([...PAGES.map((p) => p.group).filter((g) => g !== TAIL && g !== BUDGET), TOOLS, NEWS, US, BUDGET, TAIL])];
+const footerLinks = [...PAGES, BIRTH, ALL, DECODE, FATE, FINE, ...GUIDES.slice(1, 6).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }, ABOUT, BID, { slug: GUIDES[0].slug, name: "Quy trình giao dịch", group: US }];
 const links = groups.map((g) => `
     <div><b>${g}</b>${footerLinks.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`).join("");
 
@@ -43,6 +46,18 @@ const kinds = [...new Set(PAGES.map((p) => p.group))].map(byGroup).join("");
 const columns = [["Dạng biển"], ["Ý nghĩa số"], ["Loại xe", "Tỉnh thành"], [BUDGET], [TAIL]].map((c) => (c.length > 1 ? `<div>${c.map(byGroup).join("")}</div>` : byGroup(c[0]))).join("");
 home = home.replace(/<!-- kinds -->[\s\S]*?<!-- \/kinds -->/, `<!-- kinds -->${columns}<!-- /kinds -->`);
 home = home.replace(/<!-- menu -->[\s\S]*?<!-- \/menu -->/, `<!-- menu -->${kinds}<div><b>Bài viết</b>${GUIDES.map((a) => `<a href="${a.slug}">${a.name}</a>`).join("")}</div><!-- /menu -->`);
+// Thông tin công ty ở chân trang và trong dữ liệu cho Google; mục trống thì bỏ qua
+const link = (url, name) => `<a href="${esc(url)}" target="_blank" rel="noopener">${name}</a>`;
+const C = COMPANY;
+const office = [C.name && `<b>${C.name}</b>`, C.address && `${C.address}${C.map ? ` · ${link(C.map, "Chỉ đường")}` : ""}`, C.taxCode && `Mã số thuế: ${C.taxCode}`, C.hours && `Giờ làm việc: ${C.hours}`,
+  [C.facebook && link(C.facebook, "Facebook"), C.tiktok && link(C.tiktok, "TikTok")].filter(Boolean).join(" · ")].filter(Boolean);
+home = home.replace(/<!-- cong-ty -->[\s\S]*?<!-- \/cong-ty -->/, `<!-- cong-ty -->${office.map((x) => `<span>${x}</span>`).join("")}<!-- /cong-ty -->`);
+home = home.replace(/<!-- dia-chi -->[\s\S]*?<!-- \/dia-chi -->/, `<!-- dia-chi -->${C.address ? `<p class="contact__at">Văn phòng: ${C.address}${C.map ? `. ${link(C.map, "Chỉ đường")}` : ""}</p>` : ""}<!-- /dia-chi -->`);
+home = home.replace(/("@type": "Organization",\n)[\s\S]*?( {4}"name": )/, (m, a, b) => a + [
+  C.name && ["legalName", C.name], C.taxCode && ["taxID", C.taxCode], C.email && ["email", C.email],
+  C.address && ["address", { "@type": "PostalAddress", streetAddress: C.address, addressCountry: "VN" }],
+  (C.facebook || C.tiktok) && ["sameAs", [C.facebook, C.tiktok].filter(Boolean)],
+].filter(Boolean).map(([k, v]) => `    "${k}": ${JSON.stringify(v)},\n`).join("") + b);
 writeFileSync(new URL("index.html", root), home);
 
 const cut = (from, to) => {
@@ -380,6 +395,92 @@ page({
 
 /* ====== BÀI VIẾT ====== */
 const org = { "@type": "Organization", name: "Biển số đẹp Tiên Phong", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}assets/logo.webp` } };
+/* ====== GIỚI THIỆU, ĐẤU GIÁ HỘ ====== */
+const photo = (src, w, h, alt) => `<img src="assets/${src}" width="${w}" height="${h}" loading="lazy" alt="${alt}" />`;
+const facts = [["Tên công ty", C.name], ["Địa chỉ", C.address && `${C.address}${C.map ? ` (${link(C.map, "chỉ đường")})` : ""}`], ["Mã số thuế", C.taxCode], ["Giờ làm việc", C.hours],
+  ["Điện thoại, Zalo", '<a href="tel:0396298999">0396.298.999</a>, <a href="tel:0852265555">085.226.5555</a>'], ["Email", C.email && `<a href="mailto:${C.email}">${C.email}</a>`],
+  ["Kênh chính thức", [C.facebook && link(C.facebook, "Facebook"), C.tiktok && link(C.tiktok, "TikTok")].filter(Boolean).join(", ")]].filter(([, v]) => v);
+page({
+  ...ABOUT, skip: "gioithieu",
+  ld: [{ "@context": "https://schema.org", "@type": "AboutPage", name: ABOUT.title, url: SITE + ABOUT.slug, inLanguage: "vi" }],
+  main: `  <section class="lead-in">
+    <div class="wrap lead-in__in">
+      <div>
+        ${crumb(ABOUT.name)}
+        <h1>Tiên Phong, kho biển số đẹp cho ô tô và xe máy</h1>
+        <p>Chúng tôi giúp bạn chọn biển đẹp vừa ngân sách, rồi lo hồ sơ cho đến khi biển về định danh của bạn.</p>
+        <p class="chips"><a class="btn btn--gold" href="./#kho">Xem kho biển</a><a class="btn btn--line" href="${BID.slug}">Đấu giá hộ</a></p>
+      </div>
+      <figure class="about__photo">${photo("nhom.webp", 900, 645, "Đội ngũ Tiên Phong tại văn phòng").replace(' loading="lazy"', "")}</figure>
+    </div>
+  </section>
+
+  <section class="prose" id="gioithieu">
+    <div class="wrap">
+      <h2>Cam kết với khách hàng</h2>
+      <ol class="promises">${PROMISES.map(([h, t]) => `<li><h3>${h}</h3><p>${t}</p></li>`).join("")}</ol>
+    </div>
+    <div class="wrap">
+      <h2>Chúng tôi làm gì?</h2>
+      <div class="prose__in">
+        <article><h3>Bán biển có sẵn</h3><p>Kho gồm biển ô tô, xe máy và biển vàng, có giá và ý nghĩa từng con số. Bạn lọc được theo tỉnh thành, ngân sách, mệnh hay số nút. <a href="./#kho">Xem kho biển</a></p></article>
+        <article><h3>Tìm biển và đấu giá hộ</h3><p>Chưa có biển ưng ý, bạn gửi con số và ngân sách. Chúng tôi tìm giúp hoặc thay bạn vào phòng đấu giá. <a href="${BID.slug}">Xem cách đấu giá hộ</a></p></article>
+        <article><h3>Làm thủ tục</h3><p>Chúng tôi chuẩn bị hồ sơ, ký công chứng, sang tên và thu hồi đăng ký theo đúng quy định. <a href="${GUIDES[0].slug}">Xem chín bước giao dịch</a></p></article>
+      </div>
+    </div>
+    <div class="wrap about__shots">
+      ${photo("khach.webp", 800, 660, "Đón khách tại văn phòng Tiên Phong")}
+      ${photo("giao4.webp", 748, 598, "Tiên Phong trao biển 30L-333.31 cho khách")}
+      ${photo("hop.webp", 600, 450, "Buổi họp tại văn phòng Tiên Phong")}
+    </div>
+    <div class="wrap">
+      <h2>Thông tin liên hệ</h2>
+      <dl class="about__facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+    </div>
+  </section>`,
+});
+
+{
+  const day = BID.date.split("-").reverse().join("/");
+  const parts = [...BID.body, ["Căn cứ pháp lý", `<ul>${BID.legal.map((x) => `<li>${x}</li>`).join("")}</ul><p class="post__note">Nội dung tổng hợp theo quy định tính đến ngày ${day}, để bạn tham khảo. Mỗi phiên có quy chế riêng, chúng tôi kiểm tra lại trước khi đăng ký cho bạn.</p>`]];
+  page({
+    ...BID, skip: "bai",
+    ld: [{ "@context": "https://schema.org", "@type": "Service", name: BID.h1, description: BID.desc, areaServed: "VN", url: SITE + BID.slug, provider: org }],
+    main: `  <section class="lead-in">
+    <div class="wrap lead-in__in">
+      <div>
+        ${crumb(BID.name)}
+        <h1>${BID.h1}</h1>
+        <p>${BID.lead}</p>
+        <form class="search" id="bidForm">
+          <label class="sr" for="bidQ">Con số bạn muốn đấu giá</label>
+          <input id="bidQ" type="text" autocomplete="off" enterkeyhint="next" maxlength="45" placeholder="Ví dụ: 99A đuôi 68" />
+          <button class="btn btn--gold" type="submit">Gửi yêu cầu</button>
+        </form>
+        <p class="lead__error" id="bidError" role="alert" hidden>Bạn nhập con số hoặc đuôi số muốn tìm.</p>
+      </div>
+      ${art({ car: "99A-123.45" })}
+    </div>
+  </section>
+
+  <section class="prose post" id="bai">
+    <div class="wrap post__in">
+      <article>
+${parts.map(([h, html], i) => `        <h2 id="muc-${i + 1}">${h}</h2>\n        ${html}`).join("\n")}
+      </article>
+      <aside>
+        <nav aria-labelledby="mucluc"><b id="mucluc">Trong trang này</b><ol>${parts.map(([h], i) => `<li><a href="#muc-${i + 1}">${h}</a></li>`).join("")}</ol></nav>
+        <div class="post__ask"><b>Đã có con số trong đầu?</b><p>Nhắn Zalo, chúng tôi kiểm tra biển đó có sắp đấu giá không.</p><a class="btn btn--zalo" data-zalo>Chat Zalo</a></div>
+      </aside>
+    </div>
+    <div class="wrap">
+      <h2>Đọc thêm</h2>
+      <div class="posts">${["dau-gia-bien-so-xe", GUIDES[0].slug, "bien-so-dinh-danh"].map((s) => post(ARTICLES.find((x) => x.slug === s))).join("")}</div>
+    </div>
+  </section>`,
+  });
+}
+
 for (const a of ARTICLES) {
   const date = a.date || UPDATED, day = date.split("-").reverse().join("/");
   const others = ARTICLES.filter((x) => x !== a);
@@ -502,7 +603,7 @@ page({
   main: lost("Tìm biển thay thế", "Biển bạn tìm có thể đã được gỡ khỏi kho. Bạn xem cả kho hoặc nhắn Zalo để chúng tôi tìm giúp."),
 });
 
-const urls = ["", ...PAGES.map((p) => p.slug), BIRTH.slug, DECODE.slug, FATE.slug, FINE.slug, BLOG.slug, ...ARTICLES.map((a) => a.slug)];
+const urls = ["", ABOUT.slug, BID.slug, ...PAGES.map((p) => p.slug), BIRTH.slug, DECODE.slug, FATE.slug, FINE.slug, BLOG.slug, ...ARTICLES.map((a) => a.slug)];
 writeFileSync(new URL("sitemap.xml", root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(new URL("robots.txt", root), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\nSitemap: ${SITE}sitemap-bien.xml\n`);
 console.log(`Đã tạo ${urls.length - 1} trang, sitemap.xml và robots.txt`);

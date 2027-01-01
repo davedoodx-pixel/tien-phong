@@ -862,7 +862,8 @@ function renderAds() {
   const cars = DATA.filter((p) => p.vehicle === "Ô tô").sort((a, b) => b.price - a.price), used = new Set(); // không lặp biển giữa các banner
   document.querySelectorAll("[data-ad]").forEach((box) => {
     const [g, v] = box.dataset.ad.split(":");
-    const list = g === "budget" && !v ? BANDS.slice(1, 4).map(([name]) => cars.find((p) => p.band === name && !used.has(p))).filter(Boolean)
+    const list = g === "tet" ? ["Lộc phát", "Thần tài", "Tam hoa"].reduce((out, t) => [...out, cars.find((p) => p.tags.includes(t) && p.price && p.price < 200 && !out.includes(p))], []).filter(Boolean)
+      : g === "budget" && !v ? BANDS.slice(1, 4).map(([name]) => cars.find((p) => p.band === name && !used.has(p))).filter(Boolean)
       : (v === "Xe máy" ? DATA : cars).filter((p) => !used.has(p) && GROUPS[g].test(p, new Set([v]))).sort((a, b) => b.price - a.price).slice(0, 3);
     list.forEach((p) => used.add(p));
     box.innerHTML = list.map(plateHTML).join("");
@@ -870,6 +871,15 @@ function renderAds() {
   const copyAd = $("adsTrack")?.lastElementChild.querySelector("[data-ad]"); // bản sao của banner đầu, hiện đúng biển như banner đầu
   if (copyAd) copyAd.innerHTML = document.querySelector("[data-ad]").innerHTML;
 }
+
+// Banner theo dịp: chỉ hiện trong khoảng data-from đến data-to. data-tet là ngày mùng Một, dùng để đếm ngày.
+document.querySelectorAll(".ad[data-to]").forEach((a) => {
+  const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10); // ngày theo giờ Việt Nam
+  if (today < a.dataset.from || today > a.dataset.to) return a.remove();
+  const days = Math.round((Date.parse(a.dataset.tet) - Date.parse(today)) / 864e5);
+  if (days > 0) a.querySelector("small").textContent = `Còn ${days} ngày nữa là Tết`;
+  else { a.querySelector("b").textContent = "Biển đẹp đầu xuân"; a.querySelector("small").textContent = "Chúc mừng năm mới Đinh Mùi"; }
+});
 
 if ($("adsTrack")) {
   const track = $("adsTrack"), nav = $("adsNav"), n = track.children.length;
@@ -919,6 +929,7 @@ const GROUPS = {
   budget: { title: "Ngân sách", param: "gia", options: () => BANDS.map((b) => b[0]), test: oneOf((p) => [p.band]) },
   region: { title: "Tỉnh thành", param: "tinh", options: regionsByCount, test: oneOf((p) => [p.region]) },
   menh: { title: "Hợp mệnh", param: "menh", options: () => MENH, label: (v) => `Mệnh ${v}`, test: oneOf((p) => p.menh) },
+  nut: { title: "Số nút", param: "nut", options: () => ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], label: (v) => `${v} nút`, test: oneOf((p) => [String(soNut(p.digits).nut)]) },
   avoid: { title: "Tránh số", param: "tranh", options: () => ["4", "7"], label: (v) => `Không có số ${v}`, test: (p, set) => ![...set].some((d) => p.digits.includes(d)) },
 };
 const picked = Object.fromEntries(Object.keys(GROUPS).map((g) => [g, new Set()]));
@@ -1417,6 +1428,14 @@ document.addEventListener("click", (e) => {
   if (b.dataset.opt) toggle(b.dataset.opt);
   else if (b.dataset.find) find(b.dataset.find);
   else find("", b.dataset.quick);
+});
+$("bidForm")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const so = $("bidQ").value.trim();
+  $("bidError").hidden = !!so;
+  if (!so) return $("bidQ").focus();
+  if (!$("leadNote").value) $("leadNote").value = "Nhờ Tiên Phong đấu giá hộ.";
+  goLead(`Đấu giá hộ: ${so}`);
 });
 $("heroForm")?.addEventListener("submit", (e) => {
   e.preventDefault();

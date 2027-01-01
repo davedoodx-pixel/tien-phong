@@ -29,12 +29,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20270103i" />
+  <link rel="stylesheet" href="style.css?v=20270104a" />
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "legalName": "Công ty Cổ phần Biển Số Đẹp Tiên Phong",
+    "taxID": "2401002537",
+    "email": "biensodeptienphong@gmail.com",
+    "address": {"@type":"PostalAddress","streetAddress":"Lô biệt thự số 2, Tiểu khu 1, TDP Thanh Bình, xã Lục Nam, tỉnh Bắc Ninh","addressCountry":"VN"},
     "name": "Tổng kho biển số đẹp Tiên Phong",
     "url": "https://biensodeptienphong.com/",
     "logo": "https://biensodeptienphong.com/assets/apple-touch-icon.png",
@@ -57,16 +61,17 @@
     </a>
     <nav class="nav" aria-label="Điều hướng chính">
       <a href="./">Trang chủ</a>
-      <a href="./#kho">Kho biển số</a>
+      <a href="./#kho">Kho biển</a>
       <div class="kinds">
         <button type="button" id="kindsOpen" aria-expanded="false" aria-controls="kinds">Loại biển</button>
         <div class="kinds__box" id="kinds" hidden>
           <!-- kinds --><div><b>Dạng biển</b><a href="bien-so-tu-quy">Biển tứ quý</a><a href="bien-so-tam-hoa">Biển tam hoa</a><a href="bien-so-ganh">Biển số gánh</a><a href="bien-so-to">Biển số to 6789</a><a href="bien-so-lap-kep">Biển lặp kép</a><a href="bien-so-nam-sinh">Biển năm sinh</a></div><div><b>Ý nghĩa số</b><a href="bien-so-loc-phat">Biển lộc phát 68, 86</a><a href="bien-so-than-tai">Biển thần tài 39, 79</a><a href="bien-so-phat-tai">Biển phát tài 83, 38</a><a href="bien-so-ong-dia">Biển Ông Địa 38, 78</a><a href="bien-so-tai-loc">Biển tài lộc 36, 63</a><a href="bien-so-sinh-loc">Biển sinh lộc 56, 58</a></div><div><div><b>Loại xe</b><a href="bien-so-o-to-dep">Biển ô tô</a><a href="bien-so-xe-may-dep">Biển xe máy</a></div><div><b>Tỉnh thành</b><a href="bien-so-dep-ha-noi">Biển số Hà Nội</a><a href="bien-so-dep-bac-ninh">Biển số Bắc Ninh</a><a href="bien-so-dep-tp-hcm">Biển số TP HCM</a></div></div><div><b>Ngân sách</b><a href="bien-so-86-90-trieu">Biển 86 – 90 triệu</a><a href="bien-so-100-110-trieu">Biển 100 – 110 triệu</a><a href="bien-so-tren-110-trieu">Biển trên 110 triệu</a><a href="bien-so-tu-150-trieu">Biển từ 150 triệu</a></div><div><b>Đuôi số</b><a href="bien-so-duoi-99">Biển đuôi 99</a><a href="bien-so-duoi-88">Biển đuôi 88</a><a href="bien-so-duoi-79">Biển đuôi 79</a><a href="bien-so-duoi-68">Biển đuôi 68</a><a href="bien-so-duoi-86">Biển đuôi 86</a><a href="bien-so-duoi-66">Biển đuôi 66</a><a href="bien-so-duoi-89">Biển đuôi 89</a><a href="bien-so-duoi-98">Biển đuôi 98</a><a href="bien-so-duoi-55">Biển đuôi 55</a><a href="bien-so-duoi-39">Biển đuôi 39</a></div><!-- /kinds -->
         </div>
       </div>
-      <a href="dich-bien-so">Dịch biển số</a>
+      <a href="dich-bien-so">Dịch biển</a>
       <a href="bien-so-hop-menh">Hợp mệnh</a>
       <a href="tra-cuu-phat-nguoi">Phạt nguội</a>
+      <a href="dau-gia-ho">Đấu giá hộ</a>
       <a href="kinh-nghiem">Kinh nghiệm</a>
     </nav>
     <button class="btn btn--gold topbar__contact" type="button" data-contact>Liên hệ</button>
@@ -99,6 +104,7 @@
         <a class="contact__phone" href="tel:0396298999">0396.298.999</a>
         <a class="contact__phone" href="tel:0852265555">085.226.5555</a>
         <div class="contact__btns"><a class="btn btn--zalo" data-zalo>Chat Zalo</a></div>
+        <!-- dia-chi --><p class="contact__at">Văn phòng: Lô biệt thự số 2, Tiểu khu 1, TDP Thanh Bình, xã Lục Nam, tỉnh Bắc Ninh. <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></p><!-- /dia-chi -->
       </div>
 
       <form class="lead" id="leadForm" novalidate>
@@ -140,7 +146,8 @@
     <div><b>Loại xe</b><a href="bien-so-o-to-dep">Biển ô tô</a><a href="bien-so-xe-may-dep">Biển xe máy</a><a href="danh-sach-bien">Tất cả biển trong kho</a></div>
     <div><b>Tỉnh thành</b><a href="bien-so-dep-ha-noi">Biển số Hà Nội</a><a href="bien-so-dep-bac-ninh">Biển số Bắc Ninh</a><a href="bien-so-dep-tp-hcm">Biển số TP HCM</a></div>
     <div><b>Tiện ích</b><a href="dich-bien-so">Dịch biển số</a><a href="bien-so-hop-menh">Biển số hợp mệnh</a><a href="tra-cuu-phat-nguoi">Tra cứu phạt nguội</a></div>
-    <div><b>Kinh nghiệm</b><a href="quy-trinh-giao-dich-bien-so">Quy trình giao dịch tại Tiên Phong</a><a href="cac-dang-bien-so-dep">Các dạng biển số đẹp</a><a href="chon-bien-so-theo-ngan-sach">Chọn biển số theo ngân sách</a><a href="ky-hieu-bien-so-34-tinh-thanh">Ký hiệu biển số 34 tỉnh thành</a><a href="bien-so-dinh-danh">Biển số định danh là gì</a><a href="kinh-nghiem">Tất cả bài viết</a></div>
+    <div><b>Kinh nghiệm</b><a href="cac-dang-bien-so-dep">Các dạng biển số đẹp</a><a href="chon-bien-so-theo-ngan-sach">Chọn biển số theo ngân sách</a><a href="ky-hieu-bien-so-34-tinh-thanh">Ký hiệu biển số 34 tỉnh thành</a><a href="bien-so-dinh-danh">Biển số định danh là gì</a><a href="mua-ban-xe-kem-bien-so-trung-dau-gia">Mua bán xe kèm biển trúng đấu giá</a><a href="kinh-nghiem">Tất cả bài viết</a></div>
+    <div><b>Tiên Phong</b><a href="gioi-thieu">Giới thiệu</a><a href="dau-gia-ho">Đấu giá hộ</a><a href="quy-trinh-giao-dich-bien-so">Quy trình giao dịch</a></div>
     <div><b>Ngân sách</b><a href="bien-so-86-90-trieu">Biển 86 – 90 triệu</a><a href="bien-so-100-110-trieu">Biển 100 – 110 triệu</a><a href="bien-so-tren-110-trieu">Biển trên 110 triệu</a><a href="bien-so-tu-150-trieu">Biển từ 150 triệu</a></div>
     <div><b>Đuôi số</b><a href="bien-so-duoi-99">Biển đuôi 99</a><a href="bien-so-duoi-88">Biển đuôi 88</a><a href="bien-so-duoi-79">Biển đuôi 79</a><a href="bien-so-duoi-68">Biển đuôi 68</a><a href="bien-so-duoi-86">Biển đuôi 86</a><a href="bien-so-duoi-66">Biển đuôi 66</a><a href="bien-so-duoi-89">Biển đuôi 89</a><a href="bien-so-duoi-98">Biển đuôi 98</a><a href="bien-so-duoi-55">Biển đuôi 55</a><a href="bien-so-duoi-39">Biển đuôi 39</a></div>
     <!-- /links -->
@@ -148,6 +155,7 @@
   <div class="wrap footer__in">
     <span class="brand"><img src="assets/logo.webp" width="92" height="38" alt="" loading="lazy" /><span><b>Biển số đẹp</b><small>Tiên Phong Official</small></span></span>
     <p>Giá và tình trạng biển trên web để tham khảo, vui lòng liên hệ để được xác nhận.</p>
+    <p class="footer__us"><!-- cong-ty --><span><b>Công ty Cổ phần Biển Số Đẹp Tiên Phong</b></span><span>Lô biệt thự số 2, Tiểu khu 1, TDP Thanh Bình, xã Lục Nam, tỉnh Bắc Ninh · <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></span><span>Mã số thuế: 2401002537</span><!-- /cong-ty --></p>
   </div>
 </footer>
 
@@ -174,6 +182,8 @@
       <a href="bien-so-hop-menh">Biển hợp mệnh</a>
       <a href="tra-cuu-phat-nguoi">Tra phạt nguội</a>
       <a href="kinh-nghiem">Kinh nghiệm</a>
+      <a href="dau-gia-ho">Đấu giá hộ</a>
+      <a href="gioi-thieu">Giới thiệu</a>
       <a href="./#bangiao">Bàn giao</a>
       <a href="./#dichvu">Dịch vụ</a>
       <a href="./#hoidap">Hỏi đáp</a>
@@ -259,8 +269,8 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="y-nghia.js?v=20270103i"></script>
-<script src="kho.js?v=20270103i"></script>
-<script src="script.js?v=20270103i"></script>
+<script src="y-nghia.js?v=20270104a"></script>
+<script src="kho.js?v=20270104a"></script>
+<script src="script.js?v=20270104a"></script>
 </body>
 </html>
