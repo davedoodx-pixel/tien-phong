@@ -20,9 +20,9 @@ export const PROMISES = [
 export const BID = {
   slug: "dau-gia-ho", name: "Đấu giá hộ", group: "Tiên Phong",
   title: "Đấu giá hộ biển số xe: cách làm, chi phí, rủi ro | Tiên Phong",
-  desc: "Gửi con số bạn muốn, Tiên Phong tìm biển sắp đấu giá và trả giá giúp bạn, không vượt mức đã chốt. Biển trúng về tên bạn.",
+  desc: "Gửi con số bạn muốn, Tiên Phong tìm biển sắp đấu giá và trả giá giúp trên tài khoản của bạn, không vượt mức đã chốt.",
   h1: "Đấu giá hộ biển số xe",
-  lead: "Bạn cho biết con số và mức giá cao nhất. Tiên Phong theo dõi danh sách, làm hồ sơ và vào phòng đấu giá giúp bạn. Biển trúng về tên bạn.",
+  lead: "Bạn cho biết con số và mức giá cao nhất. Tiên Phong theo dõi danh sách, làm hồ sơ và trả giá giúp trên tài khoản của bạn. Biển trúng đứng tên bạn.",
   date: "2027-01-01",
   legal: [`${LAW}, Điều 37 và Điều 38`, ND156],
   body: [
@@ -35,9 +35,9 @@ export const BID = {
       ["Gửi con số bạn muốn", "Cho chúng tôi biết dãy số hoặc đuôi số, tỉnh thành, loại xe và ngân sách.", "Bạn", "Yêu cầu rõ ràng"],
       ["Tìm biển sắp đấu giá", "Chúng tôi dò danh sách biển đưa ra đấu giá và gửi bạn các biển gần ý nhất.", "Tiên Phong", "Danh sách biển để chọn"],
       ["Chốt biển và giá cao nhất", "Hai bên thống nhất biển, mức giá cao nhất được trả và phí dịch vụ trước khi đăng ký.", "Bạn và Tiên Phong", "Giá cao nhất và phí đã chốt"],
-      ["Đăng ký và nộp tiền đặt trước", "Chúng tôi lo hồ sơ cho biển bạn đã chọn. Tiền đặt trước phải nộp muộn nhất 2 ngày trước ngày mở cuộc đấu giá.", "Bạn và Tiên Phong", "Đủ điều kiện vào phòng đấu giá"],
-      ["Trả giá", "Chúng tôi trả giá đúng giờ và dừng lại khi chạm mức bạn đã chốt.", "Tiên Phong", "Kết quả đấu giá"],
-      ["Nộp tiền và đăng ký xe", "Tiền trúng đấu giá phải nộp đủ trong 30 ngày, biển phải đăng ký vào xe trong 12 tháng. Chúng tôi nhắc bạn trước hạn.", "Bạn và Tiên Phong", "Biển về tên bạn"],
+      ["Đăng ký và nộp tiền đặt trước", "Tài khoản và hồ sơ đấu giá đứng tên bạn, chúng tôi thao tác giúp. Tiền đặt trước phải nộp muộn nhất 2 ngày trước ngày mở cuộc đấu giá.", "Bạn và Tiên Phong", "Đủ điều kiện vào phòng đấu giá"],
+      ["Trả giá", "Chúng tôi trả giá đúng giờ trên tài khoản của bạn và dừng lại khi chạm mức bạn đã chốt.", "Tiên Phong", "Kết quả đấu giá"],
+      ["Nộp tiền và đăng ký xe", "Tiền trúng đấu giá phải nộp đủ trong 30 ngày, biển phải đăng ký vào xe trong 12 tháng. Chúng tôi nhắc bạn trước hạn.", "Bạn và Tiên Phong", "Biển đứng tên bạn"],
     ])],
     ["Chi phí gồm những gì?", table(["", "Ô tô", "Xe máy"], [
       ["Giá khởi điểm", "40 triệu", "5 triệu"],
@@ -49,7 +49,7 @@ export const BID = {
     ["Điều cần biết trước khi nhờ", ul(
       "<b>Không ai chắc trúng.</b> Giá cuối cùng tuỳ vào số người cùng thích biển đó. Nơi nào hứa chắc trúng, bạn nên cẩn thận.",
       "<b>Trúng mà bỏ thì mất tiền.</b> Quá 30 ngày không nộp đủ, số tiền đã nộp không được hoàn và người trúng không được đấu giá trong 12 tháng.")],
-    ["Câu hỏi thường gặp", "<h3>Biển trúng đứng tên ai?</h3>" + p("Biển về tên bạn. Hai bên thống nhất cách đứng tên khi đăng ký đấu giá, rồi Tiên Phong theo thủ tục đến khi biển về định danh của bạn.")
+    ["Câu hỏi thường gặp", "<h3>Biển trúng đứng tên ai?</h3>" + p("Đứng tên bạn. Bạn là người đăng ký và là người trúng đấu giá, Tiên Phong chỉ thao tác giúp trên tài khoản của bạn. Vì vậy biển không phải sang tên qua người khác.")
       + "<h3>Tôi tự đấu giá được không?</h3>" + p("Được. Bài <a href=\"dau-gia-bien-so-xe\">cách tham gia đấu giá biển số xe</a> hướng dẫn từng bước để bạn tự làm.")
       + "<h3>Không trúng thì sao?</h3>" + p("Tiền đặt trước được hoàn lại. Tiên Phong tìm biển khác gần ý bạn, trong danh sách đấu giá hoặc trong kho.")],
   ],
