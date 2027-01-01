@@ -92,7 +92,7 @@ for (const p of stock) {
     <div class="wrap decoded__stock">
       <h2>Biển tương tự trong kho</h2>
       <div class="list" id="pSimilar">${near.map(card).join("")}</div>
-      <div class="decoded__btns"><a class="btn btn--line" href="${parent.slug}">Xem thêm ${lower(parent.name)}</a>${[tailOf(p), kindOf(p)].filter(Boolean).map((x) => `<a class="btn btn--line" href="${x.slug}">Xem ${lower(x.name)}</a>`).join("")}<a class="btn btn--line" href="quy-trinh-giao-dich-bien-so">Quy trình giao dịch</a></div>
+      <div class="decoded__btns"><a class="btn btn--line" href="${parent.slug}">Xem thêm ${lower(parent.name)}</a>${[tailOf(p), kindOf(p), pageOf(`budget:${p.band}`)].filter(Boolean).map((x) => `<a class="btn btn--line" href="${x.slug}">Xem ${lower(x.name)}</a>`).join("")}<a class="btn btn--line" href="quy-trinh-giao-dich-bien-so">Quy trình giao dịch</a></div>
     </div>
   </section>`,
   });

@@ -1,9 +1,11 @@
 // Nội dung các trang theo loại biển và tỉnh thành.
 // scope: nhóm lọc cố định của trang, viết như data-quick ở trang chủ.
-// Trang theo hai số cuối nằm ở tools/duoi-so.mjs, theo ý nghĩa con số và kiểu lặp ở tools/con-so.mjs.
+// Trang theo hai số cuối nằm ở tools/duoi-so.mjs, theo ý nghĩa con số và kiểu lặp ở tools/con-so.mjs,
+// theo mức giá ở tools/ngan-sach.mjs.
 // chips: [chữ trên nút, từ khoá tìm trong trang]
 import { KIND_PAGES } from "./con-so.mjs";
 import { TAILS } from "./duoi-so.mjs";
+import { BUDGETS } from "./ngan-sach.mjs";
 
 const LIST = [
   {
@@ -210,9 +212,10 @@ const LIST = [
     ],
   },
   ...KIND_PAGES,
+  ...BUDGETS,
   ...TAILS,
 ];
 
 // Xếp theo nhóm, đúng thứ tự trong menu
-const GROUPS = ["Dạng biển", "Ý nghĩa số", "Loại xe", "Tỉnh thành", "Đuôi số"];
+const GROUPS = ["Dạng biển", "Ý nghĩa số", "Loại xe", "Tỉnh thành", "Ngân sách", "Đuôi số"];
 export const PAGES = GROUPS.flatMap((g) => LIST.filter((p) => p.group === g));

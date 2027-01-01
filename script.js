@@ -849,8 +849,7 @@ function renderPicks() {
     const star = cars.find((p) => pool.includes(p) && !used.has(p.plate)) || pool[0];
     a.hidden = !star;
     if (!star) return;
-    used.add(star.plate);
-    a.querySelector("[data-show]").innerHTML = plateHTML(star);
+    if (a.querySelector("[data-show]")) { used.add(star.plate); a.querySelector("[data-show]").innerHTML = plateHTML(star); }
     a.querySelector("small").textContent = `${pool.length} biển`;
   });
 }
@@ -1268,8 +1267,8 @@ async function load() {
     renderPicks();
     document.querySelectorAll("[data-quick]").forEach((b) => {
       const [g, v] = b.dataset.quick.split(":");
-      const n = DATA.filter((p) => GROUPS[g].test(p, new Set([v]))).length;
-      b.querySelector("[data-count]").textContent = `${n} biển`;
+      const n = POOL.filter((p) => GROUPS[g].test(p, new Set([v]))).length, count = b.querySelector("[data-count]");
+      if (count) count.textContent = `${n} biển`;
       b.hidden = !n;
     });
     apply();
@@ -1310,8 +1309,14 @@ document.addEventListener("click", (e) => {
   else if (view) { if ($("savedBox").open) $("savedBox").close(); openPlate(view.dataset.view); }
   else if (e.target.closest("[data-reset]")) { clearAll(); apply(); }
   else if (e.target.closest("[data-reload]")) load();
-  else if (e.target.closest("[data-request]")) goLead([scopeName, $("q").value.trim(), ...Object.keys(GROUPS).flatMap((g) => [...picked[g]].map((v) => labelOf(g, v)))].filter(Boolean).join(", ").slice(0, 60));
+  else if (e.target.closest("[data-request]")) askPlate();
 });
+// Gửi yêu cầu tìm biển, điền sẵn những gì khách đang lọc; ở trang theo mức giá thì điền vào ô ngân sách
+function askPlate() {
+  const budget = scopeGroup === "budget";
+  if (budget && !$("leadBudget").value) $("leadBudget").value = scopeValue;
+  goLead([budget ? "" : scopeName, $("q").value.trim(), ...Object.keys(GROUPS).flatMap((g) => [...picked[g]].map((v) => labelOf(g, v)))].filter(Boolean).join(", ").slice(0, 60));
+}
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-opt],[data-find],[data-quick],[data-sub]");
   if (!b) return;

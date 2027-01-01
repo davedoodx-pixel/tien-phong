@@ -10,7 +10,7 @@ NỘI DUNG
 - Mỗi bài phải có ít nhất một thứ người đọc không thấy ở bài khác: số đếm thật (tính bằng code từ 100.000 dãy số), bảng so sánh, ví dụ làm từng bước, danh sách việc cần kiểm tra.
 - 600 đến 1.300 từ, 4 đến 7 mục. Câu ngắn, xưng "chúng tôi", gọi người đọc là "bạn". Không nhồi từ khoá.
 - Không lặp ý của bài đã có; cần nhắc thì dẫn link tới bài đó. Ít nhất 2 link tới trang khác trong website.
-- Nhiều chủ đề đã có trang riêng (tools/pages.mjs, con-so.mjs, duoi-so.mjs, và bien-so-nam-sinh): số to, lặp kép, năm sinh, Ông Địa, phát tài, các đuôi số. Bài cùng chủ đề phải nói điều trang đó chưa có và dẫn link tới trang đó.
+- Nhiều chủ đề đã có trang riêng (tools/pages.mjs, con-so.mjs, duoi-so.mjs, ngan-sach.mjs, và bien-so-nam-sinh): số to, lặp kép, năm sinh, Ông Địa, phát tài, các đuôi số, các mức giá. Bài cùng chủ đề phải nói điều trang đó chưa có và dẫn link tới trang đó.
 - Ý nghĩa con số, mệnh, phong thuỷ: nói rõ là quan niệm dân gian, không hứa may mắn, tài lộc.
 
 KHÔNG ĐƯỢC

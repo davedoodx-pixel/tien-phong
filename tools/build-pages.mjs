@@ -21,7 +21,8 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g
 // Danh sách liên kết ở chân trang, dùng chung cho mọi trang
 const NEWS = "Kinh nghiệm";
 const TAIL = "Đuôi số"; // danh sách dài nên để cuối
-const groups = [...new Set([...PAGES.map((p) => p.group).filter((g) => g !== TAIL), TOOLS, NEWS, TAIL])];
+const BUDGET = "Ngân sách"; // ở chân trang nằm thành một hàng ngang, như Đuôi số
+const groups = [...new Set([...PAGES.map((p) => p.group).filter((g) => g !== TAIL && g !== BUDGET), TOOLS, NEWS, BUDGET, TAIL])];
 const footerLinks = [...PAGES, BIRTH, ALL, DECODE, FATE, FINE, ...GUIDES.slice(0, 5).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }];
 const links = groups.map((g) => `
     <div><b>${g}</b>${footerLinks.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`).join("");
@@ -39,7 +40,7 @@ home = home.replace(/<!-- posts -->[\s\S]*?<!-- \/posts -->/, `<!-- posts -->\n$
 // Bảng "Loại biển" ở đầu trang và danh sách trong menu
 const byGroup = (g) => `<div><b>${g}</b>${[...PAGES, BIRTH].filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`;
 const kinds = [...new Set(PAGES.map((p) => p.group))].map(byGroup).join("");
-const columns = [["Dạng biển"], ["Ý nghĩa số"], ["Loại xe", "Tỉnh thành"], [TAIL]].map((c) => (c.length > 1 ? `<div>${c.map(byGroup).join("")}</div>` : byGroup(c[0]))).join("");
+const columns = [["Dạng biển"], ["Ý nghĩa số"], ["Loại xe", "Tỉnh thành"], [BUDGET], [TAIL]].map((c) => (c.length > 1 ? `<div>${c.map(byGroup).join("")}</div>` : byGroup(c[0]))).join("");
 home = home.replace(/<!-- kinds -->[\s\S]*?<!-- \/kinds -->/, `<!-- kinds -->${columns}<!-- /kinds -->`);
 home = home.replace(/<!-- menu -->[\s\S]*?<!-- \/menu -->/, `<!-- menu -->${kinds}<div><b>Bài viết</b>${GUIDES.map((a) => `<a href="${a.slug}">${a.name}</a>`).join("")}</div><!-- /menu -->`);
 writeFileSync(new URL("index.html", root), home);
@@ -107,7 +108,7 @@ export const crumb = (name, parent) => `<nav class="crumb" aria-label="Đường
 
 // Bài viết nên đọc thêm ở mỗi nhóm trang
 const SHAPES = [...PAGES.filter((p) => ["Dạng biển", "Ý nghĩa số"].includes(p.group)), BIRTH];
-const READ = { "Dạng biển": "cac-dang-bien-so-dep", "Ý nghĩa số": "cac-dang-bien-so-dep", "Loại xe": "chon-bien-so-theo-ngan-sach", "Tỉnh thành": "ky-hieu-bien-so-34-tinh-thanh", "Đuôi số": "cac-dang-bien-so-dep" };
+const READ = { "Dạng biển": "cac-dang-bien-so-dep", "Ý nghĩa số": "cac-dang-bien-so-dep", "Loại xe": "chon-bien-so-theo-ngan-sach", "Tỉnh thành": "ky-hieu-bien-so-34-tinh-thanh", "Đuôi số": "cac-dang-bien-so-dep", [BUDGET]: "chon-bien-so-theo-ngan-sach" };
 for (const p of PAGES) {
   const related = [...PAGES.filter((x) => x !== p && x.group === p.group), ...PAGES.filter((x) => x.group !== p.group)].slice(0, 6);
   page({
@@ -119,7 +120,7 @@ for (const p of PAGES) {
         <h1>${p.h1}</h1>
         <p>${p.lead}</p>
         <p class="lead-in__stat" id="scopeStat" role="status"></p>
-        <p class="chips">${(p.subs || []).map(([t, k], i) => `<button type="button" data-sub="${k}" aria-pressed="${!i}">${t}</button>`).join("")}${p.chips.map(([t, q]) => `<button type="button" data-find="${q}">${t}</button>`).join("")}</p>
+        <p class="chips">${(p.subs || []).map(([t, k], i) => `<button type="button" data-sub="${k}" aria-pressed="${!i}">${t}</button>`).join("")}${p.chips.map(([t, q]) => `<button type="button" data-${q[0] === "@" ? `quick="${q.slice(1)}"` : `find="${q}"`}>${t}</button>`).join("")}</p>
       </div>
       <button class="stage" id="stage" type="button" aria-label="Xem biển minh hoạ"></button>
     </div>
