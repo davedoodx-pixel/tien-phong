@@ -1317,6 +1317,7 @@ if ($("soon")) auctionPlans().then((plans) => {
   if (!plans.length) return;
   const days = [...new Set(plans.map((x) => x.ngay))], total = plans.reduce((n, x) => n + x.so, 0);
   $("soonNote").textContent = `${total.toLocaleString("vi-VN")} biển đấu ngày ${days.map((d) => dayText(d)).join(", ")}. Hạn nộp tiền đặt trước gần nhất: ${dueText(plans.map((x) => x.han).sort()[0])}.`;
+  $("heroBid").textContent = `${total.toLocaleString("vi-VN")} biển đấu ngày ${days.map((d) => dayText(d)).join(", ")}`;
   const car = plans.find((x) => x.xe === "Ô tô"), moto = plans.find((x) => x.xe === "Xe máy");
   const pick = [...(car?.dep || []).slice(0, moto ? 4 : 6).map((s) => [s, car]), ...(moto?.dep || []).slice(0, car ? 2 : 6).map((s) => [s, moto])];
   $("soonList").innerHTML = pick.map(([s, x]) => {

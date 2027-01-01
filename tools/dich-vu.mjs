@@ -23,7 +23,7 @@ export const PROMISES = [
 export const SOON = {
   slug: "bien-sap-dau-gia", name: "Biển sắp đấu giá", group: "Tiên Phong",
   title: "Biển số sắp đấu giá: danh sách ô tô, xe máy mới nhất | Tiên Phong",
-  desc: "Tìm biển số ô tô, xe máy sắp đấu giá theo tỉnh thành, dạng số, số nút. Danh sách do Bộ Công an công bố, kèm ngày giờ đấu và hạn nộp tiền.",
+  desc: "Tìm biển số ô tô, xe máy sắp đấu giá theo tỉnh thành, loại xe, màu biển, dạng số. Danh sách do Bộ Công an công bố, kèm ngày giờ đấu và hạn nộp tiền.",
 };
 
 export const BID = {
@@ -51,9 +51,10 @@ export const BID = {
     ["Chi phí gồm những gì?", table(["", "Ô tô", "Xe máy"], [
       ["Giá khởi điểm", "40 triệu", "5 triệu"],
       ["Tiền đặt trước mỗi biển", "40 triệu", "5 triệu"],
+      ["Tiền đặt trước biển VIP đấu lại", "500 triệu", "50 triệu"],
       ["Tiền hồ sơ mỗi biển", "100.000 đ", "50.000 đ"],
       ["Mỗi bước giá", "5 triệu", "500.000 đ"],
-    ]) + p("Tiền đặt trước được trừ vào tiền trúng. Nếu không trúng, tiền này được hoàn trong 3 ngày làm việc kể từ khi kết thúc cuộc đấu giá.",
+    ]) + p("Biển VIP là ngũ quý từ 555.55 đến 999.99 và sảnh tiến 567.89. Mức 500 triệu áp dụng khi biển được đưa ra đấu lại sau lần thứ hai.", "Tiền đặt trước được trừ vào tiền trúng. Nếu không trúng, tiền này được hoàn trong 3 ngày làm việc kể từ khi kết thúc cuộc đấu giá.",
       "<b>Phí dịch vụ</b> của Tiên Phong được báo trước khi bạn đồng ý đăng ký. Ngoài ra còn lệ phí đăng ký xe khi bạn gắn biển.")],
     ["Điều cần biết trước khi nhờ", ul(
       "<b>Không ai chắc trúng.</b> Giá cuối cùng tuỳ vào số người cùng thích biển đó. Nơi nào hứa chắc trúng, bạn nên cẩn thận.",

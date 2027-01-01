@@ -186,6 +186,9 @@ function auctionRank(d) {
   return (at < 0 ? 11 : at) + (at > 1 ? [...d].reduce((n, c) => n + (/[47]/.test(c) ? 1 : c === "0" ? 0.6 : c < 5 ? 0.3 : 0), 0) : 0);
 }
 
+// Ngũ quý từ 555.55 và sảnh 567.89: đấu lại sau lần thứ hai thì tiền đặt trước là 500 triệu (ô tô), 50 triệu (xe máy)
+const auctionVip = (d) => /^([5-9])\1{4}$|^56789$/.test(d);
+
 // Vài biển đẹp của Bắc Ninh và Hà Nội cho trang chủ, xen kẽ hai nơi, bỏ biển có số 0, 4, 7
 function auctionBest(data, n) {
   const list = readAuction(data), [a, b] = ["Bắc Ninh", "Hà Nội"].map((r) => list.filter((p) => p.region === r && p.vehicle !== "Biển vàng" && !/[047]/.test(p.digits)));
@@ -239,4 +242,4 @@ function roundRect(g, x, y, w, h, r) { // ctx.roundRect chưa có trên iOS cũ
   g.closePath();
 }
 
-if (typeof module !== "undefined") module.exports = { SHEET_URL, esc, readStock, plateSlug, slugPlate, priceText, similarTo, readAuction, auctionBest, BEAUTY, KINDS, KIND_NAMES, plateHTML, bikeHTML, carHTML, meanHTML, meaningsOf, drawPlate, roundRect };
+if (typeof module !== "undefined") module.exports = { SHEET_URL, esc, readStock, plateSlug, slugPlate, priceText, similarTo, readAuction, auctionVip, auctionBest, BEAUTY, KINDS, KIND_NAMES, plateHTML, bikeHTML, carHTML, meanHTML, meaningsOf, drawPlate, roundRect };

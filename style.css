@@ -931,10 +931,11 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
 .bids{padding-block:clamp(22px,3vw,36px) clamp(36px,4.5vw,60px)}
 .bids__plans button{flex-direction:column;justify-content:center;align-items:flex-start;padding:8px 18px;border-radius:14px;line-height:1.35}
 .bids__plans small{font-size:13px;color:var(--muted)}
-.bids__info{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:12px 44px;margin:20px 0 0}
+.bids__info{display:grid;grid-template-columns:repeat(5,auto);justify-content:start;gap:12px 40px}
 .bids__info dt{font-size:14px;color:var(--muted)}
 .bids__info dd{font-weight:600}
-.bids__form{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:12px;margin-top:20px}
+.bids__form{display:grid;grid-template-columns:1.2fr repeat(4,1fr);gap:12px;margin-top:20px}
+.bids__form select:disabled{opacity:1;color:var(--muted);background-image:none;cursor:default}
 .bids__form label{font-size:14px;color:var(--soft)}
 .bids__form input{display:block;width:100%;margin-top:4px;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font-size:16px}
 .bids__count{margin-top:18px;color:var(--soft)}
@@ -949,9 +950,24 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
 @media (max-width:760px){
   .bids__info{grid-template-columns:1fr 1fr;gap:12px 20px}
   .bids__form{grid-template-columns:1fr 1fr}
+  .bids__form label:first-child{grid-column:1/-1}
 }
 @media (max-width:640px){
   .hero__text .hero__own{margin-top:6px;font-size:15px}
   .bids__plans{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
   .bids__plans button{flex:none}
+}
+.bids__plans:not([hidden]){margin-bottom:20px}
+.bids__vip{margin-top:14px;padding-left:14px;border-left:2px solid var(--gold);font-size:15px;line-height:1.5;color:var(--soft)}
+.bids__vip b{color:var(--gold-hi)}
+.item__vip{display:block;margin-top:2px;font-size:13px;line-height:1.35;font-weight:600;color:var(--gold-hi)}
+.hero__bid{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 16px;min-height:60px;border:1px solid #8a6d45;border-radius:14px;background:#1b1610;color:var(--ink);transition:border-color .15s,background .15s}
+.hero__bid:hover{border-color:var(--gold);background:#261d12}
+.hero__bid svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--gold-hi);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hero__bid b,.hero__bid small{display:block;line-height:1.35}
+.hero__bid b{color:var(--gold-hi)}
+.hero__bid small{font-size:14px;color:var(--soft)}
+.hero__bid i{flex:none;width:9px;height:9px;margin-left:auto;border:solid var(--gold-hi);border-width:2px 2px 0 0;transform:rotate(45deg)}
+@media (max-width:640px){
+  .hero__bid{margin-top:4px;min-height:56px;padding:8px 14px}
 }

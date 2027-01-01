@@ -499,13 +499,15 @@ page({
       <p id="dgWait" role="status">Đang tải lịch đấu giá…</p>
       <div class="notice" id="dgNone" hidden><p>Hiện chưa có phiên nào còn hạn đăng ký. Bộ Công an thường đăng danh sách trước ngày đấu từ 3 đến 7 ngày. Bạn gửi trước con số bên dưới, có phiên mới chúng tôi tìm giúp.</p></div>
       <div id="dgBox" hidden>
-        <div class="chips bids__plans" id="dgPlans" role="group" aria-label="Chọn phiên đấu giá"></div>
+        <div class="chips bids__plans" id="dgPlans" role="group" aria-label="Chọn ngày đấu"></div>
         <dl class="bids__info" id="dgInfo"></dl>
+        <p class="bids__vip" id="dgVip"></p>
         <form class="bids__form" id="dgForm" role="search">
           <label>Số cần tìm<input id="dgQ" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" maxlength="16" placeholder="Ví dụ: 888, *68" /></label>
+          <label>Loại xe<select id="dgXe"></select></label>
+          <label>Màu biển<select id="dgMau"><option value=""></option><option value="trang"></option><option value="vang"></option></select></label>
           <label>Tỉnh thành<select id="dgTinh"><option value="">Tất cả tỉnh thành</option></select></label>
           <label>Dạng số<select id="dgDang"></select></label>
-          <label>Số nút<select id="dgNut"></select></label>
         </form>
         <p class="bids__count" id="dgCount" role="status"></p>
         <div class="list" id="dgList"></div>
@@ -529,6 +531,7 @@ page({
     <div class="wrap prose__in">
       <article><h2>Nhờ đấu giá hộ thế nào?</h2><p>Bấm “Nhờ đấu giá hộ” ở biển bạn thích để gửi số biển qua Zalo. Hai bên chốt giá cao nhất và phí dịch vụ trước khi đăng ký. Biển trúng đứng tên bạn. <a href="${BID.slug}">Xem sáu bước và chi phí</a></p></article>
       <article><h2>Vì sao cần gửi sớm?</h2><p>Tiền hồ sơ và tiền đặt trước phải nộp trước ngày đấu khoảng hai ngày. Quá hạn đó thì không đăng ký được nữa, nên trang này cũng ẩn phiên đã hết hạn.</p></article>
+      <article><h2>Phải nộp những khoản nào?</h2><p>Mỗi biển ô tô nộp 40 triệu tiền đặt trước và 100.000 đ tiền hồ sơ, mỗi biển xe máy nộp 5 triệu và 50.000 đ. Biển VIP đấu lại sau lần thứ hai phải đặt trước 500 triệu với ô tô, 50 triệu với xe máy. Tiền đặt trước được trừ vào tiền trúng, không trúng thì được hoàn lại.</p></article>
       <article><h2>Giá khởi điểm có phải giá mua được?</h2><p>Không. Giá cuối cùng tuỳ vào số người cùng thích biển đó, biển càng đẹp thường càng nhiều người trả. Không ai chắc trúng.</p></article>
       <article><h2>Cần biển ngay?</h2><p>Biển trong <a href="./#kho">kho chính chủ của Tiên Phong</a> có giá ghi sẵn, không phải chờ lịch đấu và không phải cạnh tranh với người khác.</p></article>
     </div>
