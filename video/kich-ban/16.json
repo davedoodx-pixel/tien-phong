@@ -1,12 +1,12 @@
 {
  "tap": 16,
- "hook": ["Thế hệ", "*9X*", "mua ô tô,", "biển nào hợp?"],
+ "hook": ["Biển ô tô", "*theo năm sinh*"],
  "nhan": "Năm sinh · Ô tô",
  "canh": [
   {
    "loai": "hook",
    "cau": [
-    ["Thế hệ chín ích mua ô tô, chọn biển nào cho có dấu ấn riêng?", "Thế hệ 9X mua ô tô, chọn biển nào cho có dấu ấn riêng?"]
+    ["Năm biển theo năm sinh, có biển nào trùng năm của bác không?", "5 biển theo năm sinh, có biển nào trùng năm của bác không?"]
    ]
   },
   {
@@ -28,7 +28,7 @@
    "ghi": "Năm sinh 1995",
    "cau": [
     ["Biển thứ nhất: một một chín, chín năm.", "Biển 1: 119.95"],
-    ["Bốn số cuối là một chín chín năm, có bác nào sinh năm này không?", "Bốn số cuối là 1995, có bác nào sinh năm này không?"]
+    ["Bác nào sinh năm chín mươi lăm thì xem kỹ biển này nhé.", "Bác nào sinh năm 95 thì xem kỹ biển này nhé."]
    ]
   },
   {

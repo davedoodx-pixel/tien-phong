@@ -12,7 +12,7 @@ GIONG = 'Quốc Tuấn'  # giọng nam miền Bắc của nhân vật Tiên Phon
 SO = 'không một hai ba bốn năm sáu bảy tám chín'.split()
 ma = lambda c: hashlib.md5(f'{GIONG}|{c}'.encode()).hexdigest()[:16]
 def chuan(t):
-    t = unicodedata.normalize('NFC', t).lower().replace('lăm', 'năm').replace('thứ tư', 'thứ bốn').replace('hơn 300', 'hơn ba trăm')
+    t = unicodedata.normalize('NFC', t).lower().replace('mươi lăm', 'lăm').replace('lăm', 'năm').replace('thứ tư', 'thứ bốn').replace('hơn 300', 'hơn ba trăm')
     t = re.sub(r'\bba mươi mốt\b', 'ba một', t).replace('năm mươi mốt', 'năm một'); t = re.sub(r'(\w+) mươi', r'\1 không', t)
     t = re.sub(r'\d', lambda m: f' {SO[int(m[0])]} ', t).replace('nhọt', 'nhót')
     return re.sub(r'[^\w\s]', ' ', t).split()

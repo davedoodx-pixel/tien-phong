@@ -29,7 +29,7 @@ export const MO = {
     [['Tìm biển', '*1996*', 'theo năm sinh', 'có khó không?'], 'Tìm biển trùng năm sinh của mình, các bác tìm được chưa?', 'Năm của mình, của vợ chồng hay năm của con đều được.', ['Năm của mình,', 'hay năm của con?']],
     [['Con sinh năm', '*1999*', 'bố mẹ chọn', 'biển nào?'], 'Các bác muốn chọn biển theo năm sinh của con thì xem tập này.', 'Một con số gắn với gia đình thì không bao giờ quên.', ['Con số gắn với', 'gia đình mình']],
     [['Ai sinh năm', '*1998*', 'điểm danh', 'xem nào!'], 'Ai sinh năm chín hai, chín bảy, chín tám thì điểm danh nhé!', 'Đầu ba mươi Hà Nội có mấy biển trùng năm sinh này.', ['Hà Nội', 'theo năm sinh']],
-    [['Thế hệ', '*9X*', 'mua ô tô,', 'biển nào hợp?'], 'Thế hệ chín ích mua ô tô, chọn biển nào cho có dấu ấn riêng?', 'Lấy luôn năm sinh làm biển số, khỏi phải nghĩ nhiều.', ['Lấy năm sinh', 'làm biển số']],
+    [['Biển ô tô', '*theo năm sinh*'], 'Năm biển theo năm sinh, có biển nào trùng năm của bác không?', 'Lấy luôn năm sinh làm biển số, khỏi phải nghĩ nhiều.', ['Lấy năm sinh', 'làm biển số']],
     [['Đủ năm sinh', '*1969*', 'đến 1999,', 'có năm của bác?'], 'Từ sáu chín đến chín chín, có năm sinh của bác nào ở đây không?', 'Các bác nhìn bốn số cuối là thấy năm.', ['Nhìn bốn số cuối', 'là thấy năm']],
   ],
   'Lặp và kép, ô tô': [

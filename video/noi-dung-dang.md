@@ -575,7 +575,7 @@ Tiên Phong trong video là nhân vật hoạt hình. Giọng đọc do máy t�
 ## 58. T7 10/4 – Tập 16: Năm sinh, ô tô (5/6)
 
 ```
-Thế hệ 9X mua ô tô, chọn biển nào cho có dấu ấn riêng? 119.95, 219.91, 119.98, 819.79, 819.96: các bác chọn số mấy, 1 đến 5?
+5 biển theo năm sinh, có biển nào trùng năm của bác không? 119.95, 219.91, 119.98, 819.79, 819.96: các bác chọn số mấy, 1 đến 5?
 Biển trúng đấu giá chỉ chuyển nhượng kèm theo xe đã gắn biển, không bán rời.
 Nhắn tin cho kênh để hỏi tình trạng và giá.
 Tiên Phong trong video là nhân vật hoạt hình. Giọng đọc do máy tạo (AI)
