@@ -122,14 +122,6 @@ function priceText(p) {
   return p.price >= 1000 ? `${f(p.price / 1000)} tỷ` : `${f(p.price)} triệu`;
 }
 
-// Link video TikTok của biển: cột có tên chứa chữ "Video" hoặc "TikTok". Dán cả câu chia sẻ hay thiếu https:// vẫn nhận,
-// link không phải của TikTok thì bỏ qua. Bỏ phần theo dõi sau dấu ? của link đầy đủ.
-function videoOf(row) {
-  const col = Object.keys(row).find((k) => /video|tiktok/i.test(k));
-  const m = /(?:^|[\s/])((?:(?:www|m|vm|vt)\.)?tiktok\.com\/[\w@./-]+)/i.exec((col && row[col]) || "");
-  return m ? `https://${m[1]}` : "";
-}
-
 function toItem(row) {
   const plate = normalizePlate(row["Biển số"]);
   if (!plate) return null;
@@ -141,7 +133,6 @@ function toItem(row) {
     plate, head, serial, digits, tags, price,
     key: searchKey(plate),
     menh: hopMenh(digits),
-    video: videoOf(row),
     beauty: tags[0],
     region: REGION_BY_CODE[head.slice(0, 2)] || "Khác",
     vehicle: vehicleOf(head),

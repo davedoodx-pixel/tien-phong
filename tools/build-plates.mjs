@@ -46,7 +46,7 @@ const kindOf = (p) => K.KINDS["nam-sinh"].test(p.digits) ? { slug: `bien-so-nam-
   : PAGES.find((x) => x.scope.startsWith("kind:") && K.KINDS[x.scope.slice(5)].test(p.digits));
 const link = (p) => `bien/${K.plateSlug(p.plate)}`;
 const lower = (s) => s.replace(/^(?!Thần|Ông)./, (c) => c.toLowerCase());
-const card = (p) => `<a class="item item--link" href="${link(p)}" data-plate="${p.plate}"><span class="item__view">${K.plateHTML(p)}</span><span class="item__body"><span><b class="item__price">${K.priceText(p)}</b><small class="item__meta">${p.beauty}${p.video ? " · Có video" : ""}</small></span></span></a>`;
+const card = (p) => `<a class="item item--link" href="${link(p)}" data-plate="${p.plate}"><span class="item__view">${K.plateHTML(p)}</span><span class="item__body"><span><b class="item__price">${K.priceText(p)}</b><small class="item__meta">${p.beauty}</small></span></span></a>`;
 
 for (const p of stock) {
   const parent = parentOf(p), means = K.meaningsOf(p.digits), { sum, nut } = soNut(p.digits), menh = hopMenh(p.digits);
@@ -70,7 +70,6 @@ for (const p of stock) {
         <div class="own__btns">
           <a class="btn btn--zalo" id="pZalo" data-zalo>Hỏi biển này qua Zalo</a>
           <button class="btn btn--line" id="pLead" type="button">Để lại thông tin</button>
-          <a class="btn btn--line" id="pVideo" target="_blank" rel="noopener"${p.video ? ` href="${K.esc(p.video)}"` : " hidden"}>Xem video trên TikTok</a>
         </div>
         <div class="own__more" id="pBuy">
           <button type="button" class="heart" data-save="${p.plate}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg>Lưu biển</button>

@@ -460,7 +460,7 @@ function cardHTML(p) {
     <div class="item__body">
       <div>
         <div class="item__price">${esc(priceText(p))}</div>
-        <div class="item__meta">${esc(p.beauty)}${p.video ? " · Có video" : ""}</div>
+        <div class="item__meta">${esc(p.beauty)}</div>
       </div>
       <a class="item__zalo" href="${esc(zaloLink(msg))}" data-msg="${esc(msg)}" target="_blank" rel="noopener" aria-label="Hỏi biển ${esc(p.plate)} qua Zalo">Zalo</a>
     </div>
@@ -707,20 +707,12 @@ if ($("namForm")) {
 }
 
 /* ====== TRANG RIÊNG CỦA MỘT BIỂN ====== */
-// Nút video chỉ hiện khi biển có link TikTok trong Google Sheet
-function setVideo(a, p) {
-  a.hidden = !p?.video;
-  if (p?.video) a.href = p.video;
-  else a.removeAttribute("href");
-}
-
 // Trang được tạo sẵn (tools/build-plates.mjs); ở đây cập nhật giá mới nhất và gắn nút bấm
 const ownPlate = document.body.dataset.plate;
 function renderPlatePage() {
   if (!ownPlate) return;
   const p = DATA.find((x) => x.plate === ownPlate);
   $("pGone").hidden = !!p;
-  setVideo($("pVideo"), p);
   $("pBuy").hidden = $("pPrice").hidden = $("pOwn").hidden = !p;
   if (p) { $("pPrice").textContent = priceText(p); setZalo($("pZalo"), plateMessage(p)); addSeen(p.plate); tick("xem", p.plate); }
   document.querySelectorAll("#pSimilar [data-plate]").forEach((a) => {
@@ -1251,7 +1243,6 @@ function openPlate(plate) {
   $("mMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Đặc điểm", BEAUTY[p.beauty][1]], ["Loại biển", p.vehicle], ["Tỉnh thành", p.region], p.menh.length && ["Hợp mệnh", p.menh.join(", ")]]
     .filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
   setZalo($("mZalo"), plateMessage(p));
-  setVideo($("mVideo"), p);
   $("mSave").dataset.save = p.plate;
   renderSaved();
   $("mShare").onclick = () => openShare(p);

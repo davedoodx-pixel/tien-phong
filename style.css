@@ -995,7 +995,6 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
 .docs__form{grid-template-columns:repeat(3,minmax(0,1fr))}
 .prose .docs__fee{margin-top:18px;padding:14px 18px;border:1px solid var(--gold);border-radius:12px;color:var(--ink)}
 .docs__fee b{color:var(--gold-hi);white-space:nowrap}
-.modal #mVideo:not([hidden]){margin-top:10px}
 @media (max-width:960px){
   .docs__in,.docs__form{grid-template-columns:minmax(0,1fr)}
   .docs__form label:first-child{grid-column:auto}
