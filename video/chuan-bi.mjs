@@ -19,7 +19,8 @@ const dai = (f) => +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'fo
 const canh = kb.canh.map((c, i) => {
   const n = String(i).padStart(2, '0'), ra = `public/${n}.wav`;
   const cau = c.cau.map((x) => x[0]).join(' ').match(/[^.?!]+[.?!]/g).map((x) => x.trim()), tep = cau.map((x) => `.cache/cau/${ma(x)}.wav`);
-  tep.forEach((f, j) => { if (!fs.existsSync(f)) throw new Error(`Chưa thu câu: ${cau[j]}`); });
+  tep.forEach((f, j) => { if (!fs.existsSync(f)) throw new Error(`Chưa thu câu: ${cau[j]}`);
+    if (!JSON.parse(fs.readFileSync(f.replace('.wav', '.json'))).dung) throw new Error(`Câu đọc sai: ${cau[j]}`); });
   execFileSync('ffmpeg', ['-y', '-v', 'error', ...tep.flatMap((f) => ['-i', f]), '-filter_complex', tep.map((_, j) => `[${j}:a]apad=pad_dur=${j < tep.length - 1 ? NGHI_CAU : 0}[a${j}];`).join('') + tep.map((_, j) => `[a${j}]`).join('') + `concat=n=${tep.length}:v=0:a=1`, ra]);
   // Mốc bắt đầu của từng vế: mốc câu là thời lượng thật, trong một câu thì chia theo số tiếng
   const moc = []; let t = 0, k = 0;

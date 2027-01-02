@@ -35,14 +35,17 @@ if __name__ == '__main__':
     from vieneu import Vieneu
     from faster_whisper import WhisperModel
     v = Vieneu(); w = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=int(os.environ.get('OMP_NUM_THREADS', 2)))
-    def nghe(f):
-        b = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    def nghe(f, cham=1):
+        b = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', f'atempo={cham}', '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
         return ' '.join(s.text.strip() for s in w.transcribe(np.frombuffer(b, np.float32), language='vi', beam_size=5)[0])
     for c in can:
         g = f'.cache/cau/{ma(c)}'; tot = (-1,)
         for lan in range(14):
             f = f'{g}-{lan}.tam.wav'; v.save(v.infer(c, voice=GIONG, temperature=0.8), f); n = nghe(f)
             d = SequenceMatcher(None, bac(chuan(c)), bac(chuan(n))).ratio(); dung = quan(chuan(c)) == quan(chuan(n))
+            if not dung and quan(chuan(c)) != quan(chuan(n)): # máy hay nghe hụt số lặp như "năm, năm năm": phát chậm lại rồi nghe lần nữa
+                n2 = nghe(f, .8); d2 = SequenceMatcher(None, bac(chuan(c)), bac(chuan(n2))).ratio()
+                if quan(chuan(c)) == quan(chuan(n2)) and d2 > .8: n, d, dung = n2, d2, True
             if not dung: d -= .3
             if d > tot[0]: tot = (d, f, n, dung)
             if d > .985 or (dung and lan >= 2 and tot[0] > .93) or (dung and lan >= 5 and tot[0] > .85): break
