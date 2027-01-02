@@ -226,6 +226,11 @@ button.car__plate::before{content:"";position:absolute;inset:-14px -8px}
   .finder.leaving::after,.finder.leaving .filters,.finder.noi.leaving .finder__bar,.finder.noi.leaving::before{animation:tan .18s ease-in forwards}
 }
 .finder__bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+/* Lọc nhanh hiện sẵn trên danh sách */
+.fast{display:flex;flex-wrap:wrap;gap:10px 36px;min-height:48px;margin-top:14px}
+.fast>div{display:flex;align-items:center;gap:12px;min-width:0}
+.fast b{flex:none;font-size:15px;font-weight:600;color:var(--soft)}
+.fast>div>div{display:flex;flex-wrap:wrap;gap:8px}
 .stock__head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px}
 .stock__head p{color:var(--soft)}
 .stock__head select{width:200px;margin:0}
@@ -622,6 +627,11 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
   .finder__bar{gap:8px}
   .tools__open{padding:0 14px}
   .stock__head select{width:180px}
+  .fast{flex-direction:column;flex-wrap:nowrap;gap:6px;min-height:144px}
+  .fast>div{gap:0}
+  .fast b{width:86px;font-size:14px}
+  .fast>div>div{flex:1;flex-wrap:nowrap;min-width:0;margin-right:-16px;padding-right:16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+  .fast .opt{flex:none}
   .filters{inset-inline:-16px;max-height:calc(100vh - var(--stick) - 69px);max-height:calc(var(--vh,100dvh) - var(--stick) - 69px);border-inline:0}
   .filters__in{padding:2px 16px 16px}
   .filters__try{flex-wrap:nowrap;overflow-x:auto;margin-right:-16px;white-space:nowrap;scrollbar-width:none}

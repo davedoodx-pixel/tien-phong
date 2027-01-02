@@ -1004,9 +1004,13 @@ function filtered(match, skip) {
 
 const labelOf = (g, v) => (GROUPS[g].label ? GROUPS[g].label(v) : v);
 
+// Các nhóm khách hay dùng hiện sẵn trên danh sách, không phải mở Bộ lọc
+const FAST = ["vehicle", "region", "budget"];
+
 function renderGroups(match) {
-  const focus = document.activeElement?.dataset?.opt;
-  $("groups").innerHTML = Object.entries(GROUPS).map(([g, def]) => {
+  const focus = document.activeElement?.dataset?.opt, from = document.activeElement?.closest("#groups,#fast");
+  const slid = [...$("fast").children].map((e) => [e.dataset.group, e.lastChild.scrollLeft]); // điện thoại: giữ chỗ đang vuốt tới
+  const groups = Object.entries(GROUPS).map(([g, def]) => {
     const pool = filtered(match, g);
     const opts = def.options()
       .filter((v) => !(g === scopeGroup && v === scopeValue) && (g === "avoid" || picked[g].has(v) || POOL.some((p) => def.test(p, new Set([v])))))
@@ -1014,18 +1018,26 @@ function renderGroups(match) {
         const n = pool.filter((p) => def.test(p, new Set([v]))).length;
         const on = picked[g].has(v);
         return `<button class="opt" type="button" data-opt="${g}:${esc(v)}" aria-pressed="${on}"${n || on ? "" : " disabled"}>${esc(labelOf(g, v))}<span>${n}</span></button>`;
-      }).join(" ");
+      });
+    return [g, def.title, opts];
+  });
+  $("groups").innerHTML = groups.map(([g, title, opts]) => {
     const help = g === "menh" ? ` <a href="bien-so-hop-menh">Xem mệnh theo năm sinh</a>` : "";
-    return opts && `<fieldset><legend>${def.title}</legend><div class="opts">${opts}${help}</div></fieldset>`;
+    return opts.length ? `<fieldset><legend>${title}</legend><div class="opts">${opts.join(" ")}${help}</div></fieldset>` : "";
   }).join("");
-  if (focus) [...$("groups").querySelectorAll("[data-opt]")].find((b) => b.dataset.opt === focus)?.focus({ preventScroll: true });
+  $("fast").innerHTML = FAST.map((f) => groups.find(([g]) => g === f)).filter(([g, , opts]) => opts.length > 1 || picked[g].size)
+    .map(([g, title, opts]) => `<div role="group" aria-label="${title}" data-group="${g}"><b>${title}</b><div>${opts.join("")}</div></div>`).join("");
+  $("fast").hidden = !$("fast").innerHTML;
+  slid.forEach(([g, x]) => { const e = $("fast").querySelector(`[data-group=${g}]`); if (e) e.lastChild.scrollLeft = x; });
+  if (focus && from) [...$(from.id).querySelectorAll("[data-opt]")].find((b) => b.dataset.opt === focus)?.focus({ preventScroll: true });
 }
 
 function renderTags() {
   const tags = Object.keys(GROUPS).flatMap((g) => [...picked[g]].map((v) => [`${g}:${v}`, labelOf(g, v)]));
-  $("tags").innerHTML = tags.map(([k, t]) => `<button type="button" data-opt="${esc(k)}" aria-label="Bỏ lọc ${esc(t)}">${esc(t)} ×</button>`).join("") +
+  const more = tags.filter(([k]) => !FAST.includes(k.split(":")[0])); // nhóm lọc nhanh đã sáng nút ở trên, không nhắc lại
+  $("tags").innerHTML = more.map(([k, t]) => `<button type="button" data-opt="${esc(k)}" aria-label="Bỏ lọc ${esc(t)}">${esc(t)} ×</button>`).join("") +
     (tags.length > 1 ? `<button type="button" data-reset>Xoá tất cả</button>` : "");
-  $("tags").hidden = !tags.length;
+  $("tags").hidden = !$("tags").innerHTML;
   $("filtersText").textContent = tags.length ? `Bộ lọc (${tags.length})` : "Bộ lọc";
 }
 
@@ -1466,6 +1478,7 @@ async function load() {
     if ($("setNote")) $("setNote").textContent = "Chưa tải được kho biển. Bạn tải lại trang hoặc nhắn Zalo giúp chúng tôi nhé.";
     if (!list) return;
     list.innerHTML = "";
+    $("fast").hidden = true;
     $("count").textContent = "";
     if (scopeGroup) $("stage").hidden = true;
     showNotice(`<p>Chưa tải được kho biển. Bạn thử lại hoặc nhắn Zalo, chúng tôi gửi danh sách ngay.</p>
