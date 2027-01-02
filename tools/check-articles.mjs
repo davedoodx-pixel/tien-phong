@@ -50,7 +50,7 @@ for (const a of DAILY) {
   const file = new URL(`${at}.html`, root);
   need(existsSync(file) && readFileSync(file, "utf8").includes(a.h1), at, "chưa tạo trang, chạy node tools/build-pages.mjs");
   need(readFileSync(new URL("sitemap.xml", root), "utf8").includes(`/${at}<`), at, "chưa có trong sitemap.xml");
-  need(readFileSync(new URL("kinh-nghiem.html", root), "utf8").includes(`href="${at}"`), at, "chưa có ở trang Kinh nghiệm");
+  need(readFileSync(new URL("kinh-nghiem.html", root), "utf8").includes(`href="${at}"`), at, "chưa có ở trang Cẩm nang");
 }
 need(!DAILY.length || readFileSync(new URL("index.html", root), "utf8").includes(`href="${DAILY[0].slug}"`), "index.html", "bài mới nhất chưa lên trang chủ");
 

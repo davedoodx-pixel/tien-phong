@@ -18,12 +18,12 @@ const FATE = { slug: "bien-so-hop-menh", name: "Biển số hợp mệnh", group
 const FINE = { slug: "tra-cuu-phat-nguoi", name: "Tra cứu phạt nguội", group: TOOLS };
 const BIRTH = { slug: "bien-so-nam-sinh", name: "Biển năm sinh", group: "Dạng biển" }; // trang có ô nhập năm
 const ALL = { slug: "danh-sach-bien", name: "Tất cả biển trong kho", group: "Loại xe" };
-const BLOG = { slug: "kinh-nghiem", name: "Kinh nghiệm chọn biển" };
+const BLOG = { slug: "kinh-nghiem", name: "Cẩm nang biển số" };
 export const SITE_URL = SITE;
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 // Danh sách liên kết ở chân trang, dùng chung cho mọi trang
-const NEWS = "Kinh nghiệm";
+const NEWS = "Cẩm nang";
 const US = "Tiên Phong";
 const TAIL = "Đuôi số"; // danh sách dài nên để cuối
 const BUDGET = "Ngân sách"; // ở chân trang nằm thành một hàng ngang, như Đuôi số
@@ -114,11 +114,12 @@ ${here(local(js ? tail.replace(/(<script src=")(script\.js)(\?v=\w+)/, `$1${js}$
   writeFileSync(new URL(`${slug}.html`, root), base ? html.replaceAll('href="#', `href="${slug}#`) : html);
 }
 
-// Đánh dấu trang đang xem; bài viết thì đánh dấu cả mục Kinh nghiệm
+// Đánh dấu trang đang xem; bài viết thì đánh dấu cả mục Cẩm nang
 const here = (html, slug, parent) => {
   const clean = html.replace(/ aria-current="page"/g, "");
   const mark = (h, s, v) => h.replaceAll(`<a href="${s}">`, `<a href="${s}" aria-current="${v}">`);
-  return parent ? mark(mark(clean, slug, "page"), parent.slug, "true") : mark(clean, slug, "page");
+  const own = mark(clean, slug, "page");
+  return parent && own === clean ? mark(own, parent.slug, "true") : own; // có mục riêng trên menu thì không sáng kèm mục cha
 };
 
 export const crumb = (name, parent) => `<nav class="crumb" aria-label="Đường dẫn"><a href="./">Trang chủ</a> <span aria-hidden="true">›</span> ${parent ? `<a href="${parent.slug}">${parent.name}</a> <span aria-hidden="true">›</span> ` : ""}<span aria-current="page">${name}</span></nav>`;
@@ -254,6 +255,7 @@ page({
       <h2 id="namTitle">Đang tìm biển năm sinh…</h2>
       <p class="decoded__note" id="namNote" hidden></p>
       <div class="decoded__btns" id="namTools" hidden><button class="btn btn--line" id="namImage" type="button">Tạo ảnh</button><button class="btn btn--line" id="namPdf" type="button">Tạo PDF</button></div>
+      <div class="fast" id="fast" role="group" aria-label="Lọc nhanh"></div>
       <div class="years__list" id="namList"></div>
       <div class="decoded__btns"><a class="btn btn--zalo" id="namZalo" data-zalo>Nhờ tìm biển theo năm</a></div>
     </div>
@@ -307,6 +309,7 @@ page({
       <ul class="fate-nums" id="menhNums"></ul>
       <div class="decoded__stock">
         <h2 id="menhCount">Đang tìm biển hợp mệnh…</h2>
+        <div class="fast" id="fast" role="group" aria-label="Lọc nhanh"></div>
         <div class="list" id="menhList"></div>
         <div class="decoded__btns"><a class="btn btn--line" id="menhAll" hidden></a><a class="btn btn--zalo" id="menhZalo">Nhờ tìm biển hợp mệnh</a></div>
       </div>
@@ -660,12 +663,12 @@ ${parts.map(([h, html], i) => `        <h2 id="muc-${i + 1}">${h}</h2>\n        
 }
 page({
   slug: BLOG.slug, name: BLOG.name, skip: "bai",
-  title: "Kinh nghiệm chọn và mua bán biển số xe đẹp | Tiên Phong",
+  title: "Cẩm nang chọn và mua bán biển số xe đẹp | Tiên Phong",
   desc: "Các dạng biển đẹp, ký hiệu tỉnh thành, biển số định danh, đấu giá và sang tên xe kèm biển: viết ngắn gọn, có căn cứ rõ ràng.",
   main: `  <section class="lead-in lead-in--slim">
     <div class="wrap">
       ${crumb(BLOG.name)}
-      <h1>Kinh nghiệm chọn biển số</h1>
+      <h1>Cẩm nang biển số</h1>
       <p>Từ cách nhận biết biển đẹp đến đấu giá, giữ biển và sang tên xe.</p>
     </div>
   </section>

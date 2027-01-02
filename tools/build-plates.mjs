@@ -128,12 +128,13 @@ page({
     <div class="wrap">
       ${crumb("Tất cả biển")}
       <h1>Tất cả biển trong kho</h1>
-      <p>${stock.length} biển, xếp theo tỉnh thành. Muốn lọc theo giá hoặc dạng số, <a href="./#loc">mở bộ lọc</a>.</p>
+      <p>${stock.length} biển, xếp theo tỉnh thành. Muốn lọc theo dạng số hoặc mệnh, <a href="./#loc">mở bộ lọc trong kho</a>.</p>
       <div class="set__btns"><button class="btn btn--gold" id="allPdf" type="button">Tải danh sách PDF</button></div>
     </div>
   </section>
 
   <section class="prose" id="ds">
+    <div class="wrap"><div class="fast" id="fast" role="group" aria-label="Lọc nhanh"></div><p class="all__count" id="allCount" role="status"></p></div>
 ${Object.entries(groups).sort((a, b) => (a[0] === "Khác") - (b[0] === "Khác") || size(b[1]) - size(a[1])).map(([region, kinds]) => Object.entries(kinds).map(([kind, list]) => `    <div class="wrap all"><h2>${kind} ${region} <small>${list.length} biển</small></h2><div>${[...list].sort((a, b) => a.plate.localeCompare(b.plate)).map((p) => `<a href="${link(p)}">${p.plate}</a>`).join("")}</div></div>`).join("\n")).join("\n")}
   </section>`,
 });

@@ -1,4 +1,4 @@
-// Các bài viết ở mục Kinh nghiệm. Bài nền nằm trong GUIDES; bài đăng hằng ngày là từng file trong tools/bai-viet/.
+// Các bài viết ở mục Cẩm nang. Bài nền nằm trong GUIDES; bài đăng hằng ngày là từng file trong tools/bai-viet/.
 // art: biển minh hoạ ở đầu bài, viết [chữ trên biển, kiểu], kiểu là "" | "gold" | "blue" | "red"; car: biển gắn trên xe.
 // legal: bài có quy định pháp luật, tự thêm phần căn cứ và lời nhắc ở cuối. Sửa nội dung thì sửa luôn UPDATED.
 // body: [tiêu đề mục, HTML]
