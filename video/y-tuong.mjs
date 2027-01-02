@@ -46,7 +46,7 @@ export const MO = {
   'Đuôi 68, ô tô Bắc Ninh': [
     [['Đuôi 68', '*68*', 'nhiều thế này', 'biết chọn sao?'], 'Biển đuôi sáu tám nhiều thế này, biết chọn sao cho hợp?', 'Mẹo nhỏ là nhìn ba số đứng trước.', null],
     [['Đuôi 68 mà', '*68*', 'ba số trước', 'phải thế nào?'], 'Đuôi sáu tám rồi, ba số đứng trước phải thế nào mới ưng?', 'Có biển số gọn, có biển cặp số lặp lại.', null],
-    [['Bắc Ninh', '*68*', 'ai mê số 6', 'thì vào đây'], 'Bắc Ninh đuôi sáu tám, bác nào thích số sáu thì vào đây.', 'Nhiều biển trong tập này có cặp số sáu.', null],
+    [['Bắc Ninh', '*68*', 'ai mê số 6', 'thì vào đây'], 'Đuôi sáu tám Bắc Ninh, có bác nào thích số sáu không?', 'Nhiều biển trong tập này có cặp số sáu.', null],
     [['Mua xe làm ăn', '*68*', 'chọn đuôi này', 'có hợp không?'], 'Mua xe để làm ăn, các bác có thích đuôi sáu tám không?', 'Dân gian đọc sáu tám gần với lộc phát.', null],
     [['Thích cả 8', '*68*', 'lẫn 68,', 'có biển nào?'], 'Vừa thích số tám, vừa thích đuôi sáu tám thì chọn biển nào?', 'Ba số đứng trước là chỗ để các bác chọn số mình thích.', null],
     [['Chốt loạt', '*68*', 'Bắc Ninh,', 'bác đã ưng chưa?'], 'Đây là phần cuối loạt đuôi sáu tám Bắc Ninh, các bác đã ưng biển nào chưa?', 'Nếu chưa thì xem nốt mấy biển này.', null],
