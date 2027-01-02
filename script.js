@@ -875,7 +875,8 @@ if ($("docWho")) {
 }
 
 /* ====== BIỂN GẮN TRÊN XE Ở ĐẦU TRANG ====== */
-const cars = [...document.querySelectorAll(".scene .car__plate")]; // xe giữa, trái, phải
+const autoplay = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+const cars = [...document.querySelectorAll(".slide--xe .car__plate")]; // xe giữa, trái, phải
 const phone = matchMedia("(max-width:640px)"); // điện thoại chỉ thấy xe giữa
 let picks = [];
 let pickAt = 0; // số lần đã gắn biển, dùng để biết xe và biển kế tiếp
@@ -903,14 +904,107 @@ function renderShow() {
   picks = DATA.filter((p) => p.vehicle === "Ô tô")
     .sort((a, b) => rank.indexOf(a.beauty) - rank.indexOf(b.beauty) || b.price - a.price)
     .filter((p) => (perHead[p.head] = (perHead[p.head] || 0) + 1) <= 3)
-    .slice(0, 16);
+    .slice(0, 40);
   $("showNote").hidden = !picks.length;
   pickAt = 0;
   if (!picks.length) return;
   // Lúc đầu giữ đúng số trên ảnh nếu biển đó còn trong kho
   cars.forEach((btn, i) => mountPlate(btn, DATA.find((p) => p.plate === btn.dataset.start) || picks[i % picks.length]));
   pickAt = cars.length;
-  $("tilePlate").innerHTML = plateHTML(picks[picks.length - 1]);
+  $("tilePlate").innerHTML = plateHTML(picks[Math.min(15, picks.length - 1)]);
+  fillSlides();
+}
+
+/* ====== BANNER LỚN TỰ TRƯỢT ====== */
+// Các banner sau banner đầu chỉ tải ảnh khi trang đã hiện xong, banner có gắn biển thì chờ có kho
+const slides = [...document.querySelectorAll("#show .slide")];
+let slideAt = 0, slideReady = [slides[0]];
+// Nhóm biển cho từng banner; banner không đủ biển thì bỏ qua
+const SLIDE_PLATES = {
+  lon: (p) => KINDS["so-to"].test(p.digits),
+  den: (p) => p.tags.includes("Lộc phát"),
+  phong: (p) => p.price >= 150,
+  trang: () => true,
+  tuong: () => true,
+};
+function fillSlides() {
+  const used = new Set(cars.map((b) => b.dataset.view)), byPrice = DATA.filter((p) => p.vehicle === "Ô tô").sort((a, b) => b.price - a.price);
+  for (const key in SLIDE_PLATES) {
+    const box = document.querySelector(`.slide--${key}`), slots = box.querySelectorAll("[data-slot]");
+    const list = byPrice.filter((p) => !used.has(p.plate) && SLIDE_PLATES[key](p)).slice(0, slots.length);
+    box.dataset.full = list.length === slots.length ? "1" : "";
+    if (!box.dataset.full) continue;
+    list.forEach((p, i) => { used.add(p.plate); mountPlate(slots[i], p); });
+  }
+  // Banner dàn xe không lặp lại biển của các banner khác
+  const rest = picks.filter((p) => !used.has(p.plate) || cars.some((b) => b.dataset.view === p.plate)).slice(0, 16);
+  if (rest.length > cars.length) picks = rest;
+  loadSlides();
+}
+async function loadSlides() {
+  if (document.readyState !== "complete") await new Promise((ok) => addEventListener("load", ok, { once: true }));
+  if (navigator.connection?.saveData) return; // khách bật tiết kiệm dữ liệu thì giữ một banner
+  for (const s of slides.slice(1)) {
+    if (s.querySelector("img") || (s.querySelector("[data-slot]") && !s.dataset.full)) continue;
+    const img = new Image(...(phone.matches ? [980, 733] : [1983, 793])), pic = document.createElement("picture");
+    img.alt = s.dataset.alt || "";
+    pic.innerHTML = `<source media="(max-width:640px)" srcset="assets/${s.dataset.bg}-dt.webp" width="980" height="733" />`;
+    pic.append(img);
+    s.prepend(pic);
+    img.src = `assets/${s.dataset.bg}.webp`;
+    try { await img.decode(); } catch { pic.remove(); continue; } // ảnh lỗi thì bỏ banner đó
+    slideReady = slides.filter((x) => x === slides[0] || slideReady.includes(x) || x === s);
+    drawSlideNav();
+  }
+}
+let slidesPaused = !autoplay;
+function drawSlideNav() {
+  const now = slides[slideAt];
+  $("showNav").hidden = slideReady.length < 2;
+  $("showNav").innerHTML = slideReady.map((s, i) => `<button type="button" data-slide="${slides.indexOf(s)}" aria-label="Banner lớn ${i + 1}" aria-current="${s === now}"></button>`).join("")
+    + (autoplay ? `<button type="button" class="ads__stop" data-slide-stop data-paused="${slidesPaused ? "1" : ""}" aria-label="${slidesPaused ? "Cho banner lớn tự trượt" : "Dừng banner lớn"}"></button>` : "");
+}
+function goSlide(to, back) {
+  if (to === slideAt || !slideReady.includes(slides[to])) return;
+  const from = slides[slideAt], next = slides[to];
+  slides.forEach((s) => s.classList.remove("now", "out", "in", "back"));
+  if (autoplay) { from.classList.add("out"); next.classList.add("in"); if (back) { from.classList.add("back"); next.classList.add("back"); } }
+  next.classList.add("now");
+  slideAt = to;
+  $("showNote").innerHTML = next.querySelector("p").innerHTML;
+  $("showNav").querySelectorAll("[data-slide]").forEach((b) => b.setAttribute("aria-current", Number(b.dataset.slide) === to));
+  // Rời banner dàn xe thì đổi sẵn biển khác cho lượt sau
+  clearTimeout(goSlide.t);
+  goSlide.t = setTimeout(() => { from.classList.remove("out", "back"); if (!to || picks.length <= cars.length) return; if (from === slides[0]) cars.forEach(nextPlate); }, 1000);
+}
+const turnSlide = (by) => {
+  const i = slideReady.indexOf(slides[slideAt]), n = slideReady.length;
+  goSlide(slides.indexOf(slideReady[(i + by + n) % n]), by < 0);
+};
+if (slides.length) {
+  let held = false, seen = true, last = Date.now(), x0 = null, y0 = 0;
+  const show = $("show");
+  $("showNav").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    last = Date.now();
+    if ("slideStop" in b.dataset) { slidesPaused = !slidesPaused; drawSlideNav(); $("showNav").querySelector("[data-slide-stop]").focus({ preventScroll: true }); }
+    else goSlide(Number(b.dataset.slide), Number(b.dataset.slide) < slideAt);
+  });
+  show.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") held = true; });
+  show.addEventListener("pointerleave", () => { held = false; });
+  show.addEventListener("touchstart", (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; last = Date.now(); }, { passive: true });
+  show.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) turnSlide(dx < 0 ? 1 : -1);
+    last = Date.now();
+  }, { passive: true });
+  if (window.IntersectionObserver) new IntersectionObserver(([x]) => { seen = x.isIntersecting; }, { threshold: 0.4 }).observe(show);
+  setInterval(() => {
+    if (held || slidesPaused || !seen || document.hidden || slideReady.length < 2 || document.querySelector("dialog[open]") || root.classList.contains("finding") || show.contains(document.activeElement)) { last = Date.now(); return; }
+    if (Date.now() - last >= 5500) { last = Date.now(); turnSlide(1); }
+  }, 500);
 }
 
 function renderMotoTile() {
@@ -937,7 +1031,6 @@ function renderPicks() {
   });
 }
 
-const autoplay = !matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ====== BANNER TỰ LƯỚT ====== */
 // Khách vuốt tay được; tự lướt mỗi 5 giây, dừng khi đang chạm, trỏ chuột, bấm Dừng hoặc banner khuất màn hình.
@@ -1000,9 +1093,6 @@ if ($("adsTrack")) {
   mark();
   showStop();
 }
-setInterval(() => {
-  if (autoplay && picks.length > cars.length && !document.hidden && !$("show").matches(":hover,:focus-within")) nextPlate();
-}, 3500);
 
 /* ====== TÌM & LỌC ====== */
 const oneOf = (values) => (p, set) => values(p).some((v) => set.has(v));

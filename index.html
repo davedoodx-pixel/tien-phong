@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20270108a" />
+  <link rel="stylesheet" href="style.css?v=20270109a" />
   <script>
   // Giao diện Tết tự bật từ 15/12 đến hết 15/1 âm lịch (22/1 đến 20/2/2027, giờ Việt Nam) rồi tự về như cũ.
   // Xem trước: mở trang với ?xemtet=1, tắt bằng ?xemtet=0
@@ -136,15 +136,54 @@
         <a class="hero__bid" href="bien-sap-dau-gia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.500 4 6 6M11 6.500l6 6M15 5.500 12.500 8m6 1L16 11.500M13 9.500 4 18.500l1.700 1.700 9-9M13 20.500h7"/></svg><span><b>Biển sắp đấu giá</b><small id="heroBid">Xem lịch, nhờ Tiên Phong đấu giá hộ</small></span><i aria-hidden="true"></i></a>
       </div>
     </div>
-    <div class="show" id="show">
-      <div class="scene">
+    <!-- Banner lớn tự trượt: mỗi khối .slide là một banner. data-bg là tên ảnh trong assets (bản điện thoại thêm -dt), chỉ tải sau khi trang đã hiện xong -->
+    <div class="show" id="show" role="group" aria-label="Banner lớn">
+      <div class="scene slide slide--xe now">
         <picture><source media="(max-width:640px)" srcset="assets/dau-trang-dt.webp" width="980" height="733" /><img src="assets/dau-trang.webp" width="1983" height="793" alt="Dàn xe sang gắn biển số đẹp trước thành phố về đêm" fetchpriority="high" /></picture>
         <button class="car__plate scene__mid" type="button" data-start="30D-888.68" hidden></button>
         <button class="car__plate scene__left" type="button" data-start="99B-666.58" hidden></button>
         <button class="car__plate scene__right" type="button" data-start="30N-119.95" hidden></button>
+        <p hidden>Biển đang có trong kho, bấm vào biển để xem giá. Hình xe minh hoạ.</p>
+      </div>
+      <div class="scene slide slide--phong" data-bg="lon-phong">
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <p hidden>Biển giá trị cao trong kho. Hình xe minh hoạ. <a href="bien-so-tu-150-trieu">Xem biển từ 150 triệu</a></p>
+      </div>
+      <div class="scene slide slide--trang" data-bg="lon-xe-trang">
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <p hidden>Biển ô tô đang có trong kho. Hình xe minh hoạ. <a href="bien-so-o-to-dep">Xem biển ô tô</a></p>
+      </div>
+      <div class="scene slide slide--tuong" data-bg="lon-tuong">
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <p hidden>Sáu biển nổi bật trong kho, bấm vào biển để xem giá. <a href="danh-sach-bien">Xem tất cả biển</a></p>
+      </div>
+      <div class="scene slide slide--den" data-bg="lon-xe-den">
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <p hidden>Biển lộc phát đang có trong kho. Hình xe minh hoạ. <a href="bien-so-loc-phat">Xem biển lộc phát</a></p>
+      </div>
+      <div class="scene slide slide--lon" data-bg="lon-nen">
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <button class="car__plate" type="button" data-slot hidden></button>
+        <p hidden>Biển số to, cả năm số đều từ 6 đến 9. <a href="bien-so-to">Xem biển số to</a></p>
+      </div>
+      <div class="scene slide slide--ten" data-bg="lon-bang-ten" data-alt="Bảng tên Tổng kho biển số đẹp Tiên Phong">
+        <p hidden>Kho chính chủ tại Bắc Ninh, mua thẳng từ chủ biển. <a href="gioi-thieu">Giới thiệu Tiên Phong</a></p>
       </div>
     </div>
     <p class="hero__note" id="showNote" hidden>Biển đang có trong kho, bấm vào biển để xem giá. Hình xe minh hoạ.</p>
+    <div class="ads__nav show__nav" id="showNav" hidden></div>
   </section>
 
   <section class="quick" aria-label="Chọn nhanh">
@@ -550,8 +589,8 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="y-nghia.js?v=20270108a"></script>
-<script src="kho.js?v=20270108a"></script>
-<script src="script.js?v=20270108a"></script>
+<script src="y-nghia.js?v=20270109a"></script>
+<script src="kho.js?v=20270109a"></script>
+<script src="script.js?v=20270109a"></script>
 </body>
 </html>

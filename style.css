@@ -147,7 +147,35 @@ button.car__plate::before{content:"";position:absolute;inset:-14px -8px}
 @keyframes mount{from{opacity:0;transform:translateY(-.3em) scale(1.08)}}
 
 .hero__in{position:relative;z-index:1}
-.show{overflow:hidden;margin-top:max(-7vw,-130px)}
+.show{display:grid;overflow:hidden;margin-top:max(-7vw,-130px);touch-action:pan-y}
+/* Banner lớn: các tấm chồng lên nhau, tấm đang xem có class now */
+.slide{grid-area:1/1;width:100%;visibility:hidden}
+.slide.now,.slide.out{visibility:visible}
+.slide.in{animation:slide-in .9s cubic-bezier(.3,.7,.2,1)}
+.slide.out{animation:slide-out .9s cubic-bezier(.3,.7,.2,1) forwards}
+.slide.back{--from:-1}
+@keyframes slide-in{from{transform:translateX(calc(var(--from,1)*100%))}}
+@keyframes slide-out{to{transform:translateX(calc(var(--from,1)*-100%))}}
+.slide [data-slot].car__plate{--w:calc(var(--k)*1%);--h:calc(var(--k)*.6195%);--f:calc(var(--k)*.1804cqw);filter:drop-shadow(0 .5cqw .7cqw rgba(0,0,0,.75))}
+.slide--phong .car__plate{--l:12%;--t:42%;--k:13}
+.slide--phong .car__plate:nth-of-type(3){--t:58%}
+.slide--phong .car__plate:nth-of-type(n+4){--l:75%}
+.slide--phong .car__plate:nth-of-type(5){--t:58%}
+.slide.slide--phong .car__plate:nth-of-type(1){--l:43.87%;--t:69.46%;--w:12.04%;--h:7.46%;--f:2.17cqw;filter:none}
+.slide.slide--trang .car__plate{--l:16.03%;--t:62.58%;--w:9.49%;--h:6.90%;--f:1.71cqw;filter:none}
+.slide.slide--trang .car__plate+.car__plate{--l:66.80%;--t:70.22%;--w:15.88%;--h:9.83%;--f:2.86cqw}
+.slide.slide--den .car__plate{--l:73.18%;--t:62.57%;--w:10.47%;--h:7.00%;--f:1.89cqw;filter:none}
+.slide.slide--den .car__plate+.car__plate{--l:16.79%;--t:65.68%;--w:15.88%;--h:9.83%;--f:2.86cqw}
+.slide--tuong{--k:17.5}
+.slide--tuong .car__plate{--l:20.5%;--t:43%}
+.slide--tuong .car__plate:nth-of-type(3n+2){--l:41.25%}
+.slide--tuong .car__plate:nth-of-type(3n){--l:62%}
+.slide--tuong .car__plate:nth-of-type(n+4){--t:62%}
+.slide--lon .car__plate{--k:31;--l:34.5%;--t:50%;z-index:1}
+.slide--lon .car__plate:nth-of-type(n+2){--k:21;--l:10%;--t:57%;z-index:0;transform:perspective(60cqw) rotateY(18deg)}
+.slide--lon .car__plate:nth-of-type(3){--l:69%;transform:perspective(60cqw) rotateY(-18deg)}
+.show__nav{position:relative;margin-top:-10px;padding-bottom:10px;height:36px}
+.hero__note a{color:var(--gold-hi);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .scene{position:relative;container-type:inline-size;max-width:1983px;margin-inline:auto;-webkit-mask-image:linear-gradient(transparent 6%,rgba(0,0,0,.35) 20%,#000 42%,#000 84%,transparent);mask-image:linear-gradient(transparent 6%,rgba(0,0,0,.35) 20%,#000 42%,#000 84%,transparent)}
 .scene img{width:100%;height:auto}
 @media (min-width:1984px){.scene img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}}
@@ -676,6 +704,20 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
   .show{margin-top:-52px}
   .scene__mid{--l:39.29%;--t:64.32%;--w:21.43%;--h:7.09%;--f:3.86cqw}
   .scene__left,.scene__right{display:none}
+  .slide [data-slot].car__plate{--h:calc(var(--k)*.3309%);--f:calc(var(--k)*.18cqw)}
+  .slide--phong .car__plate+.car__plate,.slide--trang .car__plate+.car__plate,.slide--den .car__plate+.car__plate{display:none}
+  .slide.slide--phong .car__plate:nth-of-type(1){--l:37.15%;--t:68.73%;--w:25.36%;--h:8.40%;--f:4.58cqw}
+  .slide.slide--trang .car__plate{--l:33.02%;--t:58.34%;--w:19.55%;--h:7.60%;--f:3.52cqw}
+  .slide.slide--den .car__plate{--l:44.77%;--t:58.33%;--w:21.56%;--h:7.72%;--f:3.89cqw}
+  .slide--tuong{--k:38}
+  .slide--tuong .car__plate:nth-of-type(n){--l:10%;--t:36%}
+  .slide--tuong .car__plate:nth-of-type(even){--l:52%}
+  .slide--tuong .car__plate:nth-of-type(n+3){--t:53%}
+  .slide--tuong .car__plate:nth-of-type(n+5){--t:70%}
+  .slide--lon .car__plate{--k:62;--l:19%;--t:58%}
+  .slide--lon .car__plate:nth-of-type(n+2){--k:40;--l:7%;--t:38%;transform:none}
+  .slide--lon .car__plate:nth-of-type(3){--l:53%;transform:none}
+  .hero__note{min-height:68px}
   .tile--pic b{font-size:17px}
   #motoPlates{inset:0 0 38px;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
   .photos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding-inline:16px;scroll-padding:16px;scrollbar-width:none}
