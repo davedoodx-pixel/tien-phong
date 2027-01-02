@@ -1,1 +1,30 @@
-[]
+[
+ {
+  "tep": "phien-11-o-to",
+  "phien": 11,
+  "xe": "Ô tô",
+  "cong": "2026-10-02",
+  "tu": "2026-11-01",
+  "tong": 325335,
+  "so": 0,
+  "toi": 1798098885,
+  "dep": [],
+  "bai": "https://bocongan.gov.vn/bai-viet/ke-hoach-dau-gia-va-so-luong-danh-sach-bien-so-xe-cua-cac-dia-phuong-dua-ra-dau-gia-tai-phien-dau-gia-thu-11-1790903445",
+  "pdf": "https://bocongan.gov.vn/media/bca-media/library-20261002081022-79d2dc8c-92ef-4565-bf5c-af20393a8d4f-danh-sach-phien-11.pdf",
+  "xong": true
+ },
+ {
+  "tep": "phien-11-xe-may",
+  "phien": 11,
+  "xe": "Xe máy",
+  "cong": "2026-10-02",
+  "tu": "2026-11-01",
+  "tong": 422880,
+  "so": 0,
+  "toi": 1798098885,
+  "dep": [],
+  "bai": "https://bocongan.gov.vn/bai-viet/ke-hoach-dau-gia-va-so-luong-danh-sach-bien-so-xe-cua-cac-dia-phuong-dua-ra-dau-gia-tai-phien-dau-gia-thu-11-1790903445",
+  "pdf": "https://bocongan.gov.vn/media/bca-media/library-20261002081022-79d2dc8c-92ef-4565-bf5c-af20393a8d4f-danh-sach-phien-11.pdf",
+  "xong": true
+ }
+]

@@ -24,7 +24,7 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -qy poppler-utils
       - run: node tools/build-auction.mjs
       - name: Lưu thay đổi và xuất bản
-        if: github.ref == 'refs/heads/main'
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }} # lỗi ở danh sách cả phiên vẫn lưu được lịch từng ngày
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

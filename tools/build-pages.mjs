@@ -497,9 +497,9 @@ page({
   <section class="bids" id="dg">
     <div class="wrap">
       <p id="dgWait" role="status">Đang tải lịch đấu giá…</p>
-      <div class="notice" id="dgNone" hidden><p>Hiện chưa có phiên nào còn hạn đăng ký. Bộ Công an thường đăng danh sách trước ngày đấu từ 3 đến 7 ngày. Bạn gửi trước con số bên dưới, có phiên mới chúng tôi tìm giúp.</p></div>
+      <div class="notice" id="dgNone" hidden><p>Phiên trước đã đấu xong, danh sách phiên mới chưa được công bố. Danh sách thường có trước ngày đấu khoảng một tháng và sẽ tự hiện ở đây. Bạn gửi trước con số bên dưới, có phiên mới chúng tôi tìm giúp.</p></div>
       <div id="dgBox" hidden>
-        <div class="chips bids__plans" id="dgPlans" role="group" aria-label="Chọn ngày đấu"></div>
+        <div class="chips bids__plans" id="dgPlans" role="group" aria-label="Chọn phiên hoặc ngày đấu"></div>
         <dl class="bids__info" id="dgInfo"></dl>
         <p class="bids__vip" id="dgVip"></p>
         <form class="bids__form" id="dgForm" role="search">
@@ -530,6 +530,7 @@ page({
     </div>
     <div class="wrap prose__in">
       <article><h2>Nhờ đấu giá hộ thế nào?</h2><p>Bấm “Nhờ đấu giá hộ” ở biển bạn thích để gửi số biển qua Zalo. Hai bên chốt giá cao nhất và phí dịch vụ trước khi đăng ký. Biển trúng đứng tên bạn. <a href="${BID.slug}">Xem sáu bước và chi phí</a></p></article>
+      <article><h2>Lịch đấu được công bố thế nào?</h2><p>Bộ Công an công bố danh sách cả phiên trước khoảng một tháng, sau đó đăng lịch từng ngày trước 3 đến 7 ngày. Biển chưa xếp ngày vẫn có thể gửi trước, chúng tôi theo dõi lịch và báo bạn.</p></article>
       <article><h2>Vì sao cần gửi sớm?</h2><p>Tiền hồ sơ và tiền đặt trước phải nộp trước ngày đấu khoảng hai ngày. Quá hạn đó thì không đăng ký được nữa, nên trang này cũng ẩn phiên đã hết hạn.</p></article>
       <article><h2>Phải nộp những khoản nào?</h2><p>Mỗi biển ô tô nộp 40 triệu tiền đặt trước và 100.000 đ tiền hồ sơ, mỗi biển xe máy nộp 5 triệu và 50.000 đ. Biển VIP đấu lại sau lần thứ hai phải đặt trước 500 triệu với ô tô, 50 triệu với xe máy. Tiền đặt trước được trừ vào tiền trúng, không trúng thì được hoàn lại.</p></article>
       <article><h2>Giá khởi điểm có phải giá mua được?</h2><p>Không. Giá cuối cùng tuỳ vào số người cùng thích biển đó, biển càng đẹp thường càng nhiều người trả. Không ai chắc trúng.</p></article>

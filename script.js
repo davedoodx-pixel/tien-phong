@@ -1299,7 +1299,7 @@ const vnNow = () => new Date(Date.now() + 252e5).toISOString().slice(0, 16);
 const auctionPlans = async () => {
   const res = await fetch("dau-gia/lich.json", { cache: "no-cache" });
   if (!res.ok) throw new Error(`Lịch đấu giá trả về ${res.status}`);
-  return (await res.json()).filter((x) => x.han > vnNow());
+  return (await res.json()).filter((x) => (x.ngay ? x.han > vnNow() : x.phien && !x.xong));
 };
 const WEEKDAYS = ["Chủ nhật", "thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy"];
 const dayText = (day, long) => {
@@ -1310,19 +1310,21 @@ const dueText = (due) => {
   const days = Math.round((Date.parse(due.slice(0, 10)) - Date.parse(vnNow().slice(0, 10))) / 864e5);
   return `${due.slice(11).replace(":", "h")} ngày ${dayText(due)} (${days ? `còn ${days} ngày` : "hôm nay"})`;
 };
-const bidMessage = (p, plan) => `Mình muốn nhờ Tiên Phong đấu giá hộ biển ${p.plate}, đấu lúc ${p.at} ngày ${dayText(plan.ngay)}. Nhờ tư vấn giúp ạ.`;
+const bidMessage = (p, plan) => `Mình muốn nhờ Tiên Phong đấu giá hộ biển ${p.plate}, ${plan.ngay ? `đấu lúc ${p.at} ngày ${dayText(plan.ngay)}` : `phiên đấu giá thứ ${plan.phien}`}. Nhờ tư vấn giúp ạ.`;
 
 // Mục ở trang chủ chỉ hiện khi có phiên còn hạn
 if ($("soon")) auctionPlans().then((plans) => {
   if (!plans.length) return;
-  const days = [...new Set(plans.map((x) => x.ngay))], total = plans.reduce((n, x) => n + x.so, 0);
-  $("soonNote").textContent = `${total.toLocaleString("vi-VN")} biển đấu ngày ${days.map((d) => dayText(d)).join(", ")}. Hạn nộp tiền đặt trước gần nhất: ${dueText(plans.map((x) => x.han).sort()[0])}.`;
-  $("heroBid").textContent = `${total.toLocaleString("vi-VN")} biển đấu ngày ${days.map((d) => dayText(d)).join(", ")}`;
-  const car = plans.find((x) => x.xe === "Ô tô"), moto = plans.find((x) => x.xe === "Xe máy");
+  // Ưu tiên các ngày đã có lịch; chưa có thì giới thiệu danh sách cả phiên mới công bố
+  const sum = (list) => list.reduce((n, x) => n + x.so, 0).toLocaleString("vi-VN"), dated = plans.filter((x) => x.ngay), rest = plans.filter((x) => !x.ngay), use = dated.length ? dated : rest;
+  const days = dated.length ? `đấu ngày ${[...new Set(dated.map((x) => dayText(x.ngay)))].join(", ")}` : `của phiên đấu giá thứ ${rest[0].phien}`;
+  $("soonNote").textContent = `${sum(use)} biển ${days}. ${dated.length ? `Hạn nộp tiền đặt trước gần nhất: ${dueText(dated.map((x) => x.han).sort()[0])}.` : "Chưa xếp ngày đấu, bạn chọn số sớm để chúng tôi theo dõi lịch giúp."}${dated.length && rest.length ? ` Còn ${sum(rest)} biển của phiên ${rest[0].phien} chưa xếp ngày.` : ""}`;
+  $("heroBid").textContent = `${sum(use)} biển ${days}`;
+  const car = use.find((x) => x.xe === "Ô tô"), moto = use.find((x) => x.xe === "Xe máy");
   const pick = [...(car?.dep || []).slice(0, moto ? 4 : 6).map((s) => [s, car]), ...(moto?.dep || []).slice(0, car ? 2 : 6).map((s) => [s, moto])];
   $("soonList").innerHTML = pick.map(([s, x]) => {
     const [head, serial] = s.split("-"), region = REGION_BY_CODE[head.slice(0, 2)] || "";
-    return `<a class="item item--link" href="bien-sap-dau-gia?phien=${x.tep}&amp;q=${encodeURIComponent(s)}"><span class="item__view">${plateHTML({ plate: s, head, serial, vehicle: x.xe })}</span><span class="item__body"><span><b>${esc(region)}</b><small class="item__meta">Đấu ngày ${dayText(x.ngay)}</small></span></span></a>`;
+    return `<a class="item item--link" href="bien-sap-dau-gia?phien=${x.tep}&amp;q=${encodeURIComponent(s)}"><span class="item__view">${plateHTML({ plate: s, head, serial, vehicle: x.xe })}</span><span class="item__body"><span><b>${esc(region)}</b><small class="item__meta">${x.ngay ? `Đấu ngày ${dayText(x.ngay)}` : `Phiên ${x.phien}`}</small></span></span></a>`;
   }).join("");
   $("soon").hidden = false;
 }).catch((err) => console.error(err));

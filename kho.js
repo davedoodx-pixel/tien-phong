@@ -164,26 +164,64 @@ function similarTo(p, list, min = 3, max = 4) {
     .sort((a, b) => b[0] - a[0]).slice(0, max).map(([, x]) => x);
 }
 
-/* ====== BIỂN SẮP ĐẤU GIÁ ====== */
-// Danh sách của Bộ Công an trong dau-gia/ (tools/build-auction.mjs). Mỗi đầu biển là một chuỗi, cứ 5 số và 1 chữ chỉ giờ đấu là một biển.
-function readAuction({ gio, vang, bien }) {
-  const list = [];
-  for (const head in bien) {
-    for (let i = 0; i < bien[head].length; i += 6) {
-      const d = bien[head].slice(i, i + 5), plate = `${head}-${d.slice(0, 3)}.${d.slice(3)}`;
-      list.push({ plate, head, digits: d, serial: plate.split("-")[1], key: searchKey(plate), rank: auctionRank(d), vehicle: vang.includes(head) ? "Biển vàng" : vehicleOf(head), region: REGION_BY_CODE[head.slice(0, 2)] || "Khác", at: gio[bien[head].charCodeAt(i + 5) - 97] });
+// Danh sách đấu giá có tới 400.000 biển nên giữ ở dạng số cho nhẹ máy, chỉ dựng biển nào cần hiện.
+// "bien": mỗi biển 5 số và 1 chữ chỉ giờ đấu. "gon": dãy số tăng dần, mỗi ký tự là khoảng cách tới số trước,
+// dấu ! đứng trước 5 số khi khoảng cách quá lớn (xem packAuction).
+const GAP = 34, GAP_MAX = 57; // mã ký tự từ 35 đến 91, tránh dấu " và \\ của JSON
+function readAuction({ gio, vang, bien, gon }) {
+  const src = bien || gon, names = Object.keys(src).sort(), heads = names.map((head) => ({ head, n: 0, region: REGION_BY_CODE[head.slice(0, 2)] || "Khác", vehicle: vang.includes(head) ? "Biển vàng" : vehicleOf(head) }));
+  const nums = [], of = [], slot = [];
+  heads.forEach((h, k) => {
+    const s = src[h.head], start = nums.length;
+    for (let i = 0, last = -1; i < s.length;) {
+      if (bien) { last = +s.slice(i, i + 5); slot.push(s.charCodeAt(i + 5) - 97); i += 6; }
+      else if (s[i] === "!") { last = +s.slice(i + 1, i + 6); i += 6; }
+      else last += s.charCodeAt(i++) - GAP;
+      nums.push(last); of.push(k);
     }
+    h.n = nums.length - start;
+  });
+  // Biển đẹp đứng trước, cùng hạng thì theo thứ tự biển số
+  const order = Float64Array.from(nums, (d, i) => Math.round(auctionRank(d) * 10) * 1e6 + i).sort().map((x) => x % 1e6);
+  const at = (i) => {
+    const digits = String(nums[i]).padStart(5, "0"), h = heads[of[i]], serial = `${digits.slice(0, 3)}.${digits.slice(3)}`, plate = `${h.head}-${serial}`;
+    return { plate, head: h.head, digits, serial, key: searchKey(plate), vehicle: h.vehicle, region: h.region, at: bien ? gio[slot[i]] : "" };
+  };
+  // onHead xét đầu biển, onDigits xét 5 số, onKey xét cả biển; bỏ trống là lấy hết. Trả về các chỉ số, dùng at() để dựng biển.
+  const pick = (onHead, onDigits, onKey, max = Infinity) => {
+    const okHead = heads.map((h) => !onHead || onHead(h)), okKey = heads.map((h) => h.head.toLowerCase()), seen = new Int8Array(1e5), out = [];
+    for (const i of order) {
+      if (!okHead[of[i]]) continue;
+      const d = nums[i], text = String(d).padStart(5, "0");
+      if (onDigits && (seen[d] ||= onDigits(text) ? 1 : -1) < 0) continue;
+      if (onKey && !onKey({ key: okKey[of[i]] + text })) continue;
+      if (out.push(i) >= max) break;
+    }
+    return out;
+  };
+  return { size: nums.length, heads, at, pick };
+}
+
+// Ghi các biển thành dạng "gon"; plates là danh sách [đầu biển, 5 số]
+function packAuction(plates) {
+  const heads = {}, out = {};
+  for (const [head, d] of plates) (heads[head] ||= []).push(+d);
+  for (const head of Object.keys(heads).sort()) {
+    let last = -1;
+    out[head] = heads[head].sort((a, b) => a - b).map((d) => { const gap = d - last; last = d; return gap <= GAP_MAX ? String.fromCharCode(GAP + gap) : `!${String(d).padStart(5, "0")}`; }).join("");
   }
-  return list.sort((a, b) => a.rank - b.rank || (a.plate < b.plate ? -1 : 1));
+  return out;
 }
 
 // Xếp biển đẹp lên trước: điểm thấp là đẹp hơn. Biển có số 4, 7 và các số nhỏ xếp lùi lại.
-function auctionRank(d) {
-  const at = [
+const RANKS = new Float32Array(1e5).fill(-1);
+function auctionRank(num) {
+  if (RANKS[num] >= 0) return RANKS[num];
+  const d = String(num).padStart(5, "0"), at = [
     /^(\d)\1{4}$/, BEAUTY["Sảnh tiến"][0], /(\d)\1{3}$/, /^(\d)\1{3}/, /^[689]*([689])\1\1$/, /([5-9])\1\1$/, /(\d)\1\1$/,
     /(\d)(?!\1)(\d)\1\2$/, /(\d)\1(?!\1)(\d)\2$/, KINDS["so-to"], /(68|86|79|39|88|99|66|89|98)$/,
   ].findIndex((re) => re.test(d));
-  return (at < 0 ? 11 : at) + (at > 1 ? [...d].reduce((n, c) => n + (/[47]/.test(c) ? 1 : c === "0" ? 0.6 : c < 5 ? 0.3 : 0), 0) : 0);
+  return (RANKS[num] = (at < 0 ? 11 : at) + (at > 1 ? [...d].reduce((n, c) => n + (/[47]/.test(c) ? 1 : c === "0" ? 0.6 : c < 5 ? 0.3 : 0), 0) : 0));
 }
 
 // Ngũ quý từ 555.55 và sảnh 567.89: đấu lại sau lần thứ hai thì tiền đặt trước là 500 triệu (ô tô), 50 triệu (xe máy)
@@ -191,8 +229,8 @@ const auctionVip = (d) => /^([5-9])\1{4}$|^56789$/.test(d);
 
 // Vài biển đẹp của Bắc Ninh và Hà Nội cho trang chủ, xen kẽ hai nơi, bỏ biển có số 0, 4, 7
 function auctionBest(data, n) {
-  const list = readAuction(data), [a, b] = ["Bắc Ninh", "Hà Nội"].map((r) => list.filter((p) => p.region === r && p.vehicle !== "Biển vàng" && !/[047]/.test(p.digits)));
-  return Array.from({ length: n }, (_, i) => (i % 2 ? b : a)[i >> 1]).filter(Boolean).map((p) => p.plate);
+  const list = readAuction(data), [a, b] = ["Bắc Ninh", "Hà Nội"].map((r) => list.pick((h) => h.region === r && h.vehicle !== "Biển vàng", (d) => !/[047]/.test(d), null, n));
+  return Array.from({ length: n }, (_, i) => (i % 2 ? b : a)[i >> 1]).filter((i) => i !== undefined).map((i) => list.at(i).plate);
 }
 
 /* ====== HÌNH BIỂN SỐ ====== */
@@ -242,4 +280,4 @@ function roundRect(g, x, y, w, h, r) { // ctx.roundRect chưa có trên iOS cũ
   g.closePath();
 }
 
-if (typeof module !== "undefined") module.exports = { SHEET_URL, esc, readStock, plateSlug, slugPlate, priceText, similarTo, readAuction, auctionVip, auctionBest, BEAUTY, KINDS, KIND_NAMES, plateHTML, bikeHTML, carHTML, meanHTML, meaningsOf, drawPlate, roundRect };
+if (typeof module !== "undefined") module.exports = { SHEET_URL, esc, readStock, plateSlug, slugPlate, priceText, similarTo, readAuction, packAuction, auctionVip, auctionBest, BEAUTY, KINDS, KIND_NAMES, plateHTML, bikeHTML, carHTML, meanHTML, meaningsOf, drawPlate, roundRect };
