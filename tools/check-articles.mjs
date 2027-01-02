@@ -26,7 +26,7 @@ const sets = new Map(ARTICLES.map((a) => [a, shingles(a)]));
 for (const a of DAILY) {
   const at = a.slug, text = textOf(a), html = a.body.flat().join(" "), n = words(text).length;
   need(a.date <= today, at, `ngày ${a.date} ở tương lai`);
-  need(!PAGES.some((x) => x.slug === at) && !["index", "404", "bo-bien", "danh-sach-bien", "dich-bien-so", "bien-so-hop-menh", "bien-so-nam-sinh", "bien-thay-the", "tra-cuu-phat-nguoi", "kinh-nghiem"].includes(at), at, "trùng địa chỉ trang có sẵn");
+  need(!PAGES.some((x) => x.slug === at) && !["index", "404", "bo-bien", "danh-sach-bien", "dich-bien-so", "bien-so-hop-menh", "bien-so-nam-sinh", "bien-thay-the", "tra-cuu-phat-nguoi", "kinh-nghiem", "ho-so-can-chuan-bi"].includes(at), at, "trùng địa chỉ trang có sẵn");
   need(a.title.endsWith(" | Tiên Phong") && a.title.length >= 40 && a.title.length <= 85, at, `title dài ${a.title.length}, cần 40–85 và kết thúc " | Tiên Phong"`);
   need(a.desc.length >= 90 && a.desc.length <= 165, at, `desc dài ${a.desc.length}, cần 90–165`);
   need(a.name.length <= 45, at, "name dài quá 45 ký tự");

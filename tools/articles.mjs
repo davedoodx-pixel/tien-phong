@@ -4,6 +4,7 @@
 // body: [tiêu đề mục, HTML]
 import { readdirSync } from "node:fs";
 import { table, ul, ol, p, LAW, TT79, ND156, steps, papers } from "./viet.mjs";
+import { BUYERS } from "./ho-so.mjs";
 
 export const UPDATED = "2026-12-30";
 
@@ -75,12 +76,8 @@ export const GUIDES = [
         ["Biển về định danh của bạn", "Số biển được giữ lại theo mã định danh của bạn trên hệ thống đăng ký xe.", "Cơ quan đăng ký xe", "Biển thuộc định danh của bạn"],
         ["Đăng ký biển lên xe của bạn", "Bạn làm thủ tục đăng ký xe và đề nghị cấp số biển đang được giữ. Xe cần đứng tên bạn và chưa có biển.", "Bạn", "Biển đã gắn trên xe của bạn"],
       ])],
-      ["Hồ sơ cần cung cấp", papers([
-        ["Người mua đã kết hôn", ["Ảnh căn cước hai mặt của người mua", "Ảnh căn cước điện tử trên VNeID của người mua", "Ảnh căn cước hai mặt của vợ hoặc chồng", "Ảnh căn cước điện tử trên VNeID của vợ hoặc chồng", "Giấy chứng nhận kết hôn", "Chữ ký mẫu ghi rõ họ tên của cả hai vợ chồng"]],
-        ["Người mua độc thân", ["Ảnh căn cước hai mặt", "Ảnh căn cước điện tử trên VNeID", "Giấy xác nhận tình trạng hôn nhân", "Chữ ký mẫu ghi rõ họ tên"]],
-        ["Công ty", ["Ảnh giấy chứng nhận đăng ký doanh nghiệp", "Ảnh căn cước hai mặt của giám đốc"]],
-      ]) + p(
-        "Ảnh cần rõ nét, đủ bốn góc, không mờ và không loá sáng để hồ sơ không phải làm lại.",
+      ["Hồ sơ cần cung cấp", papers(BUYERS.map(([, name, , list]) => [name, list])) + p(
+        "Ảnh cần rõ nét, đủ bốn góc, không mờ và không loá sáng để hồ sơ không phải làm lại. Bạn mở trang <a href=\"ho-so-can-chuan-bi\">hồ sơ cần chuẩn bị</a> để đánh dấu từng giấy tờ đã có.",
         "Đây đều là giấy tờ cá nhân quan trọng. Bạn chỉ gửi qua hai số của Tiên Phong là <b>0396.298.999</b> và <b>085.226.5555</b>, và gọi lại một trong hai số này để kiểm tra nếu có người khác yêu cầu.")],
       ["Trách nhiệm của hai bên", table(["Tiên Phong", "Người mua"], [
         ["Đăng ký biển lên xe trung gian", "Cung cấp đủ giấy tờ, ảnh rõ nét"],

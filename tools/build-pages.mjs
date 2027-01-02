@@ -5,10 +5,12 @@ import { createRequire } from "node:module";
 import { PAGES } from "./pages.mjs";
 import { COMPANY } from "./cong-ty.mjs";
 import { ABOUT, BID, PROMISES, SOON } from "./dich-vu.mjs";
+import { BUYERS, CARS, DOCS, FEES, LEGAL } from "./ho-so.mjs";
 import { ARTICLES, DAILY, GUIDES, UPDATED } from "./articles.mjs";
 
 const root = new URL("../", import.meta.url);
 const { DIGITS, PHRASES, MENH, HANH_SO, SINH, KHAC, soTheoMenh, menhCuaNam } = createRequire(import.meta.url)("../y-nghia.js");
+const { PROVINCES } = createRequire(import.meta.url)("../kho.js");
 const SITE = "https://biensodeptienphong.com/";
 const TOOLS = "Tiện ích";
 const DECODE = { slug: "dich-bien-so", name: "Dịch biển số", group: TOOLS };
@@ -26,7 +28,7 @@ const US = "Tiên Phong";
 const TAIL = "Đuôi số"; // danh sách dài nên để cuối
 const BUDGET = "Ngân sách"; // ở chân trang nằm thành một hàng ngang, như Đuôi số
 const groups = [...new Set([...PAGES.map((p) => p.group).filter((g) => g !== TAIL && g !== BUDGET), TOOLS, NEWS, US, BUDGET, TAIL])];
-const footerLinks = [...PAGES, BIRTH, ALL, DECODE, FATE, FINE, ...GUIDES.slice(1, 6).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }, ABOUT, BID, SOON, { slug: GUIDES[0].slug, name: "Quy trình giao dịch", group: US }];
+const footerLinks = [...PAGES, BIRTH, ALL, DECODE, FATE, FINE, ...GUIDES.slice(1, 6).map((a) => ({ ...a, group: NEWS })), { slug: BLOG.slug, name: "Tất cả bài viết", group: NEWS }, ABOUT, BID, SOON, { slug: GUIDES[0].slug, name: "Quy trình giao dịch", group: US }, DOCS];
 const links = groups.map((g) => `
     <div><b>${g}</b>${footerLinks.filter((p) => p.group === g).map((p) => `<a href="${p.slug}">${p.name}</a>`).join("")}</div>`).join("");
 
@@ -393,6 +395,76 @@ page({
   </section>`,
 });
 
+/* ====== HỒ SƠ CẦN CHUẨN BỊ ====== */
+// Cả ba danh sách nằm sẵn trong trang; script.js chỉ hiện danh sách khách chọn
+const money = (n) => (n >= 1e6 ? `${(n / 1e6).toLocaleString("vi-VN")} triệu đồng` : `${n.toLocaleString("vi-VN")} đồng`);
+page({
+  ...DOCS, skip: "hoso",
+  main: `  <section class="lead-in">
+    <div class="wrap lead-in__in">
+      <div>
+        ${crumb(DOCS.name)}
+        <h1>Hồ sơ cần chuẩn bị khi mua biển số</h1>
+        <p>Chọn người đứng tên biển để xem đúng giấy tờ cần gửi. Có tờ nào thì đánh dấu tờ đó, trang này nhớ giúp bạn trên máy đang dùng.</p>
+      </div>
+      <div class="fates" id="docWho" role="group" aria-label="Người đứng tên biển">
+        <p>Ai đứng tên biển?</p>
+        ${BUYERS.map(([id, , short, list], i) => `<button type="button" data-who="${id}" aria-pressed="${!i}"><strong>${short}</strong><small>${list.length} giấy tờ</small></button>`).join("")}
+      </div>
+    </div>
+  </section>
+
+  <section class="decoded docs" id="hoso">
+    <div class="wrap docs__in">
+      <div>
+${BUYERS.map(([id, name, , list]) => `        <section data-docs="${id}"><h2>${name}</h2><ul class="ticks">${list.map((x) => `<li><label><input type="checkbox" /><span>${x}</span></label></li>`).join("")}</ul></section>`).join("\n")}
+        <p class="docs__count" id="docCount" role="status"></p>
+        <div class="decoded__btns"><a class="btn btn--zalo" id="docZalo" data-zalo>Nhắn Zalo về hồ sơ</a><button class="btn btn--line" id="docCopy" type="button">Sao chép danh sách</button></div>
+      </div>
+      <aside class="docs__note">
+        <h2>Chụp thế nào cho đạt?</h2>
+        <ul><li>Chụp đủ bốn góc, chữ đọc rõ, không mờ, không loá sáng.</li><li>Căn cước chụp cả mặt trước và mặt sau.</li><li>VNeID chụp màn hình phần căn cước điện tử.</li></ul>
+        <h2>Gửi cho ai?</h2>
+        <p>Chỉ gửi giấy tờ qua hai số của Tiên Phong là <a href="tel:0396298999">0396.298.999</a> và <a href="tel:0852265555">085.226.5555</a>. Số khác nhắn đòi giấy tờ, bạn gọi lại hai số này để kiểm tra.</p>
+        <p><a href="${GUIDES[0].slug}">Xem chín bước giao dịch</a></p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="prose">
+    <div class="wrap" id="lenxe">
+      <h2>Đăng ký biển lên xe của bạn</h2>
+      <p>Đây là bước cuối, bạn tự làm sau khi biển đã về định danh của mình. Giấy tờ và lệ phí tuỳ loại xe và nơi bạn ở.</p>
+      <form class="bids__form docs__form" id="carForm">
+        <label>Loại xe<select id="carKind">${FEES.map(([name, a, b]) => `<option data-fee="${money(a)}|${money(b)}">${name}</option>`).join("")}</select></label>
+        <label>Tình trạng xe<select id="carFrom">${CARS.map(([id, name]) => `<option value="${id}">${name}</option>`).join("")}</select></label>
+        <label>Nơi ở hoặc trụ sở<select id="carAt"><option value="">Chọn tỉnh, thành phố</option>${Object.keys(PROVINCES).sort((a, b) => a.localeCompare(b, "vi")).map((x) => `<option>${x}</option>`).join("")}</select></label>
+      </form>
+      <p class="docs__fee" id="carFee" role="status" hidden></p>
+${CARS.map(([id, name, list]) => `      <div data-car="${id}"><h3>${name}</h3><ul>${list.map((x) => `<li>${x}</li>`).join("")}</ul></div>`).join("\n")}
+      <h3>Cách làm</h3>
+      <ul class="docs__how">
+        <li><b>Nộp ở đâu:</b> Phòng Cảnh sát giao thông hoặc công an cấp xã được giao đăng ký xe, trong tỉnh, thành phố nơi bạn cư trú hoặc công ty đặt trụ sở.</li>
+        <li><b>Khi khai:</b> đề nghị dùng số biển đang được giữ cho bạn. Xe phải đứng tên bạn và chưa có biển.</li>
+        <li><b>Mang xe đi cùng:</b> cán bộ cần kiểm tra xe. Riêng xe mới đăng ký trực tuyến toàn trình trên VNeID hoặc Cổng dịch vụ công thì không phải mang xe.</li>
+        <li><b>Giấy đã có dữ liệu điện tử:</b> hoá đơn, lệ phí trước bạ, nguồn gốc xe thường không cần bản giấy.</li>
+      </ul>
+      <h3>Lệ phí đăng ký và cấp biển</h3>
+      <div class="table"><table><thead><tr><th>Loại xe</th><th>Hà Nội, TP HCM</th><th>Nơi khác</th></tr></thead><tbody>${FEES.map(([name, a, b]) => `<tr><th>${name}</th><td>${money(a)}</td><td>${money(b)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="post__note">Đặc khu thuộc Hà Nội, TP HCM tính theo cột Nơi khác. Giá xe máy là giá tính lệ phí trước bạ. Chưa gồm lệ phí trước bạ.</p>
+    </div>
+    <div class="wrap">
+      <h2>Căn cứ pháp lý</h2>
+      <ul>${LEGAL.map((x) => `<li>${x}</li>`).join("")}</ul>
+      <p class="post__note">Tổng hợp theo quy định tính đến ngày ${DOCS.date.split("-").reverse().join("/")}, để bạn tham khảo. Nơi làm thủ tục có thể yêu cầu thêm giấy tờ, bạn nên gọi hỏi trước khi đi.</p>
+    </div>
+    <div class="wrap related">
+      <h2>Xem thêm</h2>
+      <div><a href="${GUIDES[0].slug}">Quy trình giao dịch</a><a href="bien-so-dinh-danh">Biển số định danh là gì</a><a href="mua-ban-xe-kem-bien-so-trung-dau-gia">Mua bán xe kèm biển trúng đấu giá</a><a href="./#kho">Kho biển số</a></div>
+    </div>
+  </section>`,
+});
+
 /* ====== BÀI VIẾT ====== */
 const org = { "@type": "Organization", name: "Biển số đẹp Tiên Phong", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}assets/logo.webp` } };
 /* ====== GIỚI THIỆU, ĐẤU GIÁ HỘ ====== */
@@ -665,7 +737,7 @@ page({
   main: lost("Tìm biển thay thế", "Biển bạn tìm có thể đã được gỡ khỏi kho. Bạn xem cả kho hoặc nhắn Zalo để chúng tôi tìm giúp."),
 });
 
-const urls = ["", ABOUT.slug, BID.slug, SOON.slug, ...PAGES.map((p) => p.slug), BIRTH.slug, DECODE.slug, FATE.slug, FINE.slug, BLOG.slug, ...ARTICLES.map((a) => a.slug)];
+const urls = ["", ABOUT.slug, BID.slug, SOON.slug, DOCS.slug, ...PAGES.map((p) => p.slug), BIRTH.slug, DECODE.slug, FATE.slug, FINE.slug, BLOG.slug, ...ARTICLES.map((a) => a.slug)];
 writeFileSync(new URL("sitemap.xml", root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(new URL("robots.txt", root), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\nSitemap: ${SITE}sitemap-bien.xml\n`);
 console.log(`Đã tạo ${urls.length - 1} trang, sitemap.xml và robots.txt`);

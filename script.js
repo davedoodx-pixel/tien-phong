@@ -460,7 +460,7 @@ function cardHTML(p) {
     <div class="item__body">
       <div>
         <div class="item__price">${esc(priceText(p))}</div>
-        <div class="item__meta">${esc(p.beauty)}</div>
+        <div class="item__meta">${esc(p.beauty)}${p.video ? " · Có video" : ""}</div>
       </div>
       <a class="item__zalo" href="${esc(zaloLink(msg))}" data-msg="${esc(msg)}" target="_blank" rel="noopener" aria-label="Hỏi biển ${esc(p.plate)} qua Zalo">Zalo</a>
     </div>
@@ -707,12 +707,20 @@ if ($("namForm")) {
 }
 
 /* ====== TRANG RIÊNG CỦA MỘT BIỂN ====== */
+// Nút video chỉ hiện khi biển có link TikTok trong Google Sheet
+function setVideo(a, p) {
+  a.hidden = !p?.video;
+  if (p?.video) a.href = p.video;
+  else a.removeAttribute("href");
+}
+
 // Trang được tạo sẵn (tools/build-plates.mjs); ở đây cập nhật giá mới nhất và gắn nút bấm
 const ownPlate = document.body.dataset.plate;
 function renderPlatePage() {
   if (!ownPlate) return;
   const p = DATA.find((x) => x.plate === ownPlate);
   $("pGone").hidden = !!p;
+  setVideo($("pVideo"), p);
   $("pBuy").hidden = $("pPrice").hidden = $("pOwn").hidden = !p;
   if (p) { $("pPrice").textContent = priceText(p); setZalo($("pZalo"), plateMessage(p)); addSeen(p.plate); tick("xem", p.plate); }
   document.querySelectorAll("#pSimilar [data-plate]").forEach((a) => {
@@ -789,6 +797,54 @@ if ($("fineForm")) {
   renderStage(parsePlateInput("30K-686.79"));
   const first = new URLSearchParams(location.search).get("bien");
   if (first) { $("fineQ").value = first; setFine(first, true); }
+}
+
+/* ====== HỒ SƠ CẦN CHUẨN BỊ ====== */
+// Giấy tờ đã đánh dấu chỉ nhớ trên máy của khách, không gửi đi đâu
+if ($("docWho")) {
+  const KEY = "tienphong-hoso", lists = [...document.querySelectorAll("[data-docs]")], tabs = [...$("docWho").querySelectorAll("button")];
+  let done = {}, who = "";
+  try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* chế độ riêng tư hoặc dữ liệu hỏng */ }
+  const box = () => lists.find((x) => x.dataset.docs === who);
+  const rows = () => [...box().querySelectorAll("label")].map((l) => [l.textContent, l.firstElementChild.checked]);
+  const update = () => {
+    const all = rows(), have = all.filter(([, on]) => on).map(([t]) => t), miss = all.filter(([, on]) => !on).map(([t]) => t);
+    $("docCount").textContent = miss.length ? `Đã có ${have.length}/${all.length} giấy tờ.` : `Đủ ${all.length}/${all.length} giấy tờ, bạn có thể gửi hồ sơ.`;
+    const lines = (head, list) => list.length && `${head}:\n${list.map((t) => `- ${t}`).join("\n")}`;
+    setZalo($("docZalo"), ["Chào Tiên Phong, mình chuẩn bị hồ sơ mua biển số.", `Người đứng tên: ${tabs.find((b) => b.dataset.who === who).querySelector("strong").textContent}`,
+      lines("Đã có", have), have.length && lines("Còn thiếu", miss), "Nhờ Tiên Phong kiểm tra giúp mình."].filter(Boolean).join("\n"));
+  };
+  const choose = (id) => {
+    who = lists.some((x) => x.dataset.docs === id) ? id : lists[0].dataset.docs;
+    lists.forEach((x) => { x.hidden = x.dataset.docs !== who; });
+    tabs.forEach((b) => b.setAttribute("aria-pressed", b.dataset.who === who));
+    update();
+  };
+  lists.forEach((x) => x.querySelectorAll("input").forEach((i, n) => { i.checked = Array.isArray(done[x.dataset.docs]) && done[x.dataset.docs].includes(n); }));
+  $("docWho").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    choose(b.dataset.who);
+    history.replaceState(history.state, "", `${location.pathname}?ai=${who}`);
+    if (innerWidth < 961) $("hoso").scrollIntoView();
+  });
+  $("hoso").addEventListener("change", () => {
+    done[who] = rows().flatMap(([, on], n) => (on ? [n] : []));
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch { /* chế độ riêng tư: chỉ nhớ tới khi đóng trang */ }
+    update();
+  });
+  $("docCopy").addEventListener("click", async () => toast((await copy([box().querySelector("h2").textContent, ...rows().map(([t]) => `- ${t}`)].join("\n"))) ? "Đã sao chép danh sách giấy tờ." : "Không sao chép được, bạn chụp màn hình giúp nhé."));
+  choose(new URLSearchParams(location.search).get("ai"));
+
+  const car = () => {
+    const at = $("carAt").value, [city, other] = $("carKind").selectedOptions[0].dataset.fee.split("|");
+    document.querySelectorAll("[data-car]").forEach((x) => { x.hidden = x.dataset.car !== $("carFrom").value; });
+    $("carFee").hidden = !at;
+    if (at) $("carFee").innerHTML = `Lệ phí đăng ký và cấp biển tại ${esc(at)}: <b>${/^(Hà Nội|TP HCM)$/.test(at) ? city : other}</b>`;
+  };
+  $("carForm").addEventListener("change", car);
+  $("carForm").addEventListener("submit", (e) => e.preventDefault());
+  car();
 }
 
 /* ====== BIỂN GẮN TRÊN XE Ở ĐẦU TRANG ====== */
@@ -1195,6 +1251,7 @@ function openPlate(plate) {
   $("mMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Đặc điểm", BEAUTY[p.beauty][1]], ["Loại biển", p.vehicle], ["Tỉnh thành", p.region], p.menh.length && ["Hợp mệnh", p.menh.join(", ")]]
     .filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
   setZalo($("mZalo"), plateMessage(p));
+  setVideo($("mVideo"), p);
   $("mSave").dataset.save = p.plate;
   renderSaved();
   $("mShare").onclick = () => openShare(p);

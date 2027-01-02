@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20270104i" />
+  <link rel="stylesheet" href="style.css?v=20270105a" />
   <script>
   // Giao diện Tết tự bật từ 15/12 đến hết 15/1 âm lịch (22/1 đến 20/2/2027, giờ Việt Nam) rồi tự về như cũ.
   // Xem trước: mở trang với ?xemtet=1, tắt bằng ?xemtet=0
@@ -107,6 +107,7 @@
         <div class="own__btns">
           <a class="btn btn--zalo" id="pZalo" data-zalo>Hỏi biển này qua Zalo</a>
           <button class="btn btn--line" id="pLead" type="button">Để lại thông tin</button>
+          <a class="btn btn--line" id="pVideo" target="_blank" rel="noopener" hidden>Xem video trên TikTok</a>
         </div>
         <div class="own__more" id="pBuy">
           <button type="button" class="heart" data-save="99AB-566.99" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg>Lưu biển</button>
@@ -131,7 +132,7 @@
     <div class="wrap decoded__stock">
       <h2>Biển tương tự trong kho</h2>
       <div class="list" id="pSimilar"><a class="item item--link" href="bien/99aa-26699" data-plate="99AA-266.99"><span class="item__view"><span class="plate plate--moto"><span>99-AA</span><span>266.99</span></span></span><span class="item__body"><span><b class="item__price">30 triệu</b><small class="item__meta">Độc lạ</small></span></span></a><a class="item item--link" href="bien/99ab-36699" data-plate="99AB-366.99"><span class="item__view"><span class="plate plate--moto"><span>99-AB</span><span>366.99</span></span></span><span class="item__body"><span><b class="item__price">30 triệu</b><small class="item__meta">Độc lạ</small></span></span></a><a class="item item--link" href="bien/99aa-96699" data-plate="99AA-966.99"><span class="item__view"><span class="plate plate--moto"><span>99-AA</span><span>966.99</span></span></span><span class="item__body"><span><b class="item__price">30 triệu</b><small class="item__meta">Gánh</small></span></span></a><a class="item item--link" href="bien/99aa-85999" data-plate="99AA-859.99"><span class="item__view"><span class="plate plate--moto"><span>99-AA</span><span>859.99</span></span></span><span class="item__body"><span><b class="item__price">30 triệu</b><small class="item__meta">Tam hoa</small></span></span></a><a class="item item--link" href="bien/99aa-15999" data-plate="99AA-159.99"><span class="item__view"><span class="plate plate--moto"><span>99-AA</span><span>159.99</span></span></span><span class="item__body"><span><b class="item__price">30 triệu</b><small class="item__meta">Tam hoa</small></span></span></a><a class="item item--link" href="bien/99aa-65999" data-plate="99AA-659.99"><span class="item__view"><span class="plate plate--moto"><span>99-AA</span><span>659.99</span></span></span><span class="item__body"><span><b class="item__price">30 triệu</b><small class="item__meta">Tam hoa</small></span></span></a></div>
-      <div class="decoded__btns"><a class="btn btn--line" href="bien-so-xe-may-dep">Xem thêm biển xe máy</a><a class="btn btn--line" href="bien-so-duoi-99">Xem biển đuôi 99</a><a class="btn btn--line" href="bien-so-lap-kep">Xem biển lặp kép</a><a class="btn btn--line" href="quy-trinh-giao-dich-bien-so">Quy trình giao dịch</a></div>
+      <div class="decoded__btns"><a class="btn btn--line" href="bien-so-xe-may-dep">Xem thêm biển xe máy</a><a class="btn btn--line" href="bien-so-duoi-99">Xem biển đuôi 99</a><a class="btn btn--line" href="bien-so-lap-kep">Xem biển lặp kép</a><a class="btn btn--line" href="quy-trinh-giao-dich-bien-so">Quy trình giao dịch</a><a class="btn btn--line" href="ho-so-can-chuan-bi">Hồ sơ cần chuẩn bị</a></div>
     </div>
   </section>
 
@@ -186,7 +187,7 @@
     <div><b>Tỉnh thành</b><a href="bien-so-dep-ha-noi">Biển số Hà Nội</a><a href="bien-so-dep-bac-ninh">Biển số Bắc Ninh</a><a href="bien-so-dep-tp-hcm">Biển số TP HCM</a></div>
     <div><b>Tiện ích</b><a href="dich-bien-so">Dịch biển số</a><a href="bien-so-hop-menh">Biển số hợp mệnh</a><a href="tra-cuu-phat-nguoi">Tra cứu phạt nguội</a></div>
     <div><b>Kinh nghiệm</b><a href="cac-dang-bien-so-dep">Các dạng biển số đẹp</a><a href="chon-bien-so-theo-ngan-sach">Chọn biển số theo ngân sách</a><a href="ky-hieu-bien-so-34-tinh-thanh">Ký hiệu biển số 34 tỉnh thành</a><a href="bien-so-dinh-danh">Biển số định danh là gì</a><a href="mua-ban-xe-kem-bien-so-trung-dau-gia">Mua bán xe kèm biển trúng đấu giá</a><a href="kinh-nghiem">Tất cả bài viết</a></div>
-    <div><b>Tiên Phong</b><a href="gioi-thieu">Giới thiệu</a><a href="dau-gia-ho">Đấu giá hộ</a><a href="bien-sap-dau-gia">Biển sắp đấu giá</a><a href="quy-trinh-giao-dich-bien-so">Quy trình giao dịch</a></div>
+    <div><b>Tiên Phong</b><a href="gioi-thieu">Giới thiệu</a><a href="dau-gia-ho">Đấu giá hộ</a><a href="bien-sap-dau-gia">Biển sắp đấu giá</a><a href="quy-trinh-giao-dich-bien-so">Quy trình giao dịch</a><a href="ho-so-can-chuan-bi">Hồ sơ cần chuẩn bị</a></div>
     <div><b>Ngân sách</b><a href="bien-so-86-90-trieu">Biển 86 – 90 triệu</a><a href="bien-so-100-110-trieu">Biển 100 – 110 triệu</a><a href="bien-so-tren-110-trieu">Biển trên 110 triệu</a><a href="bien-so-tu-150-trieu">Biển từ 150 triệu</a></div>
     <div><b>Đuôi số</b><a href="bien-so-duoi-99">Biển đuôi 99</a><a href="bien-so-duoi-88">Biển đuôi 88</a><a href="bien-so-duoi-79">Biển đuôi 79</a><a href="bien-so-duoi-68">Biển đuôi 68</a><a href="bien-so-duoi-86">Biển đuôi 86</a><a href="bien-so-duoi-66">Biển đuôi 66</a><a href="bien-so-duoi-89">Biển đuôi 89</a><a href="bien-so-duoi-98">Biển đuôi 98</a><a href="bien-so-duoi-55">Biển đuôi 55</a><a href="bien-so-duoi-39">Biển đuôi 39</a></div>
     <!-- /links -->
@@ -223,6 +224,7 @@
       <a href="kinh-nghiem">Kinh nghiệm</a>
       <a href="dau-gia-ho">Đấu giá hộ</a>
       <a href="bien-sap-dau-gia">Biển sắp đấu giá</a>
+      <a href="ho-so-can-chuan-bi">Hồ sơ cần chuẩn bị</a>
       <a href="gioi-thieu">Giới thiệu</a>
       <a href="./#bangiao">Bàn giao</a>
       <a href="./#dichvu">Dịch vụ</a>
@@ -242,6 +244,7 @@
     <p class="modal__price" id="mPrice"></p>
     <dl id="mMeta"></dl>
     <a class="btn btn--zalo" id="mZalo">Hỏi biển này qua Zalo</a>
+    <a class="btn btn--line" id="mVideo" target="_blank" rel="noopener" hidden>Xem video biển này trên TikTok</a>
     <p class="own__note">Biển thuộc kho chính chủ của Tiên Phong. Thấy giá khác ở nơi khác, bạn gọi 0396.298.999 để xác nhận trước khi đặt cọc.</p>
     <div class="modal__row">
       <button class="btn btn--line" id="mLead" type="button">Để lại thông tin</button>
@@ -310,9 +313,9 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="y-nghia.js?v=20270104i"></script>
-<script src="kho.js?v=20270104i"></script>
-<script src="tho.js?v=20270104i"></script>
-<script src="script.js?v=20270104i"></script>
+<script src="y-nghia.js?v=20270105a"></script>
+<script src="kho.js?v=20270105a"></script>
+<script src="tho.js?v=20270105a"></script>
+<script src="script.js?v=20270105a"></script>
 </body>
 </html>
