@@ -37,7 +37,7 @@ export const MO = {
     [['Biển này', '*5858*', 'đọc lên nghe', 'rất thuận'], 'Năm biển này đọc lên nghe rất thuận, các bác thử xem.', 'Số đi theo đôi nên đọc có nhịp.', ['Số đi theo đôi,', 'đọc có nhịp']],
     [['Số lặp', '*5656*', 'hay số kép,', 'bác chọn gì?'], 'Giữa số lặp và số kép, các bác thích kiểu nào hơn?', 'Lặp là một cặp đi hai lần, kép là hai đôi đứng cạnh nhau.', ['Số lặp', 'hay số kép?']],
     [['Dãy số', '*2626*', 'có nhịp,', 'nghe là nhớ'], 'Biển số mà đọc có nhịp thì nghe là nhớ, đúng không các bác?', 'Các bác đọc thử từng biển để thấy khác nhau.', ['Đọc thử', 'từng biển một']],
-    [['Mê số tám', '*3838*', 'thì xem hết', 'tập này'], 'Bác nào mê số tám thì xem hết tập này nhé.', 'Biển nào ở đây cũng có số tám.', ['Biển nào', 'cũng có số 8']],
+    [['Mê số tám', '*3838*', 'thì xem hết', 'tập này'], 'Có bác nào mê số tám thì xem hết tập này nhé.', 'Biển nào ở đây cũng có số tám.', ['Biển nào', 'cũng có số 8']],
     [['Mở đầu số 8,', '*5588*', 'kết bằng cặp', 'nào đẹp?'], 'Mở đầu bằng số tám, kết bằng cặp nào thì đẹp nhất các bác?', 'Cùng mở đầu một số, bốn số sau mới là chỗ để chọn.', ['Cùng mở đầu số 8,', 'khác bốn số sau']],
     [['Có cả Hà Nội', '*2299*', 'và Bắc Ninh,', 'bác chọn đâu?'], 'Cùng kiểu số cặp, các bác chọn Hà Nội hay Bắc Ninh?', 'Tập này có biển ở cả hai nơi.', ['Hà Nội', 'hay Bắc Ninh?']],
     [['Biển Hà Nội', '*8080*', 'số lặp,', 'dễ nhớ không?'], 'Biển Hà Nội mà số lặp thế này, các bác thấy dễ nhớ không?', 'Nhìn lướt qua cũng đọc lại được.', ['Hà Nội,', 'số theo cặp']],

@@ -345,7 +345,7 @@ Tiên Phong trong video là nhân vật hoạt hình. Giọng đọc do máy t�
 ## 35. T2 15/3 – Tập 22: Lặp và kép, ô tô (5/9)
 
 ```
-Bác nào mê số tám thì xem hết tập này nhé. 938.38, 898.98, 838.38, 829.29, 833.66: các bác chọn số mấy, 1 đến 5?
+Có bác nào mê số tám thì xem hết tập này nhé. 938.38, 898.98, 838.38, 829.29, 833.66: các bác chọn số mấy, 1 đến 5?
 Biển trúng đấu giá chỉ chuyển nhượng kèm theo xe đã gắn biển, không bán rời.
 Nhắn tin cho kênh để hỏi tình trạng và giá.
 Tiên Phong trong video là nhân vật hoạt hình. Giọng đọc do máy tạo (AI)
