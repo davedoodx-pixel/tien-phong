@@ -1,0 +1,112 @@
+{
+ "tap": 8,
+ "hook": ["Ba số cuối", "*999*", "giống nhau,", "số nào dễ đọc?"],
+ "nhan": "Tam hoa ở cuối · Xe máy",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Xe máy có ba số cuối giống nhau, chọn sao cho dễ đọc?", "Xe máy có ba số cuối giống nhau, chọn sao cho dễ đọc?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "tieuDe": ["Đọc thử thành tiếng", "rồi hãy chọn"],
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Các bác thử đọc to cả năm số, số nào trôi nhất là hợp mình.", "Các bác thử đọc to cả năm số, số nào trôi nhất là hợp mình."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99AA-269.99",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "26: mãi lộc",
+   "cau": [
+    ["Biển thứ nhất: hai sáu chín, chín chín.", "Biển 1: 269.99"],
+    ["Hai số đầu là hai sáu, dân gian đọc gần với mãi lộc.", "Hai số đầu là 26, dân gian đọc gần với mãi lộc."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99AA-659.99",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "Hai số đầu là 65",
+   "cau": [
+    ["Biển thứ hai: sáu năm chín, chín chín.", "Biển 2: 659.99"],
+    ["Hai số đầu là sáu và năm, phần còn lại giống nhau hết.", "Hai số đầu là 6 và 5, phần còn lại giống nhau hết."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99AA-879.99",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "79: Thần Tài lớn",
+   "cau": [
+    ["Biển thứ ba: tám bảy chín, chín chín.", "Biển 3: 879.99"],
+    ["Có cặp bảy chín ở giữa, dân gian gọi là Thần Tài lớn.", "Có cặp 79 ở giữa, dân gian gọi là Thần Tài lớn."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99AB-359.99",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Có 3 số 9",
+   "cau": [
+    ["Biển thứ tư: ba năm chín, chín chín.", "Biển 4: 359.99"],
+    ["Trong dãy có tới ba số chín.", "Trong dãy có tới ba số 9."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99AB-386.66",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "38: Ông Địa nhỏ",
+   "cau": [
+    ["Biển thứ năm: ba tám sáu, sáu sáu.", "Biển 5: 386.66"],
+    ["Hai số đầu là ba tám, dân gian gọi là Ông Địa nhỏ.", "Hai số đầu là 38, dân gian gọi là Ông Địa nhỏ."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Cả tập đây rồi, các bác thích số nào nhất?", "Cả tập đây rồi, các bác thích số nào nhất?"]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

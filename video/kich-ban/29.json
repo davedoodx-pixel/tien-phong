@@ -1,0 +1,111 @@
+{
+ "tap": 29,
+ "hook": ["Bắc Ninh", "*68*", "ai mê số 6", "thì vào đây"],
+ "nhan": "Đuôi 68 · Ô tô Bắc Ninh",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Bắc Ninh đuôi sáu tám, bác nào thích số sáu thì vào đây.", "Bắc Ninh đuôi 68, bác nào thích số sáu thì vào đây."]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Nhiều biển trong tập này có cặp số sáu.", "Nhiều biển trong tập này có cặp số sáu."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-669.68",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "66: lộc nhân đôi",
+   "cau": [
+    ["Biển thứ nhất: sáu sáu chín, sáu tám.", "Biển 1: 669.68"],
+    ["Có hai số sáu mở đầu, dân gian coi là lộc nhân đôi.", "Có hai số 6 mở đầu, dân gian coi là lộc nhân đôi."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-655.68",
+   "nhom": [
+    0,
+    4
+   ],
+   "ghi": "6556: số gánh",
+   "cau": [
+    ["Biển thứ hai: sáu năm năm, sáu tám.", "Biển 2: 655.68"],
+    ["Hai số sáu đứng ngoài, ôm hai số năm ở giữa.", "Hai số 6 đứng ngoài, ôm hai số 5 ở giữa."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-661.68",
+   "nhom": [
+    2,
+    3
+   ],
+   "ghi": "Khác biển 1 đúng một số",
+   "cau": [
+    ["Biển thứ ba: sáu sáu một, sáu tám.", "Biển 3: 661.68"],
+    ["So với biển thứ nhất, chỉ khác đúng một con số.", "So với biển 1, chỉ khác đúng một con số."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-665.68",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "Hai số 6 mở đầu",
+   "cau": [
+    ["Biển thứ tư: sáu sáu năm, sáu tám.", "Biển 4: 665.68"],
+    ["Hai số sáu đi liền ngay đầu dãy.", "Hai số 6 đi liền ngay đầu dãy."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-777.68",
+   "nhom": [
+    3,
+    5
+   ],
+   "ghi": "68: lộc phát",
+   "cau": [
+    ["Biển thứ năm: bảy bảy bảy, sáu tám.", "Biển 5: 777.68"],
+    ["Hai số cuối là sáu tám, dân gian đọc gần với lộc phát.", "Hai số cuối là 68, dân gian đọc gần với lộc phát."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Cả tập đây rồi, các bác thích số nào nhất?", "Cả tập đây rồi, các bác thích số nào nhất?"]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Không thấy số mình thích thì cứ hỏi em,", "Không thấy số mình thích thì cứ hỏi em,"],
+    ["kho còn hơn ba trăm biển,", "kho còn hơn 300 biển,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

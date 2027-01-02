@@ -1,0 +1,111 @@
+{
+ "tap": 60,
+ "hook": ["Đuôi 99", "*99*", "nhìn số trước", "mới thấy hay"],
+ "nhan": "Đuôi 99 · Ô tô",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Đuôi chín chín ai cũng biết, nhưng số đứng trước mới là chỗ hay.", "Đuôi 99 ai cũng biết, nhưng số đứng trước mới là chỗ hay."]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Các bác nhìn ba số đầu của từng biển nhé.", "Các bác nhìn ba số đầu của từng biển nhé."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-878.99",
+   "nhom": [
+    1,
+    4
+   ],
+   "ghi": "789 tăng dần",
+   "cau": [
+    ["Biển thứ nhất: tám bảy tám, chín chín.", "Biển 1: 878.99"],
+    ["Có bảy tám chín tăng dần, nghe là nhớ.", "Có 789 tăng dần, nghe là nhớ."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-926.99",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "26: mãi lộc",
+   "cau": [
+    ["Biển thứ hai: chín hai sáu, chín chín.", "Biển 2: 926.99"],
+    ["Có cặp hai sáu ở giữa, dân gian đọc gần với mãi lộc.", "Có cặp 26 ở giữa, dân gian đọc gần với mãi lộc."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-938.99",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "38: Ông Địa nhỏ",
+   "cau": [
+    ["Biển thứ ba: chín ba tám, chín chín.", "Biển 3: 938.99"],
+    ["Có cặp ba tám ở giữa, dân gian gọi là Ông Địa nhỏ.", "Có cặp 38 ở giữa, dân gian gọi là Ông Địa nhỏ."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30N-178.99",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "78: Ông Địa lớn",
+   "cau": [
+    ["Biển thứ tư: một bảy tám, chín chín.", "Biển 4: 178.99"],
+    ["Có cặp bảy tám ở giữa, dân gian gọi là Ông Địa lớn.", "Có cặp 78 ở giữa, dân gian gọi là Ông Địa lớn."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-825.99",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "825 và 99",
+   "cau": [
+    ["Biển thứ năm: tám hai năm, chín chín.", "Biển 5: 825.99"],
+    ["Mở đầu bằng số tám, kết thúc bằng chín chín.", "Mở đầu bằng số 8, kết thúc bằng 99."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác dừng lại một chút, chọn số mình thích.", "Các bác dừng lại một chút, chọn số mình thích."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

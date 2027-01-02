@@ -1,0 +1,111 @@
+{
+ "tap": 33,
+ "hook": ["Hà Nội", "*68*", "đầu 30C,", "chọn số nào?"],
+ "nhan": "Đuôi 68 · Ô tô Hà Nội",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Biển Hà Nội đuôi sáu tám, các bác đang tìm đầu ba mươi C à?", "Biển Hà Nội đuôi 68, các bác đang tìm đầu 30C à?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Cùng đầu, cùng đuôi, chỉ khác ba số ở giữa.", "Cùng đầu, cùng đuôi, chỉ khác ba số ở giữa."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-322.68",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "22: có đôi có cặp",
+   "cau": [
+    ["Biển thứ nhất: ba hai hai, sáu tám.", "Biển 1: 322.68"],
+    ["Có hai số hai ở giữa, dân gian coi là có đôi có cặp.", "Có hai số 2 ở giữa, dân gian coi là có đôi có cặp."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-929.68",
+   "nhom": [
+    0,
+    3
+   ],
+   "ghi": "929 cân hai bên",
+   "cau": [
+    ["Biển thứ hai: chín hai chín, sáu tám.", "Biển 2: 929.68"],
+    ["Ba số đầu chín hai chín, hai bên giống nhau, số hai ở giữa.", "Ba số đầu 929, hai bên giống nhau, số 2 ở giữa."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-965.68",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "96: bền lộc",
+   "cau": [
+    ["Biển thứ ba: chín sáu năm, sáu tám.", "Biển 3: 965.68"],
+    ["Có cặp chín sáu mở đầu, dân gian đọc gần với bền lộc.", "Có cặp 96 mở đầu, dân gian đọc gần với bền lộc."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-599.68",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "Hai số 9 ở giữa",
+   "cau": [
+    ["Biển thứ tư: năm chín chín, sáu tám.", "Biển 4: 599.68"],
+    ["Hai số chín đi liền ở giữa dãy.", "Hai số 9 đi liền ở giữa dãy."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-856.68",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Đầu cuối đều là 8",
+   "cau": [
+    ["Biển thứ năm: tám năm sáu, sáu tám.", "Biển 5: 856.68"],
+    ["Mở đầu và kết thúc đều là số tám.", "Mở đầu và kết thúc đều là số 8."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác dừng lại một chút, chọn số mình thích.", "Các bác dừng lại một chút, chọn số mình thích."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Không thấy số mình thích thì cứ hỏi em,", "Không thấy số mình thích thì cứ hỏi em,"],
+    ["kho còn hơn ba trăm biển,", "kho còn hơn 300 biển,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

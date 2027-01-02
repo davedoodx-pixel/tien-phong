@@ -1,0 +1,137 @@
+{
+ "tap": 44,
+ "hook": ["68 thì quen,", "*86*", "đuôi này bác", "thử chưa?"],
+ "nhan": "Đuôi 86 · Ô tô Bắc Ninh",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Đuôi sáu tám thì quen rồi, còn đuôi tám sáu các bác thử chưa?", "Đuôi 68 thì quen rồi, còn đuôi 86 các bác thử chưa?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Dân gian đọc tám sáu gần với phát lộc.", "Dân gian đọc 86 gần với phát lộc."],
+    ["Tập này có bảy biển, các bác chọn biển nào?", "Tập này có 7 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "98A-855.86",
+   "nhom": [
+    0,
+    4
+   ],
+   "ghi": "8558: số gánh",
+   "cau": [
+    ["Biển thứ nhất: tám năm năm, tám sáu.", "Biển 1: 855.86"],
+    ["Hai số tám đứng ngoài, ôm hai số năm ở giữa.", "Hai số 8 đứng ngoài, ôm hai số 5 ở giữa."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-655.86",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "55: sự sinh sôi",
+   "cau": [
+    ["Biển thứ hai: sáu năm năm, tám sáu.", "Biển 2: 655.86"],
+    ["Có hai số năm ở giữa, dân gian coi là sự sinh sôi.", "Có hai số 5 ở giữa, dân gian coi là sự sinh sôi."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-881.86",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "Hai số 8 mở đầu",
+   "cau": [
+    ["Biển thứ ba: tám tám một, tám sáu.", "Biển 3: 881.86"],
+    ["Hai số tám đi liền ngay đầu dãy.", "Hai số 8 đi liền ngay đầu dãy."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-882.86",
+   "nhom": [
+    2,
+    3
+   ],
+   "ghi": "Khác biển 3 đúng một số",
+   "cau": [
+    ["Biển thứ tư: tám tám hai, tám sáu.", "Biển 4: 882.86"],
+    ["So với biển thứ ba, chỉ khác đúng một con số.", "So với biển 3, chỉ khác đúng một con số."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-879.86",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "79: Thần Tài lớn",
+   "cau": [
+    ["Biển thứ năm: tám bảy chín, tám sáu.", "Biển 5: 879.86"],
+    ["Có cặp bảy chín ở giữa, dân gian gọi là Thần Tài lớn.", "Có cặp 79 ở giữa, dân gian gọi là Thần Tài lớn."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-939.86",
+   "nhom": [
+    0,
+    3
+   ],
+   "ghi": "939 cân hai bên",
+   "cau": [
+    ["Biển thứ sáu: chín ba chín, tám sáu.", "Biển 6: 939.86"],
+    ["Ba số đầu chín ba chín, hai bên giống nhau, số ba ở giữa.", "Ba số đầu 939, hai bên giống nhau, số 3 ở giữa."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-855.86",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Cùng số, khác đầu biển",
+   "cau": [
+    ["Biển thứ bảy: tám năm năm, tám sáu.", "Biển 7: 855.86"],
+    ["Cùng dãy số với biển thứ nhất, chỉ khác đầu biển.", "Cùng dãy số với biển 1, chỉ khác đầu biển."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Cả tập đây rồi, các bác thích số nào nhất?", "Cả tập đây rồi, các bác thích số nào nhất?"]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến bảy.", "cứ bình luận từ 1 đến 7."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

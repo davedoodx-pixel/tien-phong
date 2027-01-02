@@ -1,0 +1,112 @@
+{
+ "tap": 23,
+ "hook": ["Mở đầu số 8,", "*5588*", "kết bằng cặp", "nào đẹp?"],
+ "nhan": "Lặp và kép · Ô tô",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Mở đầu bằng số tám, kết bằng cặp nào thì đẹp nhất các bác?", "Mở đầu bằng số tám, kết bằng cặp nào thì đẹp nhất các bác?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "tieuDe": ["Cùng mở đầu số 8,", "khác bốn số sau"],
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Cùng mở đầu một số, bốn số sau mới là chỗ để chọn.", "Cùng mở đầu một số, bốn số sau mới là chỗ để chọn."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-836.36",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "Cặp 36 lặp hai lần",
+   "cau": [
+    ["Biển thứ nhất: tám ba sáu, ba sáu.", "Biển 1: 836.36"],
+    ["Cặp ba sáu đi liền hai lần, đọc rất thuận miệng.", "Cặp 36 đi liền hai lần, đọc rất thuận miệng."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-839.39",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "39 lặp lại",
+   "cau": [
+    ["Biển thứ hai: tám ba chín, ba chín.", "Biển 2: 839.39"],
+    ["Cặp ba chín lặp lại, nghe một lần là thuộc.", "Cặp 39 lặp lại, nghe một lần là thuộc."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-869.69",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "86: phát lộc",
+   "cau": [
+    ["Biển thứ ba: tám sáu chín, sáu chín.", "Biển 3: 869.69"],
+    ["Có cặp tám sáu mở đầu, dân gian đọc gần với phát lộc.", "Có cặp 86 mở đầu, dân gian đọc gần với phát lộc."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-855.88",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Chỉ có hai con số",
+   "cau": [
+    ["Biển thứ tư: tám năm năm, tám tám.", "Biển 4: 855.88"],
+    ["Cả dãy chỉ dùng đúng hai con số, tám và năm.", "Cả dãy chỉ dùng đúng hai con số, 8 và 5."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-855.99",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "Đôi 55 và đôi 99",
+   "cau": [
+    ["Biển thứ năm: tám năm năm, chín chín.", "Biển 5: 855.99"],
+    ["Hai số năm rồi tới hai số chín, hai đôi đứng cạnh nhau.", "Hai số 5 rồi tới hai số 9, hai đôi đứng cạnh nhau."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Cả tập đây rồi, các bác thích số nào nhất?", "Cả tập đây rồi, các bác thích số nào nhất?"]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Không thấy số mình thích thì cứ hỏi em,", "Không thấy số mình thích thì cứ hỏi em,"],
+    ["kho còn hơn ba trăm biển,", "kho còn hơn 300 biển,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

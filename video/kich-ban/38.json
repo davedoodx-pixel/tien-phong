@@ -1,0 +1,111 @@
+{
+ "tap": 38,
+ "hook": ["Cùng đuôi", "*79*", "số nào", "dễ đọc nhất?"],
+ "nhan": "Đuôi 79 · Ô tô Bắc Ninh",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Cùng là đuôi bảy chín, biển nào đọc dễ nhất các bác?", "Cùng là đuôi 79, biển nào đọc dễ nhất các bác?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Các bác đọc thử cả năm số rồi so nhé.", "Các bác đọc thử cả năm số rồi so nhé."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "98A-933.79",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "33: tài nhân đôi",
+   "cau": [
+    ["Biển thứ nhất: chín ba ba, bảy chín.", "Biển 1: 933.79"],
+    ["Có hai số ba ở giữa, dân gian coi là tài nhân đôi.", "Có hai số 3 ở giữa, dân gian coi là tài nhân đôi."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "98A-983.79",
+   "nhom": [
+    1,
+    2
+   ],
+   "ghi": "Khác biển 1 đúng một số",
+   "cau": [
+    ["Biển thứ hai: chín tám ba, bảy chín.", "Biển 2: 983.79"],
+    ["So với biển thứ nhất, chỉ khác đúng một con số.", "So với biển 1, chỉ khác đúng một con số."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99A-936.79",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "36: tài lộc",
+   "cau": [
+    ["Biển thứ ba: chín ba sáu, bảy chín.", "Biển 3: 936.79"],
+    ["Có cặp ba sáu ở giữa, dân gian đọc gần với tài lộc.", "Có cặp 36 ở giữa, dân gian đọc gần với tài lộc."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-559.79",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "Hai số 5 mở đầu",
+   "cau": [
+    ["Biển thứ tư: năm năm chín, bảy chín.", "Biển 4: 559.79"],
+    ["Hai số năm đi liền ngay đầu dãy.", "Hai số 5 đi liền ngay đầu dãy."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-556.79",
+   "nhom": [
+    1,
+    4
+   ],
+   "ghi": "567 tăng dần",
+   "cau": [
+    ["Biển thứ năm: năm năm sáu, bảy chín.", "Biển 5: 556.79"],
+    ["Có năm sáu bảy tăng dần, nghe là nhớ.", "Có 567 tăng dần, nghe là nhớ."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Cả tập đây rồi, các bác thích số nào nhất?", "Cả tập đây rồi, các bác thích số nào nhất?"]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "tap": 66,
+ "hook": ["Không tứ quý,", "*828*", "không tam hoa,", "vẫn dễ nhớ?"],
+ "nhan": "Số riêng dễ nhớ · Ô tô",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Không cần tam hoa, biển số vẫn dễ nhớ được không các bác?", "Không cần tam hoa, biển số vẫn dễ nhớ được không các bác?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "tieuDe": ["Không tam hoa", "vẫn dễ nhớ"],
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Được chứ, miễn là dãy số có điểm nhấn riêng.", "Được chứ, miễn là dãy số có điểm nhấn riêng."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-368.69",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "36: tài lộc",
+   "cau": [
+    ["Biển thứ nhất: ba sáu tám, sáu chín.", "Biển 1: 368.69"],
+    ["Có cặp ba sáu mở đầu, dân gian đọc gần với tài lộc.", "Có cặp 36 mở đầu, dân gian đọc gần với tài lộc."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-828.66",
+   "nhom": [
+    3,
+    5
+   ],
+   "ghi": "66: lộc nhân đôi",
+   "cau": [
+    ["Biển thứ hai: tám hai tám, sáu sáu.", "Biển 2: 828.66"],
+    ["Có hai số sáu ở cuối, dân gian coi là lộc nhân đôi.", "Có hai số 6 ở cuối, dân gian coi là lộc nhân đôi."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-899.69",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "Hai số 9 ở giữa",
+   "cau": [
+    ["Biển thứ ba: tám chín chín, sáu chín.", "Biển 3: 899.69"],
+    ["Hai số chín đi liền ở giữa dãy.", "Hai số 9 đi liền ở giữa dãy."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-828.83",
+   "nhom": [
+    0,
+    3
+   ],
+   "ghi": "828 cân hai bên",
+   "cau": [
+    ["Biển thứ tư: tám hai tám, tám ba.", "Biển 4: 828.83"],
+    ["Ba số đầu tám hai tám, hai bên giống nhau, số hai ở giữa.", "Ba số đầu 828, hai bên giống nhau, số 2 ở giữa."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-858.66",
+   "nhom": [
+    1,
+    2
+   ],
+   "ghi": "Khác biển 2 đúng một số",
+   "cau": [
+    ["Biển thứ năm: tám năm tám, sáu sáu.", "Biển 5: 858.66"],
+    ["So với biển thứ hai, chỉ khác đúng một con số.", "So với biển 2, chỉ khác đúng một con số."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác dừng lại một chút, chọn số mình thích.", "Các bác dừng lại một chút, chọn số mình thích."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "tap": 67,
+ "hook": ["Số tiến", "*2345*", "hay cặp đôi,", "bác thích gì?"],
+ "nhan": "Số riêng dễ nhớ · Ô tô",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Có biển số tiến, có biển số đôi, các bác thích kiểu nào?", "Có biển số tiến, có biển số đôi, các bác thích kiểu nào?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "tieuDe": ["Mỗi biển", "một kiểu số"],
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Mỗi biển trong tập là một kiểu khác nhau.", "Mỗi biển trong tập là một kiểu khác nhau."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30M-938.86",
+   "nhom": [
+    2,
+    4
+   ],
+   "ghi": "88: phát nhân đôi",
+   "cau": [
+    ["Biển thứ nhất: chín ba tám, tám sáu.", "Biển 1: 938.86"],
+    ["Có hai số tám ở giữa, dân gian coi là phát nhân đôi.", "Có hai số 8 ở giữa, dân gian coi là phát nhân đôi."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30B-926.88",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "26: mãi lộc",
+   "cau": [
+    ["Biển thứ hai: chín hai sáu, tám tám.", "Biển 2: 926.88"],
+    ["Có cặp hai sáu ở giữa, dân gian đọc gần với mãi lộc.", "Có cặp 26 ở giữa, dân gian đọc gần với mãi lộc."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-668.96",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "Hai số 6 mở đầu",
+   "cau": [
+    ["Biển thứ ba: sáu sáu tám, chín sáu.", "Biển 3: 668.96"],
+    ["Hai số sáu đi liền ngay đầu dãy.", "Hai số 6 đi liền ngay đầu dãy."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-823.45",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "2345 tăng dần",
+   "cau": [
+    ["Biển thứ tư: tám hai ba, bốn năm.", "Biển 4: 823.45"],
+    ["Có hai ba bốn năm tăng dần, nghe là nhớ.", "Có 2345 tăng dần, nghe là nhớ."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-836.83",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "83: phát tài",
+   "cau": [
+    ["Biển thứ năm: tám ba sáu, tám ba.", "Biển 5: 836.83"],
+    ["Có cặp tám ba mở đầu, dân gian đọc gần với phát tài.", "Có cặp 83 mở đầu, dân gian đọc gần với phát tài."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác xem lại một lượt rồi chọn nhé.", "Các bác xem lại một lượt rồi chọn nhé."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Không thấy số mình thích thì cứ hỏi em,", "Không thấy số mình thích thì cứ hỏi em,"],
+    ["kho còn hơn ba trăm biển,", "kho còn hơn 300 biển,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

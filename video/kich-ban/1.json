@@ -1,0 +1,86 @@
+{
+ "tap": 1,
+ "hook": ["Xe máy có", "*5555*", "các bác thấy", "bao giờ chưa?"],
+ "nhan": "Tứ quý",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Xe máy có bốn số năm liền nhau, các bác thấy bao giờ chưa?", "Xe máy có bốn số năm liền nhau, các bác thấy bao giờ chưa?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "tieuDe": ["Bốn số giống nhau", "đứng liền một mạch"],
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Bốn số giống nhau đứng liền, nhìn một lần là nhớ.", "Bốn số giống nhau đứng liền, nhìn một lần là nhớ."],
+    ["Tập này có ba biển, các bác chọn biển nào?", "Tập này có 3 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99AB-655.55",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "Bốn số 5 liền nhau",
+   "cau": [
+    ["Biển thứ nhất: sáu năm năm, năm năm.", "Biển 1: 655.55"],
+    ["Bốn số năm liền nhau, đếm không nhầm được.", "Bốn số 5 liền nhau, đếm không nhầm được."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99AB-855.55",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Chỉ có hai con số",
+   "cau": [
+    ["Biển thứ hai: tám năm năm, năm năm.", "Biển 2: 855.55"],
+    ["Cả dãy chỉ dùng đúng hai con số, tám và năm.", "Cả dãy chỉ dùng đúng hai con số, 8 và 5."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99AC-288.88",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "28: mãi phát",
+   "cau": [
+    ["Biển thứ ba: hai tám tám, tám tám.", "Biển 3: 288.88"],
+    ["Có cặp hai tám mở đầu, dân gian đọc gần với mãi phát.", "Có cặp 28 mở đầu, dân gian đọc gần với mãi phát."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác xem lại một lượt rồi chọn nhé.", "Các bác xem lại một lượt rồi chọn nhé."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Không thấy số mình thích thì cứ hỏi em,", "Không thấy số mình thích thì cứ hỏi em,"],
+    ["kho còn hơn ba trăm biển,", "kho còn hơn 300 biển,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến ba.", "cứ bình luận từ 1 đến 3."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

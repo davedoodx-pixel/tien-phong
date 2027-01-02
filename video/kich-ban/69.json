@@ -1,0 +1,99 @@
+{
+ "tap": 69,
+ "hook": ["Ở Sài Gòn", "*79*", "chọn biển", "kiểu gì?"],
+ "nhan": "Số riêng dễ nhớ · Ô tô",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Các bác ở Sài Gòn tìm biển, đã ngó tập này chưa?", "Các bác ở Sài Gòn tìm biển, đã ngó tập này chưa?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "tieuDe": ["TP HCM", "và Hà Nội"],
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Có ba biển đầu năm mươi mốt và một biển Hà Nội.", "Có ba biển đầu 51 và một biển Hà Nội."],
+    ["Tập này có bốn biển, các bác chọn biển nào?", "Tập này có 4 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30N-012.33",
+   "nhom": [
+    0,
+    4
+   ],
+   "ghi": "0123 tăng dần",
+   "cau": [
+    ["Biển thứ nhất: không một hai, ba ba.", "Biển 1: 012.33"],
+    ["Có không một hai ba tăng dần, nghe là nhớ.", "Có 0123 tăng dần, nghe là nhớ."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "51M-468.79",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "68: lộc phát",
+   "cau": [
+    ["Biển thứ hai: bốn sáu tám, bảy chín.", "Biển 2: 468.79"],
+    ["Có cặp sáu tám ở giữa, dân gian đọc gần với lộc phát.", "Có cặp 68 ở giữa, dân gian đọc gần với lộc phát."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "51L-688.96",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "88: phát nhân đôi",
+   "cau": [
+    ["Biển thứ ba: sáu tám tám, chín sáu.", "Biển 3: 688.96"],
+    ["Có hai số tám ở giữa, dân gian coi là phát nhân đôi.", "Có hai số 8 ở giữa, dân gian coi là phát nhân đôi."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "51L-955.79",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "Hai số 5 ở giữa",
+   "cau": [
+    ["Biển thứ tư: chín năm năm, bảy chín.", "Biển 4: 955.79"],
+    ["Hai số năm đi liền ở giữa dãy.", "Hai số 5 đi liền ở giữa dãy."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác dừng lại một chút, chọn số mình thích.", "Các bác dừng lại một chút, chọn số mình thích."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Không thấy số mình thích thì cứ hỏi em,", "Không thấy số mình thích thì cứ hỏi em,"],
+    ["kho còn hơn ba trăm biển,", "kho còn hơn 300 biển,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến bốn.", "cứ bình luận từ 1 đến 4."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

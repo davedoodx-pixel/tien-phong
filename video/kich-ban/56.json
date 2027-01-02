@@ -1,0 +1,112 @@
+{
+ "tap": 56,
+ "hook": ["Biển Hà Nội", "*888*", "ba số liền,", "chọn biển nào?"],
+ "nhan": "Tam hoa ở giữa và đầu · Ô tô",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Biển Hà Nội có ba số liền nhau, các bác chọn biển nào?", "Biển Hà Nội có ba số liền nhau, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "tieuDe": ["Hà Nội,", "ba số liền nhau"],
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Có số sáu, số tám và số chín cho các bác so.", "Có số sáu, số tám và số chín cho các bác so."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-999.18",
+   "nhom": [
+    3,
+    5
+   ],
+   "ghi": "Hai số cuối 18",
+   "cau": [
+    ["Biển thứ nhất: chín chín chín, một tám.", "Biển 1: 999.18"],
+    ["Hai số cuối là một tám, có thể là ngày sinh của bác nào đó.", "Hai số cuối là 18, có thể là ngày sinh của bác nào đó."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-666.95",
+   "nhom": [
+    3,
+    5
+   ],
+   "ghi": "Hai số cuối 95",
+   "cau": [
+    ["Biển thứ hai: sáu sáu sáu, chín năm.", "Biển 2: 666.95"],
+    ["Hai số cuối là chín năm, bác nào sinh năm chín năm thì để ý nhé.", "Hai số cuối là 95, bác nào sinh năm 95 thì để ý nhé."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-888.26",
+   "nhom": [
+    3,
+    5
+   ],
+   "ghi": "26: mãi lộc",
+   "cau": [
+    ["Biển thứ ba: tám tám tám, hai sáu.", "Biển 3: 888.26"],
+    ["Hai số cuối là hai sáu, dân gian đọc gần với mãi lộc.", "Hai số cuối là 26, dân gian đọc gần với mãi lộc."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-888.92",
+   "nhom": [
+    2,
+    4
+   ],
+   "ghi": "89: phát bền lâu",
+   "cau": [
+    ["Biển thứ tư: tám tám tám, chín hai.", "Biển 4: 888.92"],
+    ["Có cặp tám chín ở giữa, dân gian đọc gần với phát bền lâu.", "Có cặp 89 ở giữa, dân gian đọc gần với phát bền lâu."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-899.95",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Có 3 số 9",
+   "cau": [
+    ["Biển thứ năm: tám chín chín, chín năm.", "Biển 5: 899.95"],
+    ["Trong dãy có tới ba số chín.", "Trong dãy có tới ba số 9."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Cả tập đây rồi, các bác thích số nào nhất?", "Cả tập đây rồi, các bác thích số nào nhất?"]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

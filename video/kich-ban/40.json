@@ -1,0 +1,98 @@
+{
+ "tap": 40,
+ "hook": ["Số 8 đi cùng", "*79*", "bác nào", "đang tìm?"],
+ "nhan": "Đuôi 79 · Ô tô Bắc Ninh",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Số tám đi cùng đuôi bảy chín, bác nào đang tìm không?", "Số tám đi cùng đuôi 79, bác nào đang tìm không?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Bốn biển này đều mở đầu bằng số tám.", "Bốn biển này đều mở đầu bằng số tám."],
+    ["Tập này có bốn biển, các bác chọn biển nào?", "Tập này có 4 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-818.79",
+   "nhom": [
+    0,
+    3
+   ],
+   "ghi": "818 cân hai bên",
+   "cau": [
+    ["Biển thứ nhất: tám một tám, bảy chín.", "Biển 1: 818.79"],
+    ["Ba số đầu tám một tám, hai bên giống nhau, số một ở giữa.", "Ba số đầu 818, hai bên giống nhau, số 1 ở giữa."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-829.79",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "829 và 79",
+   "cau": [
+    ["Biển thứ hai: tám hai chín, bảy chín.", "Biển 2: 829.79"],
+    ["Mở đầu bằng số tám, kết thúc bằng bảy chín.", "Mở đầu bằng số 8, kết thúc bằng 79."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-828.79",
+   "nhom": [
+    1,
+    2
+   ],
+   "ghi": "Khác biển 1 đúng một số",
+   "cau": [
+    ["Biển thứ ba: tám hai tám, bảy chín.", "Biển 3: 828.79"],
+    ["So với biển thứ nhất, chỉ khác đúng một con số.", "So với biển 1, chỉ khác đúng một con số."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-838.79",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "83: phát tài",
+   "cau": [
+    ["Biển thứ tư: tám ba tám, bảy chín.", "Biển 4: 838.79"],
+    ["Có cặp tám ba mở đầu, dân gian đọc gần với phát tài.", "Có cặp 83 mở đầu, dân gian đọc gần với phát tài."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác xem lại một lượt rồi chọn nhé.", "Các bác xem lại một lượt rồi chọn nhé."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến bốn.", "cứ bình luận từ 1 đến 4."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

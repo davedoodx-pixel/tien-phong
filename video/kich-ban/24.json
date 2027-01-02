@@ -1,0 +1,112 @@
+{
+ "tap": 24,
+ "hook": ["Có cả Hà Nội", "*2299*", "và Bắc Ninh,", "bác chọn đâu?"],
+ "nhan": "Lặp và kép · Ô tô",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Cùng kiểu số cặp, các bác chọn Hà Nội hay Bắc Ninh?", "Cùng kiểu số cặp, các bác chọn Hà Nội hay Bắc Ninh?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "tieuDe": ["Hà Nội", "hay Bắc Ninh?"],
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Tập này có biển ở cả hai nơi.", "Tập này có biển ở cả hai nơi."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-855.66",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "Đôi 55 và đôi 66",
+   "cau": [
+    ["Biển thứ nhất: tám năm năm, sáu sáu.", "Biển 1: 855.66"],
+    ["Hai số năm rồi tới hai số sáu, hai đôi đứng cạnh nhau.", "Hai số 5 rồi tới hai số 6, hai đôi đứng cạnh nhau."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-886.69",
+   "nhom": [
+    0,
+    4
+   ],
+   "ghi": "88 đi cùng 66",
+   "cau": [
+    ["Biển thứ hai: tám tám sáu, sáu chín.", "Biển 2: 886.69"],
+    ["Đôi số tám đi cùng đôi số sáu, nhìn rất cân.", "Đôi số 8 đi cùng đôi số 6, nhìn rất cân."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-877.88",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Chỉ có hai con số",
+   "cau": [
+    ["Biển thứ ba: tám bảy bảy, tám tám.", "Biển 3: 877.88"],
+    ["Cả dãy chỉ dùng đúng hai con số, tám và bảy.", "Cả dãy chỉ dùng đúng hai con số, 8 và 7."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-822.99",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "22: có đôi có cặp",
+   "cau": [
+    ["Biển thứ tư: tám hai hai, chín chín.", "Biển 4: 822.99"],
+    ["Có hai số hai ở giữa, dân gian coi là có đôi có cặp.", "Có hai số 2 ở giữa, dân gian coi là có đôi có cặp."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-329.29",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "Cặp 29 lặp hai lần",
+   "cau": [
+    ["Biển thứ năm: ba hai chín, hai chín.", "Biển 5: 329.29"],
+    ["Cặp hai chín đi liền hai lần, đọc rất thuận miệng.", "Cặp 29 đi liền hai lần, đọc rất thuận miệng."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác dừng lại một chút, chọn số mình thích.", "Các bác dừng lại một chút, chọn số mình thích."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

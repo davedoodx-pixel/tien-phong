@@ -1,0 +1,111 @@
+{
+ "tap": 41,
+ "hook": ["Hà Nội", "*79*", "còn số nào", "dễ nhớ?"],
+ "nhan": "Đuôi 79 · Ô tô Hà Nội",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Biển Hà Nội đuôi bảy chín, số nào dễ nhớ nhất?", "Biển Hà Nội đuôi 79, số nào dễ nhớ nhất?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Dân gian gọi bảy chín là Thần Tài lớn.", "Dân gian gọi 79 là Thần Tài lớn."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-929.79",
+   "nhom": [
+    0,
+    3
+   ],
+   "ghi": "929 cân hai bên",
+   "cau": [
+    ["Biển thứ nhất: chín hai chín, bảy chín.", "Biển 1: 929.79"],
+    ["Ba số đầu chín hai chín, hai bên giống nhau, số hai ở giữa.", "Ba số đầu 929, hai bên giống nhau, số 2 ở giữa."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-882.79",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "88: phát nhân đôi",
+   "cau": [
+    ["Biển thứ hai: tám tám hai, bảy chín.", "Biển 2: 882.79"],
+    ["Có hai số tám mở đầu, dân gian coi là phát nhân đôi.", "Có hai số 8 mở đầu, dân gian coi là phát nhân đôi."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-935.79",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Đầu cuối đều là 9",
+   "cau": [
+    ["Biển thứ ba: chín ba năm, bảy chín.", "Biển 3: 935.79"],
+    ["Mở đầu và kết thúc đều là số chín.", "Mở đầu và kết thúc đều là số 9."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-818.79",
+   "nhom": [
+    0,
+    3
+   ],
+   "ghi": "818 cân hai bên",
+   "cau": [
+    ["Biển thứ tư: tám một tám, bảy chín.", "Biển 4: 818.79"],
+    ["Số tám đứng hai bên, số một nằm giữa.", "Số 8 đứng hai bên, số 1 nằm giữa."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-829.79",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "829 và 79",
+   "cau": [
+    ["Biển thứ năm: tám hai chín, bảy chín.", "Biển 5: 829.79"],
+    ["Mở đầu bằng số tám, kết thúc bằng bảy chín.", "Mở đầu bằng số 8, kết thúc bằng 79."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Cả tập đây rồi, các bác thích số nào nhất?", "Cả tập đây rồi, các bác thích số nào nhất?"]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Không thấy số mình thích thì cứ hỏi em,", "Không thấy số mình thích thì cứ hỏi em,"],
+    ["kho còn hơn ba trăm biển,", "kho còn hơn 300 biển,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

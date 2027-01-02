@@ -1,0 +1,112 @@
+{
+ "tap": 51,
+ "hook": ["Ở Sài Gòn", "*555*", "tìm tam hoa,", "có đây rồi"],
+ "nhan": "Tam hoa ở cuối · Ô tô",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Các bác ở Hà Nội, Sài Gòn đang tìm biển ba số cuối giống nhau?", "Các bác ở Hà Nội, Sài Gòn đang tìm biển ba số cuối giống nhau?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "tieuDe": ["Hà Nội, TP HCM,", "ba số cuối giống nhau"],
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Tập này có cả biển trắng và biển vàng.", "Tập này có cả biển trắng và biển vàng."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-935.55",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "Hai số đầu là 93",
+   "cau": [
+    ["Biển thứ nhất: chín ba năm, năm năm.", "Biển 1: 935.55"],
+    ["Hai số đầu là chín và ba, phần còn lại giống nhau hết.", "Hai số đầu là 9 và 3, phần còn lại giống nhau hết."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-949.99",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Chỉ có hai con số",
+   "cau": [
+    ["Biển thứ hai: chín bốn chín, chín chín.", "Biển 2: 949.99"],
+    ["Cả dãy chỉ dùng đúng hai con số, chín và bốn.", "Cả dãy chỉ dùng đúng hai con số, 9 và 4."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "51L-635.55",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "63: lộc tài",
+   "cau": [
+    ["Biển thứ ba: sáu ba năm, năm năm.", "Biển 3: 635.55"],
+    ["Hai số đầu là sáu ba, dân gian đọc gần với lộc tài.", "Hai số đầu là 63, dân gian đọc gần với lộc tài."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "51L-325.55",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Có 3 số 5",
+   "cau": [
+    ["Biển thứ tư: ba hai năm, năm năm.", "Biển 4: 325.55"],
+    ["Trong dãy có tới ba số năm.", "Trong dãy có tới ba số 5."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "50H-929.99",
+   "nhom": [
+    0,
+    0
+   ],
+   "ghi": "Biển vàng",
+   "cau": [
+    ["Biển thứ năm: chín hai chín, chín chín.", "Biển 5: 929.99"],
+    ["Biển này là biển vàng, dành cho xe kinh doanh vận tải.", "Biển này là biển vàng, dành cho xe kinh doanh vận tải."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác dừng lại một chút, chọn số mình thích.", "Các bác dừng lại một chút, chọn số mình thích."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Không thấy số mình thích thì cứ hỏi em,", "Không thấy số mình thích thì cứ hỏi em,"],
+    ["kho còn hơn ba trăm biển,", "kho còn hơn 300 biển,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

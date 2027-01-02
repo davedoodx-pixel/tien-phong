@@ -1,0 +1,98 @@
+{
+ "tap": 35,
+ "hook": ["Đầu 30D", "*68*", "ba số giữa", "chọn sao?"],
+ "nhan": "Đuôi 68 · Ô tô Hà Nội",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Hà Nội đầu ba mươi D, đuôi sáu tám, ba số ở giữa chọn sao đây?", "Hà Nội đầu 30D, đuôi 68, ba số ở giữa chọn sao đây?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Số ở giữa có thể là ngày sinh, hay con số kỷ niệm.", "Số ở giữa có thể là ngày sinh, hay con số kỷ niệm."],
+    ["Tập này có bốn biển, các bác chọn biển nào?", "Tập này có 4 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-665.68",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "66: lộc nhân đôi",
+   "cau": [
+    ["Biển thứ nhất: sáu sáu năm, sáu tám.", "Biển 1: 665.68"],
+    ["Có hai số sáu mở đầu, dân gian coi là lộc nhân đôi.", "Có hai số 6 mở đầu, dân gian coi là lộc nhân đôi."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-598.68",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "98: bền phát",
+   "cau": [
+    ["Biển thứ hai: năm chín tám, sáu tám.", "Biển 2: 598.68"],
+    ["Có cặp chín tám ở giữa, dân gian đọc gần với bền phát.", "Có cặp 98 ở giữa, dân gian đọc gần với bền phát."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-583.68",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "58: sinh phát",
+   "cau": [
+    ["Biển thứ ba: năm tám ba, sáu tám.", "Biển 3: 583.68"],
+    ["Có cặp năm tám mở đầu, dân gian đọc gần với sinh phát.", "Có cặp 58 mở đầu, dân gian đọc gần với sinh phát."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-878.68",
+   "nhom": [
+    0,
+    3
+   ],
+   "ghi": "878 cân hai bên",
+   "cau": [
+    ["Biển thứ tư: tám bảy tám, sáu tám.", "Biển 4: 878.68"],
+    ["Ba số đầu tám bảy tám, hai bên giống nhau, số bảy ở giữa.", "Ba số đầu 878, hai bên giống nhau, số 7 ở giữa."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Cả tập đây rồi, các bác thích số nào nhất?", "Cả tập đây rồi, các bác thích số nào nhất?"]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Không thấy số mình thích thì cứ hỏi em,", "Không thấy số mình thích thì cứ hỏi em,"],
+    ["kho còn hơn ba trăm biển,", "kho còn hơn 300 biển,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến bốn.", "cứ bình luận từ 1 đến 4."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

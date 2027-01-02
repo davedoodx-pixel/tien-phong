@@ -1,0 +1,112 @@
+{
+ "tap": 12,
+ "hook": ["Sinh năm", "*1979*", "hay 1968,", "có biển này"],
+ "nhan": "Năm sinh · Ô tô",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Có bác nào sinh năm bảy chín hay sáu tám ở đây không?", "Có bác nào sinh năm 79 hay 68 ở đây không?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "tieuDe": ["Bốn số cuối", "là một năm sinh"],
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Bốn số cuối của mỗi biển là một năm sinh.", "Bốn số cuối của mỗi biển là một năm sinh."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "98A-919.96",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "Năm sinh 1996",
+   "cau": [
+    ["Biển thứ nhất: chín một chín, chín sáu.", "Biển 1: 919.96"],
+    ["Bốn số cuối là một chín chín sáu, trùng năm sinh của bác nào không?", "Bốn số cuối là 1996, trùng năm sinh của bác nào không?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-219.79",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "Năm sinh 1979",
+   "cau": [
+    ["Biển thứ hai: hai một chín, bảy chín.", "Biển 2: 219.79"],
+    ["Bác nào sinh năm bảy chín thì để ý biển này nhé.", "Bác nào sinh năm 79 thì để ý biển này nhé."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-619.79",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "Năm sinh 1979",
+   "cau": [
+    ["Biển thứ ba: sáu một chín, bảy chín.", "Biển 3: 619.79"],
+    ["Nhìn bốn số cuối là thấy ngay năm một chín bảy chín.", "Nhìn bốn số cuối là thấy ngay năm 1979."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-619.68",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "Năm sinh 1968",
+   "cau": [
+    ["Biển thứ tư: sáu một chín, sáu tám.", "Biển 4: 619.68"],
+    ["Năm một chín sáu tám nằm gọn ở bốn số cuối.", "Năm 1968 nằm gọn ở bốn số cuối."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-919.68",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "Năm sinh 1968",
+   "cau": [
+    ["Biển thứ năm: chín một chín, sáu tám.", "Biển 5: 919.68"],
+    ["Sinh năm sáu tám thì đây, số của bác ở đây rồi.", "Sinh năm 68 thì đây, số của bác ở đây rồi."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác dừng lại một chút, chọn số mình thích.", "Các bác dừng lại một chút, chọn số mình thích."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

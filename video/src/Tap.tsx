@@ -10,7 +10,7 @@ import {NhanVat} from './NhanVat';
 import {Bien, GOLD, GOLD_HI, INK, NEN, SOFT, HEAD, BODY, Loai, XeGanBien} from './Bien';
 
 export const FPS = 30;
-type Canh = {mieng: number[]; loai: string; cau: [string, string][]; am: string; giay: number; bien?: string; xe?: Loai; nhom?: [number, number]; ghi?: string; y?: string[]};
+type Canh = {mieng: number[]; moc: number[]; tieuDe?: [string, string]; loai: string; cau: [string, string][]; am: string; giay: number; bien?: string; xe?: Loai; nhom?: [number, number]; ghi?: string; y?: string[]};
 export type TapProps = {tap: {so: number; hook: string[]; nhan: string; phan: string; canh: Canh[]}};
 
 // Khoảng nghỉ sau mỗi câu (giây): cảnh tổng hợp để lâu hơn cho người xem kịp chọn
@@ -59,14 +59,10 @@ const Dau: FC<{tap: TapProps['tap']}> = ({tap}) => (
   </div>
 );
 
-// Mỗi vế hiện theo tỷ lệ số tiếng đã đọc; tiếng Việt đơn âm nên khớp khá sát với giọng
 const PhuDe: FC<{c: Canh}> = ({c}) => {
   const f = useCurrentFrame();
-  const tieng = c.cau.map(([d]) => d.split(/\s+/).length + (/[,.:?]$/.test(d) ? 0.9 : 0));
-  const tong = tieng.reduce((a, b) => a + b, 0);
-  const t = Math.min(0.9999, f / (c.giay * FPS)) * tong;
-  let i = 0, dem = 0;
-  while (i < tieng.length - 1 && dem + tieng[i] <= t) dem += tieng[i++];
+  let i = 0;
+  while (i < c.cau.length - 1 && f / FPS >= c.moc[i + 1]) i++;
   return (
     <div style={{position: 'absolute', left: 400, width: 540, top: 1305, height: 235, display: 'flex', alignItems: 'center'}}>
       <div style={{position: 'relative', background: 'rgba(12,11,10,.92)', border: `3px solid ${GOLD}`, padding: '16px 28px 20px', borderRadius: 24}}>
@@ -89,7 +85,10 @@ export const Hook: FC<TapProps> = ({tap}) => {
 // Khung đầu đã đủ chữ để dùng làm ảnh bìa, chỉ chuyển động nhẹ sau đó
 const HookChu: FC<TapProps> = ({tap}) => {
   const f = useCurrentFrame();
-  const mau = tap.canh.find((c) => c.bien);
+  const so = tap.hook.find((d) => d.startsWith('*'))?.replace(/\*/g, '') ?? '', cacBien = tap.canh.filter((c) => c.bien);
+  const day = (c: Canh) => c.bien!.split('-')[1].replace('.', ''), mau = cacBien.find((c) => so.length > 1 && day(c).includes(so)) ?? cacBien[0];
+  const che = () => { const d = day(mau), i = so.length > 1 && d.includes(so) ? d.lastIndexOf(so) : 3, n = so.length > 1 && d.includes(so) ? so.length : 2;
+    const x = [...d].map((k, j) => (j >= i && j < i + n ? k : '?')).join(''); return `${mau.bien!.split('-')[0]}-${x.slice(0, 3)}.${x.slice(3)}`; };
   return (
     <>
       <div style={{position: 'absolute', left: 70, right: 70, top: 300, fontFamily: HEAD, fontWeight: 800, fontSize: 92, lineHeight: 1.2, color: INK, letterSpacing: '-.01em'}}>
@@ -97,7 +96,7 @@ const HookChu: FC<TapProps> = ({tap}) => {
           ? <div key={d} style={{fontFamily: '"Barlow Semi Condensed"', fontSize: 330, lineHeight: 0.92, letterSpacing: 0, ...vang, backgroundClip: 'text', color: 'transparent', width: 'fit-content', transformOrigin: 'left center', scale: String(interpolate(f, [0, 12, 30], [1, 1.07, 1], {...clamp, easing: Easing.inOut(Easing.quad)}))}}>{d.slice(1, -1)}</div>
           : <div key={d}>{d}</div>)}
       </div>
-      {mau && <div style={{position: 'absolute', left: 330, top: 940, width: 700, scale: String(interpolate(f, [0, 110], [1, 1.05], clamp))}}><XeGanBien rong={700} xe={mau.xe} bien={`${mau.bien!.split('-')[0]}-???.${mau.bien!.slice(-2)}`} /></div>}
+      {mau && <div style={{position: 'absolute', left: 330, top: 940, width: 700, scale: String(interpolate(f, [0, 110], [1, 1.05], clamp))}}><XeGanBien rong={700} xe={mau.xe} bien={che()} /></div>}
     </>
   );
 };
@@ -105,7 +104,7 @@ const HookChu: FC<TapProps> = ({tap}) => {
 const CanhBien: FC<{c: Canh; thu: number; tong: number}> = ({c, thu, tong}) => {
   const f = useCurrentFrame();
   const may = c.xe === 'Xe máy';
-  const sang = 0.45 * c.giay * FPS; // tới vế nhận xét thì mới tô nhóm số
+  const sang = c.moc[1] * FPS; // tới vế nhận xét thì mới tô nhóm số
   return (
     <>
       <div style={{position: 'absolute', left: 70, top: 312, display: 'flex', alignItems: 'baseline', gap: 16, fontFamily: HEAD, fontWeight: 800, ...hien(f, 0)}}>
@@ -130,7 +129,7 @@ const LuoiBien: FC<{ds: Canh[]; top: number; to?: boolean}> = ({ds, top, to}) =>
       {ds.map((c, i) => (
         <div key={c.bien} style={{display: 'flex', alignItems: 'center', gap: hai ? 16 : 36, ...hien(f, i * 4)}}>
           <span style={{fontFamily: HEAD, fontWeight: 800, fontSize: hai ? 46 : 70, color: GOLD_HI, width: hai ? 34 : 60, textAlign: 'center'}}>{i + 1}</span>
-          <Bien bien={c.bien!} xe={c.xe!} co={may ? 92 : hai ? 72 : to ? 104 : 96} />
+          <Bien bien={c.bien!} xe={c.xe!} co={may ? (ds.length > 6 ? 70 : ds.length < 4 ? 120 : 92) : hai ? 72 : to ? 104 : 96} />
         </div>
       ))}
     </div>
@@ -147,13 +146,13 @@ const VanDe: FC<{tap: TapProps['tap']; c: Canh}> = ({tap, c}) => {
   const lat = Math.floor(f / doi) < ds.length ? f % doi : doi;
   return (
     <>
-      <div style={{position: 'absolute', left: 70, right: 70, top: 330, fontFamily: HEAD, fontWeight: 800, fontSize: 74, lineHeight: 1.25, color: INK, ...hien(f, 0)}}>
-        {chung ? <>Cùng đuôi {b},<br /><span style={{color: GOLD_HI}}>khác ba số đầu</span></> : tap.nhan}
+      <div style={{position: 'absolute', left: 70, right: 70, top: 330, fontFamily: HEAD, fontWeight: 800, fontSize: 72, lineHeight: 1.25, color: INK, ...hien(f, 0)}}>
+        {chung && !c.tieuDe ? <>Cùng đuôi {b},<br /><span style={{color: GOLD_HI}}>khác ba số đầu</span></> : c.tieuDe ? <>{c.tieuDe[0]}<br /><span style={{color: GOLD_HI}}>{c.tieuDe[1]}</span></> : tap.nhan}
       </div>
       <div style={{position: 'absolute', left: 70, right: 70, top: 660, height: 360, borderRadius: 28, background: 'linear-gradient(170deg,#fff 30%,#e6e6e3)', boxShadow: 'inset 0 0 0 9px #fff, inset 0 0 0 18px #2a2a2a, 0 30px 80px rgba(0,0,0,.6)', overflow: 'hidden', display: 'flex', justifyContent: 'center', alignItems: 'center', fontFamily: '"Barlow Semi Condensed"', fontWeight: 700, fontSize: 285, lineHeight: 1, color: '#121212', fontVariantNumeric: 'tabular-nums'}}>
         <span style={{display: 'inline-block', translate: `0px ${interpolate(lat, [0, 5], [70, 0], {...clamp, easing: em})}px`, opacity: interpolate(lat, [0, 4], [0.15, 1], clamp)}}>{a}</span><span>.</span><span style={{color: '#9a6a2b'}}>{b}</span>
       </div>
-      <div style={{position: 'absolute', left: 70, right: 70, top: 1100, display: 'flex', justifyContent: 'center', ...hien(f, c.giay * FPS * 0.55)}}>
+      <div style={{position: 'absolute', left: 70, right: 70, top: 1100, display: 'flex', justifyContent: 'center', ...hien(f, c.moc[c.moc.length - 1] * FPS)}}>
         <span style={{fontFamily: HEAD, fontWeight: 800, fontSize: 48, color: '#1d1408', ...vang, borderRadius: 16, padding: '14px 36px', whiteSpace: 'nowrap'}}>{ds.length} biển, các bác chọn biển nào?</span>
       </div>
     </>
@@ -161,19 +160,19 @@ const VanDe: FC<{tap: TapProps['tap']; c: Canh}> = ({tap, c}) => {
 };
 
 const LoiThe: FC<{c: Canh}> = ({c}) => {
-  const f = useCurrentFrame(), d = c.giay * FPS;
+  const f = useCurrentFrame();
   return (
     <>
       <div style={{position: 'absolute', left: 70, right: 70, top: 310, fontFamily: HEAD, fontWeight: 800, fontSize: 70, lineHeight: 1.25, color: GOLD_HI, ...hien(f, 0)}}>Tổng kho<br />Biển Số Đẹp Tiên Phong</div>
       <div style={{position: 'absolute', left: 70, right: 110, top: 540, display: 'grid', gap: 22}}>
         {c.y!.map((y, i) => (
-          <div key={y} style={{display: 'flex', alignItems: 'center', gap: 28, background: 'rgba(27,24,21,.92)', border: '2px solid #665742', borderRadius: 18, padding: '24px 32px', ...hien(f, d * [0.03, 0.34, 0.43][i])}}>
+          <div key={y} style={{display: 'flex', alignItems: 'center', gap: 28, background: 'rgba(27,24,21,.92)', border: '2px solid #665742', borderRadius: 18, padding: '24px 32px', ...hien(f, [0.1, c.moc[2], c.moc[2] + 0.5][i] * FPS)}}>
             <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m4 12.5 5.500 5.500L20 7" /></svg>
             <span style={{fontFamily: BODY, fontWeight: 700, fontSize: 46, color: INK}}>{y}</span>
           </div>
         ))}
       </div>
-      <div style={{position: 'absolute', left: 70, right: 110, top: 930, borderRadius: 18, padding: '28px 34px', ...vang, fontFamily: BODY, fontWeight: 700, fontSize: 46, lineHeight: 1.35, color: '#1d1408', ...hien(f, d * 0.56)}}>Biển trúng đấu giá được chuyển nhượng kèm theo xe đã gắn biển</div>
+      <div style={{position: 'absolute', left: 70, right: 110, top: 930, borderRadius: 18, padding: '28px 34px', ...vang, fontFamily: BODY, fontWeight: 700, fontSize: 46, lineHeight: 1.35, color: '#1d1408', ...hien(f, c.moc[3] * FPS)}}>Biển trúng đấu giá được chuyển nhượng kèm theo xe đã gắn biển</div>
     </>
   );
 };

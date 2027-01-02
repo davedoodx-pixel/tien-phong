@@ -1,0 +1,98 @@
+{
+ "tap": 42,
+ "hook": ["Đầu 30D", "*79*", "mở đầu số 8,", "bác thích không?"],
+ "nhan": "Đuôi 79 · Ô tô Hà Nội",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Đầu ba mươi D, đuôi bảy chín, lại mở đầu bằng số tám, các bác thích không?", "Đầu 30D, đuôi 79, lại mở đầu bằng số tám, các bác thích không?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Mấy biển này nhìn khá giống nhau, phải so kỹ từng số.", "Mấy biển này nhìn khá giống nhau, phải so kỹ từng số."],
+    ["Tập này có bốn biển, các bác chọn biển nào?", "Tập này có 4 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-836.79",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "83: phát tài",
+   "cau": [
+    ["Biển thứ nhất: tám ba sáu, bảy chín.", "Biển 1: 836.79"],
+    ["Có cặp tám ba mở đầu, dân gian đọc gần với phát tài.", "Có cặp 83 mở đầu, dân gian đọc gần với phát tài."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-833.79",
+   "nhom": [
+    2,
+    3
+   ],
+   "ghi": "Khác biển 1 đúng một số",
+   "cau": [
+    ["Biển thứ hai: tám ba ba, bảy chín.", "Biển 2: 833.79"],
+    ["So với biển thứ nhất, chỉ khác đúng một con số.", "So với biển 1, chỉ khác đúng một con số."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-828.79",
+   "nhom": [
+    0,
+    3
+   ],
+   "ghi": "828 cân hai bên",
+   "cau": [
+    ["Biển thứ ba: tám hai tám, bảy chín.", "Biển 3: 828.79"],
+    ["Ba số đầu tám hai tám, hai bên giống nhau, số hai ở giữa.", "Ba số đầu 828, hai bên giống nhau, số 2 ở giữa."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-885.79",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "88: phát nhân đôi",
+   "cau": [
+    ["Biển thứ tư: tám tám năm, bảy chín.", "Biển 4: 885.79"],
+    ["Có hai số tám mở đầu, dân gian coi là phát nhân đôi.", "Có hai số 8 mở đầu, dân gian coi là phát nhân đôi."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác dừng lại một chút, chọn số mình thích.", "Các bác dừng lại một chút, chọn số mình thích."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến bốn.", "cứ bình luận từ 1 đến 4."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "tap": 64,
+ "hook": ["Đảo ngược 89", "*98*", "bác thấy", "đẹp hơn không?"],
+ "nhan": "Đuôi 98 · Ô tô",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Đảo ngược tám chín thành chín tám, các bác thấy đẹp hơn không?", "Đảo ngược 89 thành 98, các bác thấy đẹp hơn không?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Tám chín hay chín tám thì cũng đều là số to.", "89 hay 98 thì cũng đều là số to."],
+    ["Tập này có sáu biển, các bác chọn biển nào?", "Tập này có 6 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "98A-955.98",
+   "nhom": [
+    0,
+    4
+   ],
+   "ghi": "9559: số gánh",
+   "cau": [
+    ["Biển thứ nhất: chín năm năm, chín tám.", "Biển 1: 955.98"],
+    ["Hai số chín đứng ngoài, ôm hai số năm ở giữa.", "Hai số 9 đứng ngoài, ôm hai số 5 ở giữa."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "98A-966.98",
+   "nhom": [
+    0,
+    4
+   ],
+   "ghi": "9669 đọc xuôi ngược",
+   "cau": [
+    ["Biển thứ hai: chín sáu sáu, chín tám.", "Biển 2: 966.98"],
+    ["Bốn số chín sáu sáu chín, đọc xuôi hay ngược đều vậy.", "Bốn số 9669, đọc xuôi hay ngược đều vậy."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-686.98",
+   "nhom": [
+    0,
+    3
+   ],
+   "ghi": "686 cân hai bên",
+   "cau": [
+    ["Biển thứ ba: sáu tám sáu, chín tám.", "Biển 3: 686.98"],
+    ["Ba số đầu sáu tám sáu, hai bên giống nhau, số tám ở giữa.", "Ba số đầu 686, hai bên giống nhau, số 8 ở giữa."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-868.98",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "86: phát lộc",
+   "cau": [
+    ["Biển thứ tư: tám sáu tám, chín tám.", "Biển 4: 868.98"],
+    ["Có cặp tám sáu mở đầu, dân gian đọc gần với phát lộc.", "Có cặp 86 mở đầu, dân gian đọc gần với phát lộc."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-866.98",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "66: lộc nhân đôi",
+   "cau": [
+    ["Biển thứ năm: tám sáu sáu, chín tám.", "Biển 5: 866.98"],
+    ["Có hai số sáu ở giữa, dân gian coi là lộc nhân đôi.", "Có hai số 6 ở giữa, dân gian coi là lộc nhân đôi."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-686.98",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Cùng số, khác đầu biển",
+   "cau": [
+    ["Biển thứ sáu: sáu tám sáu, chín tám.", "Biển 6: 686.98"],
+    ["Cùng dãy số với biển thứ ba, chỉ khác đầu biển.", "Cùng dãy số với biển 3, chỉ khác đầu biển."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác xem lại một lượt rồi chọn nhé.", "Các bác xem lại một lượt rồi chọn nhé."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến sáu.", "cứ bình luận từ 1 đến 6."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+{
+ "tap": 34,
+ "hook": ["Ở Hà Nội", "*68*", "tìm đuôi này", "chưa ra?"],
+ "nhan": "Đuôi 68 · Ô tô Hà Nội",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Ở Hà Nội mà tìm đuôi sáu tám mãi chưa ra số ưng ý?", "Ở Hà Nội mà tìm đuôi 68 mãi chưa ra số ưng ý?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Các bác so từng biển rồi hãy quyết.", "Các bác so từng biển rồi hãy quyết."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-955.68",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "55: sự sinh sôi",
+   "cau": [
+    ["Biển thứ nhất: chín năm năm, sáu tám.", "Biển 1: 955.68"],
+    ["Có hai số năm ở giữa, dân gian coi là sự sinh sôi.", "Có hai số 5 ở giữa, dân gian coi là sự sinh sôi."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-569.68",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "56: sinh lộc",
+   "cau": [
+    ["Biển thứ hai: năm sáu chín, sáu tám.", "Biển 2: 569.68"],
+    ["Có cặp năm sáu mở đầu, dân gian đọc gần với sinh lộc.", "Có cặp 56 mở đầu, dân gian đọc gần với sinh lộc."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-599.68",
+   "nhom": [
+    1,
+    2
+   ],
+   "ghi": "Khác biển 2 đúng một số",
+   "cau": [
+    ["Biển thứ ba: năm chín chín, sáu tám.", "Biển 3: 599.68"],
+    ["So với biển thứ hai, chỉ khác đúng một con số.", "So với biển 2, chỉ khác đúng một con số."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-511.68",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "Hai số 1 ở giữa",
+   "cau": [
+    ["Biển thứ tư: năm một một, sáu tám.", "Biển 4: 511.68"],
+    ["Hai số một đi liền ở giữa dãy.", "Hai số 1 đi liền ở giữa dãy."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30D-656.68",
+   "nhom": [
+    0,
+    3
+   ],
+   "ghi": "656 cân hai bên",
+   "cau": [
+    ["Biển thứ năm: sáu năm sáu, sáu tám.", "Biển 5: 656.68"],
+    ["Ba số đầu sáu năm sáu, hai bên giống nhau, số năm ở giữa.", "Ba số đầu 656, hai bên giống nhau, số 5 ở giữa."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác xem lại một lượt rồi chọn nhé.", "Các bác xem lại một lượt rồi chọn nhé."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

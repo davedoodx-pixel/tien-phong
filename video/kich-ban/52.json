@@ -1,0 +1,125 @@
+{
+ "tap": 52,
+ "hook": ["Ba số giống", "*999*", "đứng đầu dãy,", "lạ không?"],
+ "nhan": "Tam hoa ở giữa và đầu · Ô tô",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Ba số giống nhau không đứng cuối mà đứng đầu dãy, các bác thấy lạ không?", "Ba số giống nhau không đứng cuối mà đứng đầu dãy, các bác thấy lạ không?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "tieuDe": ["Ba số giống nhau", "đứng đầu dãy"],
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Mở đầu như vậy thì nhìn từ xa đã thấy.", "Mở đầu như vậy thì nhìn từ xa đã thấy."],
+    ["Tập này có sáu biển, các bác chọn biển nào?", "Tập này có 6 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "98A-999.16",
+   "nhom": [
+    3,
+    5
+   ],
+   "ghi": "Hai số cuối 16",
+   "cau": [
+    ["Biển thứ nhất: chín chín chín, một sáu.", "Biển 1: 999.16"],
+    ["Hai số cuối là một sáu, có thể là ngày sinh của bác nào đó.", "Hai số cuối là 16, có thể là ngày sinh của bác nào đó."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "98A-999.58",
+   "nhom": [
+    3,
+    5
+   ],
+   "ghi": "58: sinh phát",
+   "cau": [
+    ["Biển thứ hai: chín chín chín, năm tám.", "Biển 2: 999.58"],
+    ["Hai số cuối là năm tám, dân gian đọc gần với sinh phát.", "Hai số cuối là 58, dân gian đọc gần với sinh phát."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-333.98",
+   "nhom": [
+    2,
+    4
+   ],
+   "ghi": "39: Thần Tài nhỏ",
+   "cau": [
+    ["Biển thứ ba: ba ba ba, chín tám.", "Biển 3: 333.98"],
+    ["Có cặp ba chín ở giữa, dân gian gọi là Thần Tài nhỏ.", "Có cặp 39 ở giữa, dân gian gọi là Thần Tài nhỏ."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-333.58",
+   "nhom": [
+    3,
+    4
+   ],
+   "ghi": "Khác biển 3 đúng một số",
+   "cau": [
+    ["Biển thứ tư: ba ba ba, năm tám.", "Biển 4: 333.58"],
+    ["So với biển thứ ba, chỉ khác đúng một con số.", "So với biển 3, chỉ khác đúng một con số."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-555.96",
+   "nhom": [
+    3,
+    5
+   ],
+   "ghi": "96: bền lộc",
+   "cau": [
+    ["Biển thứ năm: năm năm năm, chín sáu.", "Biển 5: 555.96"],
+    ["Có cặp chín sáu ở cuối, dân gian đọc gần với bền lộc.", "Có cặp 96 ở cuối, dân gian đọc gần với bền lộc."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-555.65",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Chỉ có hai con số",
+   "cau": [
+    ["Biển thứ sáu: năm năm năm, sáu năm.", "Biển 6: 555.65"],
+    ["Cả dãy chỉ dùng đúng hai con số, năm và sáu.", "Cả dãy chỉ dùng đúng hai con số, 5 và 6."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác xem lại một lượt rồi chọn nhé.", "Các bác xem lại một lượt rồi chọn nhé."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến sáu.", "cứ bình luận từ 1 đến 6."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

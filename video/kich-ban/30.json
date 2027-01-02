@@ -1,0 +1,111 @@
+{
+ "tap": 30,
+ "hook": ["Mua xe làm ăn", "*68*", "chọn đuôi này", "có hợp không?"],
+ "nhan": "Đuôi 68 · Ô tô Bắc Ninh",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Mua xe để làm ăn, các bác có thích đuôi sáu tám không?", "Mua xe để làm ăn, các bác có thích đuôi 68 không?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Dân gian đọc sáu tám gần với lộc phát.", "Dân gian đọc 68 gần với lộc phát."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-779.68",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "Hai số 7 mở đầu",
+   "cau": [
+    ["Biển thứ nhất: bảy bảy chín, sáu tám.", "Biển 1: 779.68"],
+    ["Hai số bảy đi liền ngay đầu dãy.", "Hai số 7 đi liền ngay đầu dãy."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-596.68",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "96: bền lộc",
+   "cau": [
+    ["Biển thứ hai: năm chín sáu, sáu tám.", "Biển 2: 596.68"],
+    ["Có cặp chín sáu ở giữa, dân gian đọc gần với bền lộc.", "Có cặp 96 ở giữa, dân gian đọc gần với bền lộc."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-660.68",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "66: lộc nhân đôi",
+   "cau": [
+    ["Biển thứ ba: sáu sáu không, sáu tám.", "Biển 3: 660.68"],
+    ["Có hai số sáu mở đầu, dân gian coi là lộc nhân đôi.", "Có hai số 6 mở đầu, dân gian coi là lộc nhân đôi."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-595.68",
+   "nhom": [
+    2,
+    3
+   ],
+   "ghi": "Khác biển 2 đúng một số",
+   "cau": [
+    ["Biển thứ tư: năm chín năm, sáu tám.", "Biển 4: 595.68"],
+    ["So với biển thứ hai, chỉ khác đúng một con số.", "So với biển 2, chỉ khác đúng một con số."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-922.68",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "Hai số 2 ở giữa",
+   "cau": [
+    ["Biển thứ năm: chín hai hai, sáu tám.", "Biển 5: 922.68"],
+    ["Hai số hai đi liền ở giữa dãy.", "Hai số 2 đi liền ở giữa dãy."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác dừng lại một chút, chọn số mình thích.", "Các bác dừng lại một chút, chọn số mình thích."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

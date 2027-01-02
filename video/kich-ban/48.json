@@ -1,0 +1,112 @@
+{
+ "tap": 48,
+ "hook": ["Năm, bảy", "*777*", "hay chín,", "bác chọn số gì?"],
+ "nhan": "Tam hoa ở cuối · Ô tô",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Ba số năm, ba số bảy hay ba số chín, các bác chọn gì?", "Ba số năm, ba số bảy hay ba số chín, các bác chọn gì?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "tieuDe": ["Mỗi người hợp", "một con số"],
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Mỗi người hợp một con số, không có số nào là nhất.", "Mỗi người hợp một con số, không có số nào là nhất."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-935.55",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "Hai số đầu là 93",
+   "cau": [
+    ["Biển thứ nhất: chín ba năm, năm năm.", "Biển 1: 935.55"],
+    ["Hai số đầu là chín và ba, phần còn lại giống nhau hết.", "Hai số đầu là 9 và 3, phần còn lại giống nhau hết."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-929.99",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Chỉ có hai con số",
+   "cau": [
+    ["Biển thứ hai: chín hai chín, chín chín.", "Biển 2: 929.99"],
+    ["Cả dãy chỉ dùng đúng hai con số, chín và hai.", "Cả dãy chỉ dùng đúng hai con số, 9 và 2."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-879.99",
+   "nhom": [
+    1,
+    3
+   ],
+   "ghi": "79: Thần Tài lớn",
+   "cau": [
+    ["Biển thứ ba: tám bảy chín, chín chín.", "Biển 3: 879.99"],
+    ["Có cặp bảy chín ở giữa, dân gian gọi là Thần Tài lớn.", "Có cặp 79 ở giữa, dân gian gọi là Thần Tài lớn."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-787.77",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "78: Ông Địa lớn",
+   "cau": [
+    ["Biển thứ tư: bảy tám bảy, bảy bảy.", "Biển 4: 787.77"],
+    ["Hai số đầu là bảy tám, dân gian gọi là Ông Địa lớn.", "Hai số đầu là 78, dân gian gọi là Ông Địa lớn."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-835.55",
+   "nhom": [
+    0,
+    1
+   ],
+   "ghi": "Khác biển 1 đúng một số",
+   "cau": [
+    ["Biển thứ năm: tám ba năm, năm năm.", "Biển 5: 835.55"],
+    ["So với biển thứ nhất, chỉ khác đúng một con số.", "So với biển 1, chỉ khác đúng một con số."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác dừng lại một chút, chọn số mình thích.", "Các bác dừng lại một chút, chọn số mình thích."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Bên em là tổng kho chính chủ,", "Bên em là tổng kho chính chủ,"],
+    ["hơn ba trăm biển đủ kiểu số,", "hơn 300 biển đủ kiểu số,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}
