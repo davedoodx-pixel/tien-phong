@@ -1036,30 +1036,27 @@ const labelOf = (g, v) => (GROUPS[g].label ? GROUPS[g].label(v) : v);
 const FAST = ["vehicle", "region", "budget"];
 const optHTML = (g, v, n) => `<button class="opt" type="button" data-opt="${g}:${esc(v)}" aria-pressed="${picked[g].has(v)}"${n || picked[g].has(v) ? "" : " disabled"}>${esc(labelOf(g, v))}<span>${n}</span></button>`;
 
+// Nhóm ít lựa chọn là nút bấm, nhóm nhiều lựa chọn là danh mục sổ xuống.
 // all: các biển của danh sách đang xem; poolOf(g): các biển còn lại khi bỏ qua lựa chọn của nhóm g, dùng để đếm.
-// Nhóm mới có một mục (như biển xe máy đều ở Bắc Ninh) thì hiện sẵn cả các mục khác, mờ đi, có biển là tự sáng.
-// Các tỉnh thành kho chưa có nằm sau nút "Tỉnh khác"; Sheet có biển tỉnh nào thì tỉnh đó tự ra hàng ngoài.
-let moreOpen = false;
+// Mục kho chưa có biển thì mờ đi, Sheet có biển là tự chọn được.
+const FAST_ALL = { region: "Tất cả tỉnh thành", budget: "Tất cả mức giá" };
 function drawFast(all, poolOf) {
-  const rows = FAST.map((g) => {
-    const has = (v) => (p) => GROUPS[g].test(p, new Set([v])), names = GROUPS[g].options(DATA);
-    const now = names.filter((v) => !(g === scopeGroup && v === scopeValue) && (picked[g].has(v) || all.some(has(v))));
-    const pool = poolOf(g), out = now.length === 1 ? names : now;
-    const opts = out.map((v) => optHTML(g, v, pool.filter(has(v)).length));
-    if (g === "region" && out.length) {
-      const rest = Object.keys(PROVINCES).filter((v) => !out.includes(v)).sort((a, b) => a.localeCompare(b, "vi"));
-      if (rest.length) opts.push(`<button class="opt opt--more" type="button" data-more aria-expanded="${moreOpen}">Tỉnh khác</button><span class="more"${moreOpen ? "" : " hidden"}>${rest.map((v) => optHTML(g, v, 0)).join("")}</span>`);
-    }
-    return [g, GROUPS[g].title, opts];
-  });
-  // Vẽ lại mà vẫn giữ chỗ đang vuốt tới và nút đang chọn bằng bàn phím
-  const box = $("fast"), focus = box.contains(document.activeElement) && document.activeElement.dataset.opt;
-  const slid = [...box.children].map((e) => [e.dataset.group, e.lastChild.scrollLeft]);
-  box.innerHTML = rows.filter(([, , opts]) => opts.length)
-    .map(([g, title, opts]) => `<div role="group" aria-label="${title}" data-group="${g}"><b>${title}</b><div>${opts.join("")}</div></div>`).join("");
-  box.hidden = !box.innerHTML;
-  slid.forEach(([g, x]) => { const e = box.querySelector(`[data-group=${g}]`); if (e) e.lastChild.scrollLeft = x; });
-  if (focus) [...box.querySelectorAll("[data-opt]")].find((b) => b.dataset.opt === focus)?.focus({ preventScroll: true });
+  const html = FAST.map((g) => {
+    const has = (v) => (p) => GROUPS[g].test(p, new Set([v])), names = GROUPS[g].options(DATA), set = picked[g];
+    const now = names.filter((v) => !(g === scopeGroup && v === scopeValue) && (set.has(v) || all.some(has(v))));
+    if (!now.length) return "";
+    const pool = poolOf(g), count = (v) => pool.filter(has(v)).length;
+    if (!FAST_ALL[g]) return `<div role="group" aria-label="${GROUPS[g].title}">${(now.length === 1 ? names : now).map((v) => optHTML(g, v, count(v))).join("")}</div>`;
+    const item = (v, n) => `<option value="${esc(v)}"${set.size === 1 && set.has(v) ? " selected" : ""}${n || set.has(v) ? "" : " disabled"}>${esc(v)}${n ? ` (${n})` : ""}</option>`;
+    const rest = g === "region" ? Object.keys(PROVINCES).filter((v) => !now.includes(v)).sort((a, b) => a.localeCompare(b, "vi")) : [];
+    return `<select data-fast="${g}" aria-label="${GROUPS[g].title}"${set.size ? ' class="on"' : ""}>${set.size > 1 ? `<option selected disabled>${[...set].map(esc).join(", ")}</option>` : ""}<option value="">${set.size ? FAST_ALL[g] : GROUPS[g].title}</option>${
+      (g === "region" ? now : names).map((v) => item(v, count(v))).join("")}${rest.length ? `<optgroup label="Chưa có biển">${rest.map((v) => item(v, 0)).join("")}</optgroup>` : ""}</select>`;
+  }).join("");
+  // Vẽ lại mà vẫn giữ nút, danh mục đang chọn bằng bàn phím
+  const box = $("fast"), at = box.contains(document.activeElement) && document.activeElement.dataset;
+  box.innerHTML = html;
+  box.hidden = !html;
+  if (at) [...box.querySelectorAll("[data-opt],[data-fast]")].find((b) => b.dataset.opt === at.opt && b.dataset.fast === at.fast)?.focus({ preventScroll: true });
 }
 
 // Trang có danh sách riêng (tất cả biển, năm sinh, hợp mệnh): vẽ lọc nhanh cho danh sách đó, trả về các biển khớp
@@ -1152,6 +1149,10 @@ function toggle(key) {
   const set = picked[key.slice(0, i)];
   const v = key.slice(i + 1);
   if (!set.delete(v)) set.add(v);
+  refilter();
+}
+
+function refilter() {
   if ($("list")) return apply();
   renderMenhStock();
   renderYears();
@@ -1574,13 +1575,8 @@ function askPlate() {
   goLead([budget ? "" : scopeName, $("q").value.trim(), ...Object.keys(GROUPS).flatMap((g) => [...picked[g]].map((v) => labelOf(g, v)))].filter(Boolean).join(", ").slice(0, 60));
 }
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-opt],[data-find],[data-quick],[data-sub],[data-more]");
+  const b = e.target.closest("[data-opt],[data-find],[data-quick],[data-sub]");
   if (!b) return;
-  if (b.hasAttribute("data-more")) {
-    moreOpen = b.nextElementSibling.hidden;
-    b.nextElementSibling.hidden = !moreOpen;
-    return b.setAttribute("aria-expanded", moreOpen);
-  }
   if (b.dataset.sub) { // nút chia nhỏ nhóm của trang, như lặp và kép
     document.querySelectorAll("[data-sub]").forEach((x) => x.setAttribute("aria-pressed", x === b));
     POOL = DATA.filter((p) => inScope(p, b.dataset.sub));
@@ -1590,6 +1586,12 @@ document.addEventListener("click", (e) => {
   if (b.dataset.opt) toggle(b.dataset.opt);
   else if (b.dataset.find) find(b.dataset.find);
   else find("", b.dataset.quick);
+});
+$("fast")?.addEventListener("change", (e) => {
+  const set = picked[e.target.dataset.fast];
+  set.clear();
+  if (e.target.value) set.add(e.target.value);
+  refilter();
 });
 $("bidForm")?.addEventListener("submit", (e) => {
   e.preventDefault();
