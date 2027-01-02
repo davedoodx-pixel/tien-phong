@@ -3,7 +3,7 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const KINDS_BID = [...Object.keys(BEAUTY).filter((b) => b !== "Độc lạ"), ...Object.keys(KIND_NAMES)];
+  const KINDS_BID = [...FORMS, ...Object.keys(KIND_NAMES)];
   const cache = {}; // tên tệp -> danh sách biển đã đọc
   let plans = [], plan = null, list = null, found = [], showing = PAGE_SIZE;
 

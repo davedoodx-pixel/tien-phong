@@ -8,7 +8,7 @@ export const ABOUT = {
   desc: "Tiên Phong bán biển số đẹp ô tô, xe máy, tìm biển theo yêu cầu, hỗ trợ đấu giá và lo thủ tục đến khi biển về định danh của bạn.",
 };
 // Ghi cạnh giá ở trang của từng biển; cùng nội dung với ô chi tiết biển trong index.html
-export const OWN = "Biển thuộc kho chính chủ của Tiên Phong. Thấy giá khác ở nơi khác, bạn gọi 0396.298.999 để xác nhận trước khi đặt cọc.";
+export const OWN = "Biển thuộc kho chính chủ của Tiên Phong. Thấy giá khác ở nơi khác, bạn gọi <a href=\"tel:0396298999\">0396.298.999</a> để xác nhận trước khi đặt cọc.";
 // Cam kết: chỉ ghi điều đã làm thật, khớp với trang quy trình giao dịch
 export const PROMISES = [
   ["Kho chính chủ", "Biển trong kho là của Tiên Phong. Bạn hỏi giá và giao dịch thẳng với chủ biển, không qua bên đăng lại."],
@@ -55,7 +55,7 @@ export const BID = {
       ["Tiền hồ sơ mỗi biển", "100.000 đ", "50.000 đ"],
       ["Mỗi bước giá", "5 triệu", "500.000 đ"],
     ]) + p("Biển VIP là ngũ quý từ 555.55 đến 999.99 và sảnh tiến 567.89. Mức 500 triệu áp dụng khi biển được đưa ra đấu lại sau lần thứ hai.", "Tiền đặt trước được trừ vào tiền trúng. Nếu không trúng, tiền này được hoàn trong 3 ngày làm việc kể từ khi kết thúc cuộc đấu giá.",
-      "<b>Phí dịch vụ</b> của Tiên Phong được báo trước khi bạn đồng ý đăng ký. Ngoài ra còn lệ phí đăng ký xe khi bạn gắn biển.")],
+      "<b>Phí dịch vụ</b> của Tiên Phong tuỳ biển và mức giá bạn muốn trả. Chúng tôi báo một số tiền cụ thể, hai bên đồng ý rồi mới đăng ký, sau đó không thu thêm. Bạn nên hỏi rõ khoản phải trả khi trúng và khi không trúng.", "Ngoài ra còn lệ phí đăng ký xe khi bạn gắn biển.")],
     ["Điều cần biết trước khi nhờ", ul(
       "<b>Không ai chắc trúng.</b> Giá cuối cùng tuỳ vào số người cùng thích biển đó. Nơi nào hứa chắc trúng, bạn nên cẩn thận.",
       "<b>Trúng mà bỏ thì mất tiền.</b> Quá 30 ngày không nộp đủ, số tiền đã nộp không được hoàn và người trúng không được đấu giá trong 12 tháng.")],

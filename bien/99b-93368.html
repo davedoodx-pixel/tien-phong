@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20270106a" />
+  <link rel="stylesheet" href="style.css?v=20270107a" />
   <script>
   // Giao diện Tết tự bật từ 15/12 đến hết 15/1 âm lịch (22/1 đến 20/2/2027, giờ Việt Nam) rồi tự về như cũ.
   // Xem trước: mở trang với ?xemtet=1, tắt bằng ?xemtet=0
@@ -102,11 +102,12 @@
         <nav class="crumb" aria-label="Đường dẫn"><a href="./">Trang chủ</a> <span aria-hidden="true">›</span> <a href="bien-so-loc-phat">Biển lộc phát 68, 86</a> <span aria-hidden="true">›</span> <span aria-current="page">99B-933.68</span></nav>
         <h1>Biển số 99B-933.68</h1>
         <p class="own__price" id="pPrice">125 triệu</p>
-        <p class="own__note" id="pOwn">Biển thuộc kho chính chủ của Tiên Phong. Thấy giá khác ở nơi khác, bạn gọi 0396.298.999 để xác nhận trước khi đặt cọc.</p>
+        <p class="own__note" id="pOwn">Biển thuộc kho chính chủ của Tiên Phong. Thấy giá khác ở nơi khác, bạn gọi <a href="tel:0396298999">0396.298.999</a> để xác nhận trước khi đặt cọc.</p>
         <dl><dt>Dạng biển</dt><dd>Lộc phát</dd><dt>Loại biển</dt><dd>Ô tô</dd><dt>Tỉnh thành</dt><dd>Bắc Ninh</dd><dt>Số nút</dt><dd>9 nút (tổng 29)</dd><dt>Hợp mệnh</dt><dd>Hoả</dd></dl>
         <p class="own__gone" id="pGone" role="status" hidden>Biển này không còn trong kho. Bạn xem các biển tương tự bên dưới, hoặc nhắn Zalo để chúng tôi tìm giúp.</p>
         <div class="own__btns">
           <a class="btn btn--zalo" id="pZalo" data-zalo>Hỏi biển này qua Zalo</a>
+          <a class="btn btn--gold btn--call" href="tel:0396298999" aria-label="Gọi 0396.298.999"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg>Gọi</a>
           <button class="btn btn--line" id="pLead" type="button">Để lại thông tin</button>
         </div>
         <div class="own__more" id="pBuy">
@@ -195,7 +196,7 @@
   <div class="wrap footer__in">
     <span class="brand"><img src="assets/logo.webp" width="92" height="38" alt="" loading="lazy" /><span><b>Biển số đẹp</b><small>Tiên Phong Official</small></span></span>
     <p>Giá và tình trạng biển trên web để tham khảo, vui lòng liên hệ để được xác nhận.</p>
-    <p class="footer__us"><!-- cong-ty --><span><b>Công ty Cổ phần Biển Số Đẹp Tiên Phong</b></span><span>Biệt thự Tiên Phong, TDP Bình Minh, phường Lục Nam, thành phố Bắc Ninh · <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></span><span>Mã số thuế: 2401002537</span><span><a href="https://www.tiktok.com/@biensodeptienphong" target="_blank" rel="noopener">TikTok</a></span><!-- /cong-ty --></p>
+    <p class="footer__us"><!-- cong-ty --><span><b>Công ty Cổ phần Biển Số Đẹp Tiên Phong</b></span><span>Biệt thự Tiên Phong, TDP Bình Minh, phường Lục Nam, thành phố Bắc Ninh · <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></span><span>Mã số thuế: 2401002537</span><span>Giờ làm việc: 8:00 – 18:00 hằng ngày. Trước khi đến văn phòng, bạn gọi để hẹn giờ</span><span><a href="https://www.tiktok.com/@biensodeptienphong" target="_blank" rel="noopener">TikTok</a></span><!-- /cong-ty --></p>
   </div>
 </footer>
 
@@ -243,8 +244,8 @@
     <h2 id="mTitle"></h2>
     <p class="modal__price" id="mPrice"></p>
     <dl id="mMeta"></dl>
-    <a class="btn btn--zalo" id="mZalo">Hỏi biển này qua Zalo</a>
-    <p class="own__note">Biển thuộc kho chính chủ của Tiên Phong. Thấy giá khác ở nơi khác, bạn gọi 0396.298.999 để xác nhận trước khi đặt cọc.</p>
+    <div class="modal__ask"><a class="btn btn--zalo" id="mZalo">Hỏi biển này qua Zalo</a><a class="btn btn--gold btn--call" href="tel:0396298999" aria-label="Gọi 0396.298.999"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg>Gọi</a></div>
+    <p class="own__note">Biển thuộc kho chính chủ của Tiên Phong. Thấy giá khác ở nơi khác, bạn gọi <a href="tel:0396298999">0396.298.999</a> để xác nhận trước khi đặt cọc.</p>
     <div class="modal__row">
       <button class="btn btn--line" id="mLead" type="button">Để lại thông tin</button>
       <button class="btn btn--line heart" id="mSave" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg><span>Lưu biển</span></button>
@@ -312,9 +313,9 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="y-nghia.js?v=20270106a"></script>
-<script src="kho.js?v=20270106a"></script>
-<script src="tho.js?v=20270106a"></script>
-<script src="script.js?v=20270106a"></script>
+<script src="y-nghia.js?v=20270107a"></script>
+<script src="kho.js?v=20270107a"></script>
+<script src="tho.js?v=20270107a"></script>
+<script src="script.js?v=20270107a"></script>
 </body>
 </html>

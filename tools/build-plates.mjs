@@ -40,7 +40,7 @@ if (!stock.length || (stock.length < old.length / 2 && !process.env.CHO_PHEP_XOA
 
 /* ====== TRANG TỪNG BIỂN ====== */
 const pageOf = (scope) => PAGES.find((x) => x.scope === scope);
-const parentOf = (p) => pageOf(`beauty:${p.beauty}`) || pageOf(`vehicle:${p.vehicle}`) || { slug: "danh-sach-bien", name: "Tất cả biển" };
+const parentOf = (p) => pageOf(`beauty:${p.beauty}`) || pageOf(`kind:${K.LOOKS[p.beauty]?.[2]}`) || pageOf(`vehicle:${p.vehicle}`) || { slug: "danh-sach-bien", name: "Tất cả biển" };
 const tailOf = (p) => pageOf(`tail:${p.digits.slice(-2)}`);
 const kindOf = (p) => K.KINDS["nam-sinh"].test(p.digits) ? { slug: `bien-so-nam-sinh?nam=${p.digits.slice(-4)}`, name: `Biển năm ${p.digits.slice(-4)}` }
   : PAGES.find((x) => x.scope.startsWith("kind:") && K.KINDS[x.scope.slice(5)].test(p.digits));
@@ -69,6 +69,7 @@ for (const p of stock) {
         <p class="own__gone" id="pGone" role="status" hidden>Biển này không còn trong kho. Bạn xem các biển tương tự bên dưới, hoặc nhắn Zalo để chúng tôi tìm giúp.</p>
         <div class="own__btns">
           <a class="btn btn--zalo" id="pZalo" data-zalo>Hỏi biển này qua Zalo</a>
+          <a class="btn btn--gold btn--call" href="tel:0396298999" aria-label="Gọi 0396.298.999"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg>Gọi</a>
           <button class="btn btn--line" id="pLead" type="button">Để lại thông tin</button>
         </div>
         <div class="own__more" id="pBuy">

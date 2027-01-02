@@ -572,13 +572,19 @@ page({
   <section class="bids" id="dg">
     <div class="wrap">
       <p id="dgWait" role="status">Đang tải lịch đấu giá…</p>
-      <div class="notice" id="dgNone" hidden><p>Phiên trước đã đấu xong, danh sách phiên mới chưa được công bố. Danh sách thường có trước ngày đấu khoảng một tháng và sẽ tự hiện ở đây. Bạn gửi trước con số bên dưới, có phiên mới chúng tôi tìm giúp.</p></div>
+      <div class="notice" id="dgNone" hidden>
+        <h2>Đang chờ danh sách phiên mới</h2>
+        <p>Phiên trước đã đấu xong. Danh sách mới thường có trước ngày đấu khoảng một tháng và sẽ tự hiện ở đây.</p>
+        <a class="btn btn--gold" href="#datso">Gửi trước số bạn thích</a>
+        <a class="btn btn--line" href="./#kho">Xem biển có sẵn</a>
+        <div id="dgStock" hidden><h3>Biển trong kho, không phải chờ đấu</h3><div class="list" id="dgStockList"></div></div>
+      </div>
       <div id="dgBox" hidden>
         <div class="chips bids__plans" id="dgPlans" role="group" aria-label="Chọn phiên hoặc ngày đấu"></div>
         <dl class="bids__info" id="dgInfo"></dl>
         <p class="bids__vip" id="dgVip"></p>
         <form class="bids__form" id="dgForm" role="search">
-          <label>Số cần tìm<input id="dgQ" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" maxlength="16" placeholder="Ví dụ: 888, *68" /></label>
+          <label>Số cần tìm<input id="dgQ" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" maxlength="40" placeholder="Ví dụ: 888, đuôi 68" /></label>
           <label>Loại xe<select id="dgXe"></select></label>
           <label>Màu biển<select id="dgMau"><option value=""></option><option value="trang"></option><option value="vang"></option></select></label>
           <label>Tỉnh thành<select id="dgTinh"><option value="">Tất cả tỉnh thành</option></select></label>
@@ -593,7 +599,7 @@ page({
   </section>
 
   <section class="prose">
-    <div class="wrap bids__ask">
+    <div class="wrap bids__ask" id="datso">
       <h2>Chưa thấy số bạn thích?</h2>
       <p>Gửi con số hoặc đuôi số, chúng tôi tìm ở các phiên sau và trong kho.</p>
       <form class="search" id="bidForm">

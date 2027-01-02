@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20270106a" />
+  <link rel="stylesheet" href="style.css?v=20270107a" />
   <script>
   // Giao diện Tết tự bật từ 15/12 đến hết 15/1 âm lịch (22/1 đến 20/2/2027, giờ Việt Nam) rồi tự về như cũ.
   // Xem trước: mở trang với ?xemtet=1, tắt bằng ?xemtet=0
@@ -106,13 +106,19 @@
   <section class="bids" id="dg">
     <div class="wrap">
       <p id="dgWait" role="status">Đang tải lịch đấu giá…</p>
-      <div class="notice" id="dgNone" hidden><p>Phiên trước đã đấu xong, danh sách phiên mới chưa được công bố. Danh sách thường có trước ngày đấu khoảng một tháng và sẽ tự hiện ở đây. Bạn gửi trước con số bên dưới, có phiên mới chúng tôi tìm giúp.</p></div>
+      <div class="notice" id="dgNone" hidden>
+        <h2>Đang chờ danh sách phiên mới</h2>
+        <p>Phiên trước đã đấu xong. Danh sách mới thường có trước ngày đấu khoảng một tháng và sẽ tự hiện ở đây.</p>
+        <a class="btn btn--gold" href="#datso">Gửi trước số bạn thích</a>
+        <a class="btn btn--line" href="./#kho">Xem biển có sẵn</a>
+        <div id="dgStock" hidden><h3>Biển trong kho, không phải chờ đấu</h3><div class="list" id="dgStockList"></div></div>
+      </div>
       <div id="dgBox" hidden>
         <div class="chips bids__plans" id="dgPlans" role="group" aria-label="Chọn phiên hoặc ngày đấu"></div>
         <dl class="bids__info" id="dgInfo"></dl>
         <p class="bids__vip" id="dgVip"></p>
         <form class="bids__form" id="dgForm" role="search">
-          <label>Số cần tìm<input id="dgQ" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" maxlength="16" placeholder="Ví dụ: 888, *68" /></label>
+          <label>Số cần tìm<input id="dgQ" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" maxlength="40" placeholder="Ví dụ: 888, đuôi 68" /></label>
           <label>Loại xe<select id="dgXe"></select></label>
           <label>Màu biển<select id="dgMau"><option value=""></option><option value="trang"></option><option value="vang"></option></select></label>
           <label>Tỉnh thành<select id="dgTinh"><option value="">Tất cả tỉnh thành</option></select></label>
@@ -127,7 +133,7 @@
   </section>
 
   <section class="prose">
-    <div class="wrap bids__ask">
+    <div class="wrap bids__ask" id="datso">
       <h2>Chưa thấy số bạn thích?</h2>
       <p>Gửi con số hoặc đuôi số, chúng tôi tìm ở các phiên sau và trong kho.</p>
       <form class="search" id="bidForm">
@@ -210,7 +216,7 @@
   <div class="wrap footer__in">
     <span class="brand"><img src="assets/logo.webp" width="92" height="38" alt="" loading="lazy" /><span><b>Biển số đẹp</b><small>Tiên Phong Official</small></span></span>
     <p>Giá và tình trạng biển trên web để tham khảo, vui lòng liên hệ để được xác nhận.</p>
-    <p class="footer__us"><!-- cong-ty --><span><b>Công ty Cổ phần Biển Số Đẹp Tiên Phong</b></span><span>Biệt thự Tiên Phong, TDP Bình Minh, phường Lục Nam, thành phố Bắc Ninh · <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></span><span>Mã số thuế: 2401002537</span><span><a href="https://www.tiktok.com/@biensodeptienphong" target="_blank" rel="noopener">TikTok</a></span><!-- /cong-ty --></p>
+    <p class="footer__us"><!-- cong-ty --><span><b>Công ty Cổ phần Biển Số Đẹp Tiên Phong</b></span><span>Biệt thự Tiên Phong, TDP Bình Minh, phường Lục Nam, thành phố Bắc Ninh · <a href="https://maps.app.goo.gl/YcXypuFgcmzHMMor6" target="_blank" rel="noopener">Chỉ đường</a></span><span>Mã số thuế: 2401002537</span><span>Giờ làm việc: 8:00 – 18:00 hằng ngày. Trước khi đến văn phòng, bạn gọi để hẹn giờ</span><span><a href="https://www.tiktok.com/@biensodeptienphong" target="_blank" rel="noopener">TikTok</a></span><!-- /cong-ty --></p>
   </div>
 </footer>
 
@@ -258,8 +264,8 @@
     <h2 id="mTitle"></h2>
     <p class="modal__price" id="mPrice"></p>
     <dl id="mMeta"></dl>
-    <a class="btn btn--zalo" id="mZalo">Hỏi biển này qua Zalo</a>
-    <p class="own__note">Biển thuộc kho chính chủ của Tiên Phong. Thấy giá khác ở nơi khác, bạn gọi 0396.298.999 để xác nhận trước khi đặt cọc.</p>
+    <div class="modal__ask"><a class="btn btn--zalo" id="mZalo">Hỏi biển này qua Zalo</a><a class="btn btn--gold btn--call" href="tel:0396298999" aria-label="Gọi 0396.298.999"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg>Gọi</a></div>
+    <p class="own__note">Biển thuộc kho chính chủ của Tiên Phong. Thấy giá khác ở nơi khác, bạn gọi <a href="tel:0396298999">0396.298.999</a> để xác nhận trước khi đặt cọc.</p>
     <div class="modal__row">
       <button class="btn btn--line" id="mLead" type="button">Để lại thông tin</button>
       <button class="btn btn--line heart" id="mSave" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg><span>Lưu biển</span></button>
@@ -327,9 +333,9 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="y-nghia.js?v=20270106a"></script>
-<script src="kho.js?v=20270106a"></script>
-<script src="dau-gia.js?v=20270106a"></script>
-<script src="script.js?v=20270106a"></script>
+<script src="y-nghia.js?v=20270107a"></script>
+<script src="kho.js?v=20270107a"></script>
+<script src="dau-gia.js?v=20270107a"></script>
+<script src="script.js?v=20270107a"></script>
 </body>
 </html>

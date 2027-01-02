@@ -8,6 +8,9 @@ const ZALO_URL = "https://zalo.me/0396298999";
 // Xem hướng dẫn trong google-apps-script/tien-phong.gs.
 // Để trống: biểu mẫu soạn sẵn tin nhắn và mở Zalo cho khách gửi, không có thống kê.
 const LEAD_ENDPOINT = "";
+// Gửi biểu mẫu về email: vào web3forms.com, nhập email nhận tin, rồi dán Access Key được gửi về vào đây.
+// Mã này được phép để công khai. Để trống thì biểu mẫu mở Zalo với tin nhắn soạn sẵn.
+const LEAD_KEY = "";
 
 const PAGE_SIZE = matchMedia("(min-width:961px)").matches ? 36 : 24;
 
@@ -507,7 +510,8 @@ function renderFresh() {
   const list = DATA.filter((p) => p.fresh).sort((a, b) => b.fresh.localeCompare(a.fresh));
   if ($("sort") && list.length && !$("sort").querySelector("[value=moi]")) $("sort").options[0].insertAdjacentHTML("afterend", `<option value="moi">Mới về trước</option>`);
   if (!$("fresh")) return;
-  $("fresh").hidden = !list.length;
+  $("fresh").hidden = list.length < 4; // ít quá trông như kho vắng
+  if ($("fresh").hidden) return;
   $("freshList").innerHTML = list.slice(0, 6).map(cardHTML).join("");
   $("freshAll").hidden = list.length <= 6;
   $("freshAll").textContent = `Xem tất cả ${list.length} biển mới`;
@@ -690,12 +694,14 @@ function renderYears() {
   $("namNote").hidden = !myYear;
   $("namTitle").textContent = !myYear ? "Biển năm sinh trong kho" : list.length ? `Biển cho năm ${myYear}` : `Kho chưa có biển cho năm ${myYear}`;
   const MAX = 18;
-  $("namList").innerHTML = blocks.map(([name, l]) => `<h3>${l.length} biển ${name}</h3><div class="list">${l.slice(0, myYear ? MAX : l.length).map(cardHTML).join("")}</div>${myYear && l.length > MAX ? `<p><a class="btn btn--line" href="./?q=*${tail}${fastQuery()}#kho">Xem cả ${l.length} biển và lọc thêm</a></p>` : ""}`).join("");
+  // Năm chưa có biển: gợi ý biển có các số gần giống, ví dụ 1990 thì xem đuôi 90
+  const like = myYear && !list.length ? nearest([{ t: () => false, d: String(myYear) }]) : [];
+  $("namList").innerHTML = blocks.map(([name, l]) => `<h3>${l.length} biển ${name}</h3><div class="list">${l.slice(0, myYear ? MAX : l.length).map(cardHTML).join("")}</div>${myYear && l.length > MAX ? `<p><a class="btn btn--line" href="./?q=*${tail}${fastQuery()}#kho">Xem cả ${l.length} biển và lọc thêm</a></p>` : ""}`).join("") + (like.length ? `<h3>Biển có số gần với ${myYear}</h3><div class="list">${like.map(cardHTML).join("")}</div>` : "");
   $("namTools").hidden = !list.length;
   $("namImage").onclick = () => openShare(list, "anh");
   $("namPdf").onclick = () => openShare(list, "pdf");
   setZalo($("namZalo"), myYear ? `Mình muốn tìm biển số có năm ${myYear} hoặc đuôi ${tail}. Nhờ Tiên Phong tư vấn giúp ạ.` : "Mình muốn tìm biển số theo năm sinh. Nhờ Tiên Phong tư vấn giúp ạ.");
-  const star = list[0] || full[0];
+  const star = list[0] || like[0] || full[0];
   $("stage").hidden = !star;
   if (star) { renderStage(star); $("stage").dataset.view = star.plate; $("stage").setAttribute("aria-label", `Xem chi tiết biển ${star.plate}`); }
 }
@@ -1002,7 +1008,7 @@ setInterval(() => {
 const oneOf = (values) => (p, set) => values(p).some((v) => set.has(v));
 const GROUPS = {
   vehicle: { title: "Loại biển", param: "xe", options: () => VEHICLES, test: oneOf((p) => [p.vehicle]) },
-  beauty: { title: "Dạng biển", param: "dang", options: () => Object.keys(BEAUTY), test: oneOf((p) => p.tags) },
+  beauty: { title: "Dạng biển", param: "dang", options: () => FORMS, test: oneOf((p) => p.tags) },
   kind: { title: "Kiểu số", param: "kieu", options: () => Object.keys(KIND_NAMES), label: (v) => KIND_NAMES[v], test: (p, set) => [...set].some((v) => KINDS[v].test(p.digits)) },
   budget: { title: "Ngân sách", param: "gia", options: () => BANDS.map((b) => b[0]), test: oneOf((p) => [p.band]) },
   region: { title: "Tỉnh thành", param: "tinh", options: regionsByCount, test: oneOf((p) => [p.region]) },
@@ -1019,11 +1025,24 @@ function regionsByCount(list = POOL) {
 }
 
 function matcher(raw) {
-  const q = searchKey(raw);
-  if (!q.replace(/\*/g, "")) return () => true;
-  if (!q.includes("*")) return (p) => p.key.includes(q);
-  const re = new RegExp(`^${q.replace(/\*+/g, ".*")}$`);
-  return (p) => re.test(p.key);
+  const conds = readQuery(raw), match = (p) => conds.every((c) => c.t(p));
+  match.conds = conds;
+  return match;
+}
+
+// Thứ tự "Đề xuất": biển giá trị cao lên trước, xen kẽ các mức giá để ai cũng thấy biển vừa túi tiền
+function suggest(list) {
+  const pool = [...list].sort((a, b) => b.price - a.price), out = [];
+  const lanes = BANDS.map(([name]) => pool.filter((p) => p.band === name)), turn = [4, 3, 4, 2, 4, 1, 4, 0];
+  while (lanes.some((l) => l.length)) for (const i of turn) if (lanes[i].length) out.push(lanes[i].shift());
+  return [...out, ...pool.filter((p) => !p.band)];
+}
+
+// Không có biển khớp: những biển đáp ứng được nhiều điều kiện nhất
+function nearest(conds, max = 8) {
+  const groups = Object.keys(GROUPS).filter((g) => picked[g].size);
+  const rate = (p) => closeness(p, conds) + groups.reduce((sum, g) => sum + (GROUPS[g].test(p, picked[g]) ? 2 : g === "vehicle" ? -6 : 0), 0);
+  return suggest(POOL.length ? POOL : DATA).map((p) => [p, rate(p)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, max).map(([p]) => p);
 }
 
 // Lọc theo mọi nhóm, trừ nhóm "skip" (dùng để đếm số biển của từng lựa chọn)
@@ -1128,20 +1147,23 @@ function apply() {
     moi: (a, b) => (b.fresh || "").localeCompare(a.fresh || ""),
   };
   if (sorts[$("sort").value]) shown.sort(sorts[$("sort").value]);
+  else shown = suggest(shown);
+  const near = shown.length ? [] : nearest(match.conds);
 
   visible = PAGE_SIZE;
   $("count").textContent = shown.length === POOL.length ? `${POOL.length} biển` : `${shown.length} trong ${POOL.length} biển`;
   $("qClear").hidden = !$("q").value;
-  $("filtersGo").textContent = shown.length ? `Xem ${shown.length} biển` : "Không có biển phù hợp";
+  $("filtersGo").textContent = shown.length ? `Xem ${shown.length} biển` : near.length ? `Không có, xem ${near.length} biển gần giống` : "Không có, gửi yêu cầu tìm";
   renderGroups(match);
   renderTags();
   renderList();
   renderBulk();
   saveURL();
   if (!$("filters").hidden && !floating) pinFinder(); // danh sách vừa đổi: quay về đầu kết quả, thanh tìm kiếm vẫn ở trên cùng
-  showNotice(shown.length ? "" : `<p>Kho chưa có biển khớp với lựa chọn của bạn. Để lại yêu cầu, chúng tôi tìm giúp.</p>
+  showNotice(shown.length ? "" : `<p>Kho chưa có biển khớp với lựa chọn của bạn. ${near.length ? "Bạn xem các biển gần giống bên dưới, hoặc để" : "Để"} lại yêu cầu, chúng tôi tìm giúp.</p>
     <button class="btn btn--gold" type="button" data-request>Gửi yêu cầu tìm biển</button>
-    <button class="btn btn--line" type="button" data-reset>Xoá lọc</button>`);
+    <button class="btn btn--line" type="button" data-reset>Xoá lọc</button>${near.length ? `
+    <h3>Biển gần giống</h3><div class="list">${near.map(cardHTML).join("")}</div>` : ""}`);
 }
 
 function toggle(key) {
@@ -1360,11 +1382,20 @@ function leadMessage(d) {
   ].filter(Boolean).join("\n");
 }
 
-function leadDone(title, msg) {
+// Quá hạn thì huỷ để khách không phải chờ; máy cũ không có AbortController thì bỏ qua
+function timeLimit(ms) {
+  if (!window.AbortController) return undefined;
+  const c = new AbortController();
+  setTimeout(() => c.abort(), ms);
+  return c.signal;
+}
+
+// sms: thêm nút gửi bằng tin nhắn điện thoại, nội dung điền sẵn nên khách không phải dán
+function leadDone(title, msg, sms) {
   const box = $("leadDone");
   box.innerHTML = `<b>${title}</b>`;
   if (msg) {
-    box.innerHTML += `<pre>${esc(msg)}</pre><a class="btn btn--zalo">Mở Zalo để gửi</a>`;
+    box.innerHTML += `<pre>${esc(msg)}</pre><a class="btn btn--zalo">Mở Zalo để gửi</a>${sms && matchMedia("(pointer:coarse)").matches ? `<a class="btn btn--line" href="sms:0396298999?&body=${encodeURIComponent(msg)}">Gửi bằng SMS, không cần dán</a>` : ""}`;
     setZalo(box.querySelector("a"), msg);
   }
   box.hidden = false;
@@ -1390,23 +1421,29 @@ async function submitLead(e) {
   }
 
   const msg = leadMessage(d);
-  if (!LEAD_ENDPOINT) {
+  if (!LEAD_ENDPOINT && !LEAD_KEY) {
     copy(msg);
     window.open(zaloLink(msg), "_blank", "noopener");
-    leadDone("Còn một bước: dán tin nhắn này vào Zalo và bấm gửi.", msg);
+    leadDone("Còn một bước: dán tin nhắn này vào Zalo và bấm gửi.", msg, true);
     return;
   }
 
   const btn = $("leadSubmit");
   btn.disabled = true;
   try {
-    const res = await fetch(LEAD_ENDPOINT, { method: "POST", body: JSON.stringify(d) });
-    if (!(await res.json()).ok) throw new Error("Apps Script báo lỗi");
+    const res = LEAD_KEY
+      ? await fetch("https://api.web3forms.com/submit", {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, signal: timeLimit(15000),
+        body: JSON.stringify({ access_key: LEAD_KEY, subject: `Khách hỏi biển: ${d.plate || d.name}`, from_name: "biensodeptienphong.com", "Họ tên": d.name, "Điện thoại": d.phone, "Biển quan tâm": d.plate || "-", "Ngân sách": d.budget || "-", "Ghi chú": d.note || "-", "Trang": location.href }),
+      })
+      : await fetch(LEAD_ENDPOINT, { method: "POST", body: JSON.stringify(d) });
+    const sent = await res.json();
+    if (!(LEAD_KEY ? res.ok && sent.success : sent.ok)) throw new Error("Nơi nhận biểu mẫu báo lỗi");
     $("leadForm").reset();
     leadDone("Đã nhận thông tin. Tiên Phong sẽ liên hệ với bạn.");
   } catch (err) {
     console.error(err);
-    leadDone("Chưa gửi được. Bạn gửi tin nhắn này qua Zalo giúp chúng tôi nhé.", msg);
+    leadDone("Chưa gửi được. Bạn gửi tin nhắn này qua Zalo giúp chúng tôi nhé.", msg, true);
   } finally {
     btn.disabled = false;
   }
@@ -1433,7 +1470,7 @@ const bidMessage = (p, plan) => `Mình muốn nhờ Tiên Phong đấu giá hộ
 
 // Mục ở trang chủ chỉ hiện khi có phiên còn hạn
 if ($("soon")) auctionPlans().then((plans) => {
-  if (!plans.length) return;
+  if (!plans.length) { $("heroBid").textContent = "Đặt số trước, có phiên mới chúng tôi báo bạn"; return; }
   // Ưu tiên các ngày đã có lịch; chưa có thì giới thiệu danh sách cả phiên mới công bố
   const sum = (list) => list.reduce((n, x) => n + x.so, 0).toLocaleString("vi-VN"), dated = plans.filter((x) => x.ngay), rest = plans.filter((x) => !x.ngay), use = dated.length ? dated : rest;
   const days = dated.length ? `đấu ngày ${[...new Set(dated.map((x) => dayText(x.ngay)))].join(", ")}` : `của phiên đấu giá thứ ${rest[0].phien}`;
@@ -1517,6 +1554,8 @@ async function load() {
     renderAll();
     renderPlatePage();
     renderLost();
+    // Trang sắp đấu giá lúc chưa có phiên mới: giới thiệu biển có sẵn
+    if ($("dgStock")) { $("dgStockList").innerHTML = suggest(DATA).slice(0, 8).map(cardHTML).join(""); $("dgStock").hidden = false; }
     renderShow();
     renderMotoTile();
     renderPicks();
@@ -1553,8 +1592,9 @@ document.querySelectorAll("[data-zalo]").forEach((a) => {
   a.target = "_blank";
   a.rel = "noopener";
 });
-$("leadHint").textContent = LEAD_ENDPOINT
-  ? "Thông tin chỉ dùng để liên hệ tư vấn cho bạn."
+$("leadHint").textContent = LEAD_KEY
+  ? "Thông tin được gửi tới email của Tiên Phong qua dịch vụ Web3Forms, chỉ dùng để tư vấn cho bạn."
+  : LEAD_ENDPOINT ? "Thông tin chỉ dùng để liên hệ tư vấn cho bạn."
   : "Bấm gửi sẽ mở Zalo với nội dung đã soạn sẵn.";
 
 document.addEventListener("click", (e) => {

@@ -304,6 +304,16 @@ select{appearance:none;padding-right:34px;text-overflow:ellipsis;background:var(
 .notice{margin-top:18px;padding:32px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-align:center}
 .notice p{margin-bottom:16px}
 .notice .btn{margin:4px}
+.notice h2{margin-bottom:10px;font-size:22px}
+.notice h3{margin:26px 0 0;font-size:18px}
+.notice .list{text-align:left}
+@media (max-width:600px){
+  .notice{margin-top:12px;padding:18px 12px}
+  .notice p{margin-bottom:10px;font-size:15px;line-height:1.5}
+  .notice .btn{margin:3px 1px;padding-inline:14px}
+  .notice h3{margin-top:14px}
+}
+.lead__done .btn{margin:6px 8px 0 0}
 .more{display:flex;margin:26px auto 0}
 .recent{margin-top:clamp(28px,3vw,40px)}
 .recent h3{font-size:19px}
@@ -552,6 +562,10 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
 .modal dd{font-weight:500}
 .modal__row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .modal__row .btn{padding-inline:8px}
+.modal__ask{display:grid;grid-template-columns:1fr auto;gap:10px}
+.btn--call{gap:8px;padding-inline:20px}
+.btn--call svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.own__note a{color:var(--gold-hi);white-space:nowrap}
 
 .toast{position:fixed;inset:auto auto calc(96px + env(safe-area-inset-bottom,0px)) 50%;margin:0;border:0;display:block;pointer-events:none;z-index:40;max-width:calc(100% - 32px);width:max-content;padding:12px 18px;border-radius:10px;background:var(--ink);color:#1a1613;font-size:15px;transform:translateX(-50%);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .toast.on{opacity:1;visibility:visible}
