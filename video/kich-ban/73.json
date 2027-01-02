@@ -1,0 +1,112 @@
+{
+ "tap": 73,
+ "hook": ["Nhìn một lần", "*1111*", "là ấn tượng,", "bác thích không?"],
+ "nhan": "Số nổi bật · Ô tô",
+ "canh": [
+  {
+   "loai": "hook",
+   "cau": [
+    ["Biển số nhìn một lần là ấn tượng, các bác thích kiểu nào?", "Biển số nhìn một lần là ấn tượng, các bác thích kiểu nào?"]
+   ]
+  },
+  {
+   "loai": "van-de",
+   "tieuDe": ["Mỗi biển", "một điểm nhấn"],
+   "cau": [
+    ["Em là Tiên Phong đây ạ.", "Em là Tiên Phong đây ạ."],
+    ["Có số lặp, số tiến, có cả ba số, bốn số liền nhau.", "Có số lặp, số tiến, có cả ba số, bốn số liền nhau."],
+    ["Tập này có năm biển, các bác chọn biển nào?", "Tập này có 5 biển, các bác chọn biển nào?"]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-811.11",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "Bốn số 1 liền nhau",
+   "cau": [
+    ["Biển thứ nhất: tám một một, một một.", "Biển 1: 811.11"],
+    ["Bốn số một liền nhau, đếm không nhầm được.", "Bốn số 1 liền nhau, đếm không nhầm được."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30B-555.25",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Chỉ có hai con số",
+   "cau": [
+    ["Biển thứ hai: năm năm năm, hai năm.", "Biển 2: 555.25"],
+    ["Cả dãy chỉ dùng đúng hai con số, năm và hai.", "Cả dãy chỉ dùng đúng hai con số, 5 và 2."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "99B-818.18",
+   "nhom": [
+    0,
+    5
+   ],
+   "ghi": "Đọc xuôi ngược như nhau",
+   "cau": [
+    ["Biển thứ ba: tám một tám, một tám.", "Biển 3: 818.18"],
+    ["Cả năm số đọc xuôi hay đọc ngược đều như nhau.", "Cả năm số đọc xuôi hay đọc ngược đều như nhau."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-283.33",
+   "nhom": [
+    0,
+    2
+   ],
+   "ghi": "28: mãi phát",
+   "cau": [
+    ["Biển thứ tư: hai tám ba, ba ba.", "Biển 4: 283.33"],
+    ["Hai số đầu là hai tám, dân gian đọc gần với mãi phát.", "Hai số đầu là 28, dân gian đọc gần với mãi phát."]
+   ]
+  },
+  {
+   "loai": "bien",
+   "bien": "30C-023.45",
+   "nhom": [
+    1,
+    5
+   ],
+   "ghi": "2345 tăng dần",
+   "cau": [
+    ["Biển thứ năm: không hai ba, bốn năm.", "Biển 5: 023.45"],
+    ["Có hai ba bốn năm tăng dần, nghe là nhớ.", "Có 2345 tăng dần, nghe là nhớ."]
+   ]
+  },
+  {
+   "loai": "tong-hop",
+   "cau": [
+    ["Các bác xem lại một lượt rồi chọn nhé.", "Các bác xem lại một lượt rồi chọn nhé."]
+   ]
+  },
+  {
+   "loai": "loi-the",
+   "y": ["Kho chính chủ, hơn 300 biển", "Giá tại kho", "Dịch vụ trọn gói"],
+   "cau": [
+    ["Không thấy số mình thích thì cứ hỏi em,", "Không thấy số mình thích thì cứ hỏi em,"],
+    ["kho còn hơn ba trăm biển,", "kho còn hơn 300 biển,"],
+    ["giá tại kho, dịch vụ trọn gói.", "giá tại kho, dịch vụ trọn gói."],
+    ["Với biển trúng đấu giá,", "Với biển trúng đấu giá,"],
+    ["các bác nhận chuyển nhượng kèm theo xe đã gắn biển.", "các bác nhận chuyển nhượng kèm theo xe đã gắn biển."]
+   ]
+  },
+  {
+   "loai": "keu-goi",
+   "cau": [
+    ["Các bác thích biển nào,", "Các bác thích biển nào,"],
+    ["cứ bình luận từ một đến năm.", "cứ bình luận từ 1 đến 5."],
+    ["Em là Tiên Phong, các bác cứ nhắn cho em nhé.", "Em là Tiên Phong, các bác cứ nhắn cho em nhé."]
+   ]
+  }
+ ]
+}

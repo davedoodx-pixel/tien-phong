@@ -2,10 +2,8 @@
 // tập đã có giữ nguyên số thứ tự và danh sách; biển mới trong kho được xếp vào tập mới ở cuối.
 // Không ghi giá vào tap.json (repo công khai).
 import fs from 'node:fs'; import {k, docKho} from './kho.mjs';
-// Biển đã có trong 8 video "Kho biển" cũ
-const DA = '30B-555.25 99B-811.11 99B-818.18 99B-345.79 30C-023.45 30C-283.33 30B-839.68 30C-839.68 98A-922.79 99A-922.79 99B-519.95 30C-519.95 99B-135.68 99B-328.68 99B-819.88 99B-619.89 30C-919.95 99AC-198.88 99AB-255.55 99AA-855.55 98A-926.79 99B-319.79 30D-683.79'.split(' ');
 const cu = fs.existsSync('tap.json') ? JSON.parse(fs.readFileSync('tap.json', 'utf8')) : [];
-const daCo = new Set([...DA, ...cu.flatMap((t) => t.bien)]);
+const daCo = new Set(cu.flatMap((t) => t.bien));
 const kho = docKho(); let con = kho.filter((p) => !daCo.has(p.plate)); const tap = [];
 const xe = (p) => p.vehicle === 'Xe máy' ? 'xe máy' : 'ô tô'; // biển vàng đầu H cũng gắn trên ô tô
 const cat = (ten, ds) => { const n = Math.max(1, Math.round(ds.length / 5)); let i = 0;

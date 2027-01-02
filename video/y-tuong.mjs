@@ -113,4 +113,19 @@ export const MO = {
     [['Cùng Hà Nội', '*88*', 'bốn biển,', 'bốn nét riêng'], 'Bốn biển Hà Nội, bốn nét riêng, các bác thích biển nào?', 'Không theo một khuôn nào, chọn theo con số mình thích.', ['Hà Nội,', 'bốn nét riêng']],
     [['Ở Sài Gòn', '*79*', 'chọn biển', 'kiểu gì?'], 'Các bác ở Sài Gòn tìm biển, đã ngó tập này chưa?', 'Có ba biển đầu năm mươi mốt và một biển Hà Nội.', ['TP HCM', 'và Hà Nội']],
   ],
+  'Đuôi 68, ô tô': [
+    [['Hai biển', '*68*', 'cùng dãy số,', 'bác thấy chưa?'], 'Hai biển cùng một dãy số, chỉ khác đầu, các bác thấy bao giờ chưa?', 'Mấy biển trong tập này đều có đuôi sáu tám.', null],
+  ],
+  'Đuôi 79, ô tô': [
+    [['Bắc Ninh', '*79*', 'hay Hà Nội,', 'bác chọn đâu?'], 'Cùng đuôi bảy chín, các bác chọn Bắc Ninh hay Hà Nội?', 'Có hai biển trùng hẳn dãy số, các bác nhìn kỹ nhé.', null],
+  ],
+  'Sinh năm 88, 89, 95, ô tô': [
+    [['Sinh năm', '*1995*', '88 hay 89,', 'có biển đây'], 'Bác nào sinh năm tám tám, tám chín, chín năm thì xem tập này.', 'Bốn số cuối là năm sinh, nhìn là nhớ ngay.', ['Bốn số cuối', 'là năm sinh']],
+  ],
+  'Số nổi bật, ô tô': [
+    [['Nhìn một lần', '*1111*', 'là ấn tượng,', 'bác thích không?'], 'Biển số nhìn một lần là ấn tượng, các bác thích kiểu nào?', 'Có số lặp, số tiến, có cả ba số, bốn số liền nhau.', ['Mỗi biển', 'một điểm nhấn']],
+  ],
+  'Ba số và bốn số giống nhau, xe máy': [
+    [['Xe máy', '*5555*', 'nhìn là nhớ,', 'bác chọn không?'], 'Xe máy mà có ba, bốn số giống nhau, các bác có chọn không?', 'Số giống nhau đứng liền thì không lẫn vào đâu được.', ['Ba số, bốn số', 'giống nhau']],
+  ],
 };

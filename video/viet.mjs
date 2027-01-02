@@ -17,7 +17,7 @@ function nhanXet(p, truoc, tap) {
   const loai = Object.keys(dem), duoi = tap.bien.every((b) => b.endsWith(d.slice(3))) ? 3 : 5; // đuôi chung thì nói về ba số trước
   if (p.vehicle === 'Biển vàng') them('vang', 200, 'Biển này là biển vàng, dành cho xe kinh doanh vận tải.', 'Biển vàng', [0, 0]);
   // Tập năm sinh: biển nào cũng nói về năm, mỗi biển một cách nói
-  if (/^Năm sinh/.test(tap.ten) && p.vehicle !== 'Biển vàng') { const y = d.slice(1), c = [`Bốn số cuối là {${y}}, trùng năm sinh của bác nào không?`, `Bác nào sinh năm {${y.slice(2)}} thì để ý biển này nhé.`, `Nhìn bốn số cuối là thấy ngay năm {${y}}.`, `Năm {${y}} nằm gọn ở bốn số cuối.`, `Sinh năm {${y.slice(2)}} thì đây, số của bác ở đây rồi.`][truoc.length % 5]; them('namsinh', 999, c, `Năm sinh ${y}`, [1, 5]); }
+  if (/^(Năm sinh|Sinh năm)/.test(tap.ten) && p.vehicle !== 'Biển vàng') { const y = d.slice(1), c = [`Bốn số cuối là {${y}}, trùng năm sinh của bác nào không?`, `Bác nào sinh năm {${y.slice(2)}} thì để ý biển này nhé.`, `Nhìn bốn số cuối là thấy ngay năm {${y}}.`, `Năm {${y}} nằm gọn ở bốn số cuối.`, `Sinh năm {${y.slice(2)}} thì đây, số của bác ở đây rồi.`][truoc.length % 5]; them('namsinh', 999, c, `Năm sinh ${y}`, [1, 5]); }
   const trung = truoc.findIndex((q) => q.digits === d); if (trung >= 0) them('trung', 300, `Cùng dãy số với biển thứ ${THU[trung]}, chỉ khác đầu biển.`, `Cùng số, khác đầu biển`, [0, 5], `Cùng dãy số với biển ${trung + 1}, chỉ khác đầu biển.`);
   if ((m = d.match(/(\d)\1{3}/))) them('tuquy' + m[1], 95, `Bốn số {${m[1]}} liền nhau, đếm không nhầm được.`, `Bốn số ${m[1]} liền nhau`, [m.index, m.index + 4]);
   if (/(19[5-9]\d|20[0-2]\d)$/.test(d)) them('nam' + d.slice(1), 90, `Bốn số cuối là {${d.slice(1)}}, trùng năm sinh của bác nào không?`, `Năm sinh ${d.slice(1)}`, [1, 5]);
@@ -74,7 +74,7 @@ for (const t of tap) {
   });
   // Phần hiện trên hình: đổi các số quen thuộc trong câu viết tay sang chữ số
   const so2 = (s) => hoa(s.replace(/^Tám chín/, 'tám chín').replace(/^Chín chín/, 'chín chín').replace(/chín ích/g, '9X').replace(/ba mươi mốt/g, '31').replace(/năm mươi mốt/g, '51').replace(/ba mươi(?= [CDN])/g, '30').replace(/ba mươi(?= Hà Nội)/g, '30')
-    .replace(/ba mươi ([CDN])/g, '30$1').replace(/30 ([CDN])/g, '30$1').replace(/(sáu tám|bảy chín|tám chín|chín tám|chín chín|ba chín|chín hai|chín bảy|sáu chín|tám sáu)/g, (m) => m.split(' ').map((x) => SO.indexOf(x)).join('')));
+    .replace(/ba mươi ([CDN])/g, '30$1').replace(/30 ([CDN])/g, '30$1').replace(/(tám tám|chín năm|sáu tám|bảy chín|tám chín|chín tám|chín chín|ba chín|chín hai|chín bảy|sáu chín|tám sáu)/g, (m) => m.split(' ').map((x) => SO.indexOf(x)).join('')));
   const canh = [
     {loai: 'hook', cau: [[cauHook, so2(cauHook)]]},
     {loai: 'van-de', ...(tieuDe && {tieuDe}), cau: [['Em là Tiên Phong đây ạ.', 'Em là Tiên Phong đây ạ.'], [dan, so2(dan)], [`Tập này có ${SO[n]} biển, các bác chọn biển nào?`, `Tập này có ${n} biển, các bác chọn biển nào?`]]},
