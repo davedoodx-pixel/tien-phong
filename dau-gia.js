@@ -63,7 +63,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("gcAgain").hidden = !rows?.[0]?.again;
     $("gcAgain").textContent = "Biển này từng có người trúng nhưng bỏ cọc, nên được đưa ra đấu lại.";
     if (!n) return;
-    const lost = (r) => `<small class="old__lost">Bỏ cọc ${oldDay(r.day)}: <s>${money(r.price)}</s></small>`;
+    const lost = (r) => `<small class="old__lost">Bỏ cọc ${oldDay(r.day)}: ${money(r.price)}</small>`;
     $("gcList").innerHTML = rows.slice(0, most).map((r) => `<tr><td>${plateHTML(r)}<small>${esc(r.region)}</small></td><td>${r.again ? r.times.map(lost).join("") : `<b>${money(r.price)}</b><small>${r.times.length > 1 ? "Đấu lại" : "Đấu"} ${oldDay(r.day)}</small>${r.times.slice(1).map(lost).join("")}`}</td></tr>`).join("");
     $("gcTable").hidden = false;
   };
