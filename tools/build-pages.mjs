@@ -510,6 +510,7 @@ page({
           <label>Dạng số<select id="dgDang"></select></label>
         </form>
         <p class="bids__count" id="dgCount" role="status"></p>
+        <p class="bids__old" id="dgOld" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-4M11 20v-7M17 20V11M4 10.500 9.500 6l3.500 2.500L20 3.500M15.500 3.500H20V8"/></svg>Bấm để xem biển cùng số đã trúng bao nhiêu</p>
         <div class="list" id="dgList"></div>
         <button class="btn btn--line more" id="dgMore" type="button" hidden></button>
         <p class="post__note">Nguồn: <a id="dgSource" href="https://bocongan.gov.vn/" target="_blank" rel="noopener">thông báo đấu giá trên Cổng thông tin Bộ Công an</a>. Đây là biển đưa ra đấu giá công khai, không phải biển trong kho của Tiên Phong. Chúng tôi kiểm tra lại với đơn vị tổ chức trước khi đăng ký cho bạn.</p>
@@ -528,6 +529,18 @@ page({
       </form>
       <p class="lead__error" id="bidError" role="alert" hidden>Bạn nhập con số hoặc đuôi số muốn tìm.</p>
     </div>
+    <dialog class="modal modal--box old" id="giaCu" aria-labelledby="gcTitle">
+      <button class="modal__x" id="gcX" type="button" aria-label="Đóng">×</button>
+      <div class="modal__body">
+        <h2 id="gcTitle"></h2>
+        <p id="gcNote"></p>
+        <table id="gcTable" hidden><thead><tr><th scope="col">Biển số</th><th scope="col">Giá trúng</th></tr></thead><tbody id="gcList"></tbody></table>
+        <p class="old__note">Chỉ để tham khảo. Giá thay đổi theo tỉnh, loại xe và số người cùng đấu. Biển phải đấu lại thường vì người trúng trước đó chưa nộp đủ tiền.</p>
+        <a class="btn btn--zalo" id="gcZalo" target="_blank" rel="noopener">Nhờ đấu giá hộ biển này</a>
+        <a class="old__vpa" id="gcVpa" href="https://dgbs.vpa.com.vn/ket-qua-dau-gia" target="_blank" rel="noopener">Sao chép số biển và tra kết quả mới trên VPA</a>
+        <p class="old__note">Kết quả chủ yếu từ tháng 10/2023 đến tháng 7/2025, tổng hợp từ nguồn công khai: <a href="https://xaydungchinhsach.chinhphu.vn/danh-sach-hon-5000-bien-so-xe-o-to-se-duoc-dau-gia-vao-ngay-16-12-2023-119231213173846211.htm" target="_blank" rel="noopener">Cổng thông tin Chính phủ</a>, các trang đăng lại kết quả từng ngày, <a href="https://suckhoedoisong.vn/he-lo-nhung-bien-so-o-to-xe-may-duoc-dau-gia-hang-ty-dong-nam-2026-169261109165618551.htm" target="_blank" rel="noopener">báo Sức khỏe và Đời sống</a>, <a href="https://dantri.com.vn/thoi-su/bien-so-o-to-88a-88888-trung-dau-gia-hon-83-ty-dong-20261230181841226.htm" target="_blank" rel="noopener">báo Dân trí</a>. Một số kết quả có thể thiếu hoặc đã thay đổi.</p>
+      </div>
+    </dialog>
     <div class="wrap prose__in">
       <article><h2>Nhờ đấu giá hộ thế nào?</h2><p>Bấm “Nhờ đấu giá hộ” ở biển bạn thích để gửi số biển qua Zalo. Hai bên chốt giá cao nhất và phí dịch vụ trước khi đăng ký. Biển trúng đứng tên bạn. <a href="${BID.slug}">Xem sáu bước và chi phí</a></p></article>
       <article><h2>Lịch đấu được công bố thế nào?</h2><p>Bộ Công an công bố danh sách cả phiên trước khoảng một tháng, sau đó đăng lịch từng ngày trước 3 đến 7 ngày. Biển chưa xếp ngày vẫn có thể gửi trước, chúng tôi theo dõi lịch và báo bạn.</p></article>

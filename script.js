@@ -1580,7 +1580,7 @@ window.addEventListener("hashchange", openFromHash);
 // Đang mở bảng lọc, chi tiết biển, menu… thì nút quay lại chỉ đóng bảng đó, không rời trang.
 // Lần đầu mở một bảng, lịch sử được thêm một mục (lop) ngay sau mục đang đứng (goc). Quay về goc: còn bảng thì đóng,
 // bảng đã đóng bằng nút X từ trước thì lùi tiếp để khách không phải bấm hai lần.
-const layerIds = ["menu", "callBox", "modal", "savedBox", "shareBox"].filter((id) => $(id));
+const layerIds = ["menu", "callBox", "modal", "savedBox", "shareBox", "giaCu"].filter((id) => $(id));
 const cleanURL = () => location.pathname + location.search + (location.hash.startsWith("#plate=") ? "" : location.hash);
 let layers = [], layerURL = "";
 function syncLayers() {
