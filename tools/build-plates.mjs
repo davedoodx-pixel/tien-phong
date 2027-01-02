@@ -45,6 +45,7 @@ const tailOf = (p) => pageOf(`tail:${p.digits.slice(-2)}`);
 const kindOf = (p) => K.KINDS["nam-sinh"].test(p.digits) ? { slug: `bien-so-nam-sinh?nam=${p.digits.slice(-4)}`, name: `Biển năm ${p.digits.slice(-4)}` }
   : PAGES.find((x) => x.scope.startsWith("kind:") && K.KINDS[x.scope.slice(5)].test(p.digits));
 const link = (p) => `bien/${K.plateSlug(p.plate)}`;
+const GOI_LAI = readFileSync(at("index.html"), "utf8").match(/<!-- goi-lai:.*?-->\s*([\s\S]*?)\s*<!-- \/goi-lai -->/)[1].replace(/\n {4}/g, "\n        "); // form gọi lại, dùng chung với khung chi tiết
 const lower = (s) => s.replace(/^(?!Thần|Ông)./, (c) => c.toLowerCase());
 const card = (p) => `<a class="item item--link" href="${link(p)}" data-plate="${p.plate}"><span class="item__view">${K.plateHTML(p)}</span><span class="item__body"><span><b class="item__price">${K.priceText(p)}</b><small class="item__meta">${p.beauty}</small></span></span></a>`;
 
@@ -70,8 +71,8 @@ for (const p of stock) {
         <div class="own__btns">
           <a class="btn btn--zalo" id="pZalo" data-zalo>Hỏi biển này qua Zalo</a>
           <a class="btn btn--gold btn--call" href="tel:0396298999" aria-label="Gọi 0396.298.999"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg>Gọi</a>
-          <button class="btn btn--line" id="pLead" type="button">Để lại thông tin</button>
         </div>
+        ${GOI_LAI}
         <div class="own__more" id="pBuy">
           <button type="button" class="heart" data-save="${p.plate}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg>Lưu biển</button>
           <button type="button" id="pShare">Tạo ảnh chia sẻ</button>

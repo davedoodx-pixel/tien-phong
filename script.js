@@ -759,7 +759,7 @@ function renderPlatePage() {
 if (ownPlate) {
   const p = parsePlateInput(ownPlate);
   setZalo($("pZalo"), plateMessage(p));
-  $("pLead").addEventListener("click", () => goLead(ownPlate));
+  resetCall($("bien"), ownPlate);
   $("pShare").addEventListener("click", () => openShare(p));
   $("pCopy").addEventListener("click", async () => toast((await copy(plateLink(ownPlate))) ? "Đã sao chép link biển số." : "Không sao chép được, bạn hãy chép link trên thanh địa chỉ."));
 }
@@ -1442,7 +1442,7 @@ function openPlate(plate) {
   const near = similarTo(p, DATA);
   $("mSimilar").hidden = !near.length;
   $("mSimilarList").innerHTML = near.map((x) => `<button type="button" data-view="${esc(x.plate)}" aria-label="Xem biển ${esc(x.plate)}, ${esc(priceText(x))}">${plateHTML(x)}<b>${esc(priceText(x))}</b></button>`).join("");
-  $("mLead").onclick = () => goLead(p.plate);
+  resetCall($("modal"), p.plate);
   $("mCopy").onclick = async () => toast((await copy(plateLink(p.plate))) ? "Đã sao chép link biển số." : "Không sao chép được, bạn hãy chép link trên thanh địa chỉ.");
   history.replaceState(history.state, "", `${location.pathname}${location.search}#plate=${encodeURIComponent(p.plate)}`);
   if (!$("modal").open) $("modal").showModal();
@@ -1489,8 +1489,7 @@ function timeLimit(ms) {
 }
 
 // sms: thêm nút gửi bằng tin nhắn điện thoại, nội dung điền sẵn nên khách không phải dán
-function leadDone(title, msg, sms) {
-  const box = $("leadDone");
+function leadDone(title, msg, sms, box = $("leadDone")) {
   box.innerHTML = `<b>${title}</b>`;
   if (msg) {
     box.innerHTML += `<pre>${esc(msg)}</pre><a class="btn btn--zalo">Mở Zalo để gửi</a>${sms && matchMedia("(pointer:coarse)").matches ? `<a class="btn btn--line" href="sms:0396298999?&body=${encodeURIComponent(msg)}">Gửi bằng SMS, không cần dán</a>` : ""}`;
@@ -1500,6 +1499,74 @@ function leadDone(title, msg, sms) {
   box.scrollIntoView({ block: "nearest" });
 }
 
+const goodPhone = (s) => /^(0|\+?84)\d{9}$/.test(s.replace(/[\s.\-()]/g, ""));
+
+// Gửi thông tin khách về email; báo lỗi thì nơi gọi tự chuyển sang Zalo, SMS
+async function sendLead(subject, fields, raw) {
+  const res = LEAD_KEY
+    ? await fetch("https://api.web3forms.com/submit", {
+      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, signal: timeLimit(15000),
+      body: JSON.stringify({ access_key: LEAD_KEY, subject, from_name: "biensodeptienphong.com", ...fields, "Trang": location.href }),
+    })
+    : await fetch(LEAD_ENDPOINT, { method: "POST", body: JSON.stringify(raw) });
+  const sent = await res.json();
+  if (!(LEAD_KEY ? res.ok && sent.success : sent.ok)) throw new Error("Nơi nhận biểu mẫu báo lỗi");
+}
+
+/* ====== ĐỂ LẠI SỐ, CHÚNG TÔI GỌI LẠI ====== form rút gọn ở trang từng biển và khung chi tiết */
+// Các khung giờ trong giờ làm việc (8:00 – 18:00) còn lại của hôm nay và của ngày mai, theo giờ Việt Nam
+function callTimes(now = Date.now()) {
+  const vn = new Date(now + 7 * 36e5), hour = vn.getUTCHours() + vn.getUTCMinutes() / 60;
+  const date = (add) => { const d = new Date(+vn + add * 864e5); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
+  const slots = [8, 10, 12, 14, 16].map((h) => [h, `${h}:00 – ${h + 2}:00`]);
+  const soon = hour < 8 ? "Từ 8:00 hôm nay" : hour >= 17.75 ? "Từ 8:00 ngày mai" : "Gọi sớm nhất có thể";
+  return [["", [soon]], [`Hôm nay ${date(0)}`, slots.filter(([h]) => h + 1.5 > hour).map((s) => s[1])], [`Ngày mai ${date(1)}`, slots.map((s) => s[1])]].filter((g) => g[1].length);
+}
+
+function resetCall(root, plate) {
+  const form = root.querySelector(".callme");
+  form.dataset.plate = plate;
+  form.hidden = false;
+  form.querySelector(".lead__error").hidden = true;
+  form.phone.removeAttribute("aria-invalid");
+  root.querySelector(".callme__done").hidden = true;
+  form.time.innerHTML = callTimes().map(([day, list]) => {
+    const opts = list.map((s) => `<option value="${day ? `${day}, ` : ""}${s}">${s}</option>`).join("");
+    return day ? `<optgroup label="${day}">${opts}</optgroup>` : opts;
+  }).join("");
+}
+
+async function submitCall(e) {
+  e.preventDefault();
+  const form = e.target, err = form.querySelector(".lead__error"), done = form.parentElement.querySelector(".callme__done"), btn = form.querySelector("button");
+  if (form.website.value || btn.disabled) return;
+  const phone = form.phone.value.trim(), time = form.time.value, plate = form.dataset.plate, p = DATA.find((x) => x.plate === plate);
+  const bad = !goodPhone(phone);
+  form.phone.setAttribute("aria-invalid", bad);
+  err.hidden = !bad;
+  if (bad) {
+    err.textContent = phone ? "Số điện thoại chưa đúng. Ví dụ: 0912 345 678." : "Bạn nhập số điện thoại để chúng tôi gọi lại.";
+    form.phone.focus();
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "Đang gửi…";
+  let title = `Đã nhận số ${esc(phone)}. Tiên Phong sẽ gọi lại cho bạn về biển ${esc(plate)}.`, msg = "";
+  try {
+    await sendLead(`Gọi lại cho khách: ${phone}, biển ${plate}`, { "Điện thoại": phone, "Giờ muốn được gọi": time, "Biển quan tâm": plate, "Giá trên website": p ? priceText(p) : "Biển không còn trong kho" }, { name: "Khách nhờ gọi lại", phone, plate, budget: "", note: time });
+  } catch (error) {
+    console.error("Không gửi được số điện thoại:", error);
+    msg = `Chào Tiên Phong, nhờ gọi lại cho mình về biển ${plate}.\nĐiện thoại: ${phone}\nGiờ muốn được gọi: ${time}`;
+    title = "Chưa gửi được. Bạn gửi tin nhắn này qua Zalo giúp chúng tôi nhé.";
+  }
+  btn.disabled = false;
+  btn.textContent = "Gọi lại cho tôi";
+  if (form.dataset.plate !== plate) { toast(msg ? `Chưa gửi được số điện thoại cho biển ${plate}.` : `Đã nhận số của bạn cho biển ${plate}.`); return; } // khách đã chuyển sang biển khác
+  form.hidden = !msg;
+  if (msg) copy(msg);
+  leadDone(title, msg, true, done);
+}
+
 async function submitLead(e) {
   e.preventDefault();
   if ($("leadTrap").value) return;
@@ -1507,7 +1574,7 @@ async function submitLead(e) {
   for (const k of ["Name", "Phone", "Plate", "Budget", "Note"]) d[k.toLowerCase()] = $(`lead${k}`).value.trim();
 
   const badName = !d.name;
-  const badPhone = !/^(0|\+?84)\d{9}$/.test(d.phone.replace(/[\s.\-()]/g, ""));
+  const badPhone = !goodPhone(d.phone);
   $("leadName").setAttribute("aria-invalid", badName);
   $("leadPhone").setAttribute("aria-invalid", badPhone);
   $("leadError").hidden = !(badName || badPhone);
@@ -1529,14 +1596,7 @@ async function submitLead(e) {
   const btn = $("leadSubmit");
   btn.disabled = true;
   try {
-    const res = LEAD_KEY
-      ? await fetch("https://api.web3forms.com/submit", {
-        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, signal: timeLimit(15000),
-        body: JSON.stringify({ access_key: LEAD_KEY, subject: `Khách hỏi biển: ${d.plate || d.name}`, from_name: "biensodeptienphong.com", "Họ tên": d.name, "Điện thoại": d.phone, "Biển quan tâm": d.plate || "-", "Ngân sách": d.budget || "-", "Ghi chú": d.note || "-", "Trang": location.href }),
-      })
-      : await fetch(LEAD_ENDPOINT, { method: "POST", body: JSON.stringify(d) });
-    const sent = await res.json();
-    if (!(LEAD_KEY ? res.ok && sent.success : sent.ok)) throw new Error("Nơi nhận biểu mẫu báo lỗi");
+    await sendLead(`Khách hỏi biển: ${d.plate || d.name}`, { "Họ tên": d.name, "Điện thoại": d.phone, "Biển quan tâm": d.plate || "-", "Ngân sách": d.budget || "-", "Ghi chú": d.note || "-" }, d);
     $("leadForm").reset();
     leadDone("Đã nhận thông tin. Tiên Phong sẽ liên hệ với bạn.");
   } catch (err) {
@@ -1802,7 +1862,7 @@ $("callLead").addEventListener("click", () => goLead());
 
 $("mPrev").addEventListener("click", () => step(-1));
 $("mNext").addEventListener("click", () => step(1));
-$("modal").addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+$("modal").addEventListener("keydown", (e) => { if (e.target.closest("input, select")) return; if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
 // Vuốt ngang trên hình để chuyển biển
 let touchX = null;
 const pic = document.querySelector(".modal__plate");
@@ -1835,6 +1895,7 @@ $("shareSend").addEventListener("click", sendShare);
 ["menu", "callBox", "modal", "savedBox", "shareBox"].forEach((id) => $(id) && closeOnBackdrop($(id)));
 
 $("leadForm").addEventListener("submit", submitLead);
+document.querySelectorAll(".callme").forEach((f) => f.addEventListener("submit", submitCall));
 
 $("modalX").addEventListener("click", () => $("modal").close());
 $("modal").addEventListener("close", () => {
