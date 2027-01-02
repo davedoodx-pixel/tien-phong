@@ -48,7 +48,7 @@
     }
   })(document);
   </script>
-  <link rel="stylesheet" href="style.css?v=20270114a" />
+  <link rel="stylesheet" href="style.css?v=20270115a" />
 
   <script type="application/ld+json">
   {
@@ -142,7 +142,7 @@
     <div class="wrap decoded__in">
       <div>
         <h2>Ý nghĩa biển 99A-922.79</h2>
-        <figure class="poem"><figcaption>Thơ theo biển</figcaption><p><span>Hai hai như đũa có đôi,</span><span>Đi đâu cũng có bạn ngồi hát ca.</span><span>Đi cùng năm tháng đường xa,</span><span>Gửi trong con số món quà bình yên.</span></p><div><a href="dich-bien-so?bien=99A-922.79">Xem bài thơ khác</a></div></figure>
+        <figure class="poem"><figcaption>Thơ theo biển</figcaption><p id="pPoem"><span>Hai hai như đũa có đôi,</span><span>Đi đâu cũng có bạn ngồi hát ca.</span><span>Đi cùng năm tháng đường xa,</span><span>Gửi trong con số món quà bình yên.</span></p><div><button type="button" id="pPoemNext">Bài khác</button><button type="button" id="pPoemCopy">Sao chép</button></div></figure>
         <ul class="mean"><li><b>22</b><span><strong>Song hỷ</strong>Có đôi có cặp, gợi niềm vui nhân đôi</span></li><li><b>79</b><span><strong>Thần Tài lớn</strong>Dân gian gọi 79 là Thần Tài lớn, gợi tài lộc</span></li></ul>
         <p class="decoded__note">Ý nghĩa theo cách đọc dân gian, để tham khảo.</p>
       </div>
@@ -291,7 +291,12 @@
     <section class="mean-box" aria-labelledby="mMeanTitle">
       <h3 id="mMeanTitle">Ý nghĩa con số</h3>
       <ul class="mean" id="mMean"></ul>
-      <a href="dich-bien-so" id="mDecode">Xem ý nghĩa từng số và thơ theo biển</a>
+      <button type="button" id="mDecode" aria-expanded="false" aria-controls="mFull">Xem ý nghĩa từng số và thơ theo biển</button>
+      <div id="mFull" hidden>
+        <figure class="poem" id="mPoemBox"><figcaption>Thơ theo biển</figcaption><p id="mPoem"></p><div><button type="button" id="mPoemNext">Bài khác</button><button type="button" id="mPoemCopy">Sao chép</button></div></figure>
+        <ol class="digits" id="mDigits" aria-label="Ý nghĩa từng số"></ol>
+        <p class="decoded__note">Ý nghĩa theo cách đọc dân gian, để tham khảo.</p>
+      </div>
     </section>
     <section class="similar" id="mSimilar" aria-labelledby="mSimilarTitle">
       <h3 id="mSimilarTitle">Biển tương tự</h3>
@@ -349,9 +354,9 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script fetchpriority="high" src="y-nghia.js?v=20270114a"></script>
-<script fetchpriority="high" src="kho.js?v=20270114a"></script>
-<script fetchpriority="high" src="tho.js?v=20270114a"></script>
-<script fetchpriority="high" src="script.js?v=20270114a"></script>
+<script fetchpriority="high" src="y-nghia.js?v=20270115a"></script>
+<script fetchpriority="high" src="kho.js?v=20270115a"></script>
+<script fetchpriority="high" src="tho.js?v=20270115a"></script>
+<script fetchpriority="high" src="script.js?v=20270115a"></script>
 </body>
 </html>

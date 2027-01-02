@@ -188,7 +188,13 @@ page({
   <section class="decoded" id="decodeOut" aria-live="polite" hidden>
     <div class="wrap decoded__in">
       <div>
+        <button class="back" id="dBack" type="button" hidden><span aria-hidden="true">‹</span> Quay lại trang vừa xem</button>
         <h2 id="dTitle"></h2>
+        <div class="dkho" id="dOwn" hidden>
+          <p><small>Đang có trong kho</small><b id="dPrice"></b></p>
+          <div class="dkho__ask"><a class="btn btn--zalo" id="dAsk">Hỏi biển này qua Zalo</a><a class="btn btn--gold btn--call" href="tel:0396298999" aria-label="Gọi 0396.298.999"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg>Gọi</a></div>
+          <div class="own__more"><button type="button" class="heart" id="dSave" data-save="" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg>Lưu biển</button><button type="button" id="dView" data-view="">Xem chi tiết biển</button></div>
+        </div>
         <figure class="poem">
           <figcaption>Thơ theo biển</figcaption>
           <p id="dPoem"></p>

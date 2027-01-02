@@ -47,7 +47,7 @@
     }
   })(document);
   </script>
-  <link rel="stylesheet" href="style.css?v=20270114a" />
+  <link rel="stylesheet" href="style.css?v=20270115a" />
 
   <script type="application/ld+json">
   {
@@ -122,7 +122,13 @@
   <section class="decoded" id="decodeOut" aria-live="polite" hidden>
     <div class="wrap decoded__in">
       <div>
+        <button class="back" id="dBack" type="button" hidden><span aria-hidden="true">‹</span> Quay lại trang vừa xem</button>
         <h2 id="dTitle"></h2>
+        <div class="dkho" id="dOwn" hidden>
+          <p><small>Đang có trong kho</small><b id="dPrice"></b></p>
+          <div class="dkho__ask"><a class="btn btn--zalo" id="dAsk">Hỏi biển này qua Zalo</a><a class="btn btn--gold btn--call" href="tel:0396298999" aria-label="Gọi 0396.298.999"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg>Gọi</a></div>
+          <div class="own__more"><button type="button" class="heart" id="dSave" data-save="" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg>Lưu biển</button><button type="button" id="dView" data-view="">Xem chi tiết biển</button></div>
+        </div>
         <figure class="poem">
           <figcaption>Thơ theo biển</figcaption>
           <p id="dPoem"></p>
@@ -300,7 +306,12 @@
     <section class="mean-box" aria-labelledby="mMeanTitle">
       <h3 id="mMeanTitle">Ý nghĩa con số</h3>
       <ul class="mean" id="mMean"></ul>
-      <a href="dich-bien-so" id="mDecode">Xem ý nghĩa từng số và thơ theo biển</a>
+      <button type="button" id="mDecode" aria-expanded="false" aria-controls="mFull">Xem ý nghĩa từng số và thơ theo biển</button>
+      <div id="mFull" hidden>
+        <figure class="poem" id="mPoemBox"><figcaption>Thơ theo biển</figcaption><p id="mPoem"></p><div><button type="button" id="mPoemNext">Bài khác</button><button type="button" id="mPoemCopy">Sao chép</button></div></figure>
+        <ol class="digits" id="mDigits" aria-label="Ý nghĩa từng số"></ol>
+        <p class="decoded__note">Ý nghĩa theo cách đọc dân gian, để tham khảo.</p>
+      </div>
     </section>
     <section class="similar" id="mSimilar" aria-labelledby="mSimilarTitle">
       <h3 id="mSimilarTitle">Biển tương tự</h3>
@@ -358,9 +369,9 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script fetchpriority="high" src="y-nghia.js?v=20270114a"></script>
-<script fetchpriority="high" src="kho.js?v=20270114a"></script>
-<script fetchpriority="high" src="tho.js?v=20270114a"></script>
-<script fetchpriority="high" src="script.js?v=20270114a"></script>
+<script fetchpriority="high" src="y-nghia.js?v=20270115a"></script>
+<script fetchpriority="high" src="kho.js?v=20270115a"></script>
+<script fetchpriority="high" src="tho.js?v=20270115a"></script>
+<script fetchpriority="high" src="script.js?v=20270115a"></script>
 </body>
 </html>

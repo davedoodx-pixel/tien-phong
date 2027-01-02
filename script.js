@@ -561,6 +561,10 @@ function parsePlateInput(raw) {
   };
 }
 
+const digitsHTML = (digits) => [...digits].map((d) => `<li><b>${d}</b><span><strong>${DIGITS[d][0]}</strong>${esc(DIGITS[d][1])}</span></li>`).join("");
+const poemHTML = (digits, at) => baiTho(digits, at).map((s) => `<span>${esc(s)}</span>`).join("");
+const copyPoem = async (plate, box) => toast((await copy([`Biển ${plate}`, ...[...box.children].map((s) => s.textContent)].join("\n"))) ? "Đã sao chép bài thơ." : "Không sao chép được, bạn chọn đoạn thơ rồi sao chép nhé.");
+
 let decoded = null;
 function decode(raw, scroll) {
   const p = parsePlateInput(raw);
@@ -579,7 +583,7 @@ function decode(raw, scroll) {
   $("dTitle").textContent = `Biển ${p.plate}: ${list.slice(0, 3).map((x) => x.ten.replace(/^(?!Thần|Ông)./, (c) => c.toLowerCase())).join(", ")}`;
   $("dList").innerHTML = meanHTML(list);
   renderPoem(0);
-  $("dDigits").innerHTML = [...p.digits].map((d) => `<li><b>${d}</b><span><strong>${DIGITS[d][0]}</strong>${esc(DIGITS[d][1])}</span></li>`).join("");
+  $("dDigits").innerHTML = digitsHTML(p.digits);
   $("dMeta").innerHTML = [["Dạng biển", p.tags.join(", ")], ["Số nút", `${nut} nút (tổng ${sum})`], hopMenh(p.digits).length && ["Hợp mệnh", hopMenh(p.digits).join(", ")], p.region && ["Mã tỉnh", `${p.head.slice(0, 2)}, ${p.region}`]]
     .filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
   setZalo($("dZalo"), `Mình muốn tìm biển tương tự ${p.plate}. Nhờ Tiên Phong tư vấn giúp ạ.`);
@@ -592,13 +596,20 @@ function decode(raw, scroll) {
 let poemAt = 0;
 function renderPoem(at) {
   poemAt = at;
-  $("dPoem").innerHTML = baiTho(decoded.digits, at).map((s) => `<span>${esc(s)}</span>`).join("");
+  $("dPoem").innerHTML = poemHTML(decoded.digits, at);
 }
 
 function renderDecodedStock() {
   if (!decoded || !DATA.length) return;
   const own = DATA.find((x) => x.plate === decoded.plate);
   const near = [own, ...similarTo(own || decoded, DATA, 1, own ? 5 : 6)].filter(Boolean);
+  $("dOwn").hidden = !own;
+  if (own) {
+    $("dPrice").textContent = priceText(own);
+    setZalo($("dAsk"), plateMessage(own));
+    $("dSave").dataset.save = $("dView").dataset.view = own.plate;
+    renderSaved();
+  }
   $("dStock").hidden = !near.length;
   $("dStock").querySelector("h2").textContent = own ? "Biển này đang có trong kho" : "Biển tương tự trong kho";
   $("dSimilar").innerHTML = near.map(cardHTML).join("");
@@ -609,10 +620,10 @@ if ($("decodeForm")) {
   document.querySelectorAll("[data-decode]").forEach((b) => b.addEventListener("click", () => decode(b.dataset.decode, true)));
   $("dCopy").addEventListener("click", async () => toast((await copy(location.href)) ? "Đã sao chép link kết quả." : "Không sao chép được, bạn hãy chép link trên thanh địa chỉ."));
   $("dPoemNext").addEventListener("click", () => renderPoem(poemAt + 1));
-  $("dPoemCopy").addEventListener("click", async () => {
-    const text = [`Biển ${decoded.plate}`, ...[...$("dPoem").children].map((s) => s.textContent)].join("\n");
-    toast((await copy(text)) ? "Đã sao chép bài thơ." : "Không sao chép được, bạn chọn đoạn thơ rồi sao chép nhé.");
-  });
+  $("dPoemCopy").addEventListener("click", () => copyPoem(decoded.plate, $("dPoem")));
+  // Khách đi từ trang khác của website sang thì có nút về đúng chỗ đang xem
+  $("dBack").hidden = !(history.length > 1 && document.referrer.startsWith(`${location.origin}/`) && document.referrer.split(/[?#]/)[0] !== location.href.split(/[?#]/)[0]);
+  $("dBack").addEventListener("click", () => history.back());
   renderStage(parsePlateInput("30K-686.79"));
   const first = new URLSearchParams(location.search).get("bien");
   if (first) { $("decodeQ").value = first; decode(first, true); }
@@ -760,6 +771,9 @@ if (ownPlate) {
   const p = parsePlateInput(ownPlate);
   setZalo($("pZalo"), plateMessage(p));
   resetCall($("bien"), ownPlate);
+  let poem = 0;
+  $("pPoemNext").addEventListener("click", () => { $("pPoem").innerHTML = poemHTML(p.digits, ++poem); });
+  $("pPoemCopy").addEventListener("click", () => copyPoem(ownPlate, $("pPoem")));
   $("pShare").addEventListener("click", () => openShare(p));
   $("pCopy").addEventListener("click", async () => toast((await copy(plateLink(ownPlate))) ? "Đã sao chép link biển số." : "Không sao chép được, bạn hãy chép link trên thanh địa chỉ."));
 }
@@ -1456,6 +1470,37 @@ function step(by) {
   if (stepAt >= 0 && p) openPlate(p.plate);
 }
 
+// Ý nghĩa từng số và thơ mở ngay trong khung, khách vẫn thấy giá, nút lưu, Zalo và Gọi
+let fullAt = 0;
+function loadTho() {
+  return loadTho.p ||= new Promise((ok, no) => {
+    if (typeof baiTho === "function") { ok(); return; }
+    const s = document.createElement("script");
+    s.src = document.querySelector('script[src*="script.js"]').src.replace("script.js", "tho.js");
+    s.onload = ok;
+    s.onerror = () => { loadTho.p = null; s.remove(); no(new Error("Không tải được tho.js")); };
+    document.head.append(s);
+  });
+}
+async function showFull(p, on) {
+  const list = meaningsOf(p.digits);
+  $("mFull").hidden = !on;
+  $("mDecode").setAttribute("aria-expanded", on);
+  $("mDecode").textContent = on ? "Thu gọn ý nghĩa" : "Xem ý nghĩa từng số và thơ theo biển";
+  $("mDecode").onclick = () => showFull(p, !on);
+  $("mMean").innerHTML = meanHTML(on ? list : list.slice(0, 3));
+  if (!on) return;
+  $("mDigits").innerHTML = digitsHTML(p.digits);
+  const draw = (at) => { fullAt = at; $("mPoem").innerHTML = poemHTML(p.digits, at); };
+  $("mPoemNext").onclick = () => draw(fullAt + 1);
+  $("mPoemCopy").onclick = () => copyPoem(p.plate, $("mPoem"));
+  $("mPoemBox").hidden = typeof baiTho !== "function";
+  try { await loadTho(); } catch (err) { console.error(err); return; } // mất mạng: vẫn xem được ý nghĩa từng số
+  if ($("mTitle").textContent !== `Biển số ${p.plate}`) return; // khách đã chuyển sang biển khác
+  $("mPoemBox").hidden = false;
+  draw(0);
+}
+
 function openPlate(plate) {
   const p = DATA.find((x) => x.plate === plate);
   if (!p) return false;
@@ -1476,8 +1521,7 @@ function openPlate(plate) {
   $("mSave").dataset.save = p.plate;
   renderSaved();
   $("mShare").onclick = () => openShare(p);
-  $("mMean").innerHTML = meanHTML(meaningsOf(p.digits).slice(0, 3));
-  $("mDecode").href = `dich-bien-so?bien=${encodeURIComponent(p.plate)}`;
+  showFull(p, false);
   const near = similarTo(p, DATA);
   $("mSimilar").hidden = !near.length;
   $("mSimilarList").innerHTML = near.map((x) => `<button type="button" data-view="${esc(x.plate)}" aria-label="Xem biển ${esc(x.plate)}, ${esc(priceText(x))}">${plateHTML(x)}<b>${esc(priceText(x))}</b></button>`).join("");

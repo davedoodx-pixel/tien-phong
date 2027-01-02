@@ -87,7 +87,7 @@ for (const p of stock) {
     <div class="wrap decoded__in">
       <div>
         <h2>Ý nghĩa biển ${p.plate}</h2>
-        <figure class="poem"><figcaption>Thơ theo biển</figcaption><p>${baiTho(p.digits).map((s) => `<span>${s}</span>`).join("")}</p><div><a href="dich-bien-so?bien=${encodeURIComponent(p.plate)}">Xem bài thơ khác</a></div></figure>
+        <figure class="poem"><figcaption>Thơ theo biển</figcaption><p id="pPoem">${baiTho(p.digits).map((s) => `<span>${s}</span>`).join("")}</p><div><button type="button" id="pPoemNext">Bài khác</button><button type="button" id="pPoemCopy">Sao chép</button></div></figure>
         <ul class="mean">${K.meanHTML(means)}</ul>
         <p class="decoded__note">Ý nghĩa theo cách đọc dân gian, để tham khảo.</p>
       </div>

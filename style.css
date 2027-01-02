@@ -565,7 +565,7 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
 .modal--box h2{padding-right:44px}
 .mean-box{padding-top:14px;border-top:1px solid var(--line)}
 .mean-box h3{font-size:16px;color:var(--gold-hi)}
-.mean-box>a{display:inline-block;padding:10px 0 2px;font-size:15px;color:var(--gold-hi);text-decoration:underline;text-decoration-color:#8a6d45;text-underline-offset:4px}
+.mean-box>button{border:0;background:none;text-align:left;cursor:pointer;display:inline-block;padding:10px 0 2px;font-size:15px;color:var(--gold-hi);text-decoration:underline;text-decoration-color:#8a6d45;text-underline-offset:4px}
 .similar{padding-top:14px;border-top:1px solid var(--line)}
 .similar h3{font-size:16px;color:var(--gold-hi)}
 .similar>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -1177,3 +1177,33 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
 .ads:not(.du) .ad--moto{background-image:none}
 @media (max-width:640px){.hero__bid{min-height:81px}}
 @media (max-width:640px){.lead-in .lead-in__stat{min-height:3.2em}}
+
+/* ====== DỊCH BIỂN: XEM NGAY TRONG KHUNG, CÓ GIÁ VÀ NÚT LIÊN HỆ ====== */
+.mean-box>button{min-height:44px}
+#mFull[hidden],#mPoemBox[hidden],.back[hidden],.dkho[hidden]{display:none}
+#mFull .poem{margin:10px 0 12px;padding:16px 18px 8px}
+#mFull .poem p{font-size:16px}
+#mFull .digits{padding:2px 16px;border-radius:12px;font-size:15px}
+#mFull .digits li{padding:9px 0}
+#mFull .digits b{font-size:28px}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-10px 0 6px;padding:0;border:0;background:none;color:var(--gold-hi);font-weight:600;cursor:pointer}
+.back span{font-size:26px;line-height:1;transform:translateY(-2px)}
+.back:hover{text-decoration:underline;text-underline-offset:4px}
+.dkho{display:grid;gap:12px;max-width:560px;margin-top:16px;padding:16px 18px 8px;border:1px solid #665742;border-radius:14px;background:var(--panel)}
+.dkho p{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.dkho small{font-size:15px;color:var(--soft)}
+.dkho b{font-size:26px;line-height:1.2;color:var(--gold-hi)}
+.dkho__ask{display:grid;grid-template-columns:1fr auto;gap:10px}
+.dkho .own__more{margin-top:-4px}
+.dkho b{white-space:nowrap}
+@media (max-width:350px){
+  .dkho{padding-inline:14px}
+  .dkho b{font-size:23px}
+  .dkho__ask .btn{padding-inline:10px;font-size:15px}
+}
+/* Máy tính, máy tính bảng: Zalo và Gọi cũng luôn nằm ở mép dưới khung chi tiết */
+@media (min-width:641px) and (min-height:501px){
+  #modal .modal__body{padding-bottom:0}
+  #modal .modal__ask{order:9;position:sticky;bottom:0;z-index:2;margin:4px -22px 0;padding:12px 22px;background:var(--panel);border-top:1px solid var(--line)}
+  #modal{scroll-padding-bottom:90px}
+}
