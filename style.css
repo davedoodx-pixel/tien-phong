@@ -1282,3 +1282,12 @@ details.bulk[hidden]{display:none}
   .filters__try button:last-child{display:none}
   .finder .tools__open{padding-inline:12px}
 }
+/* Cầm ngang: nút đóng không đè nút lưu, ảnh xe không chiếm hết màn hình */
+@media (max-height:500px) and (orientation:landscape){
+  #modal .buyhead{padding-right:52px}
+  #modal .buyhead .heart{gap:0}
+  #modal .buyhead .heart span{font-size:0}
+  #modal .buyhead .heart{width:46px;padding:0}
+  .own .stage{order:-1;height:44vh;aspect-ratio:auto}
+  .own .stage .car{width:min(70%,calc(44vh*1.5));left:50%;transform:translateX(-50%)}
+}
