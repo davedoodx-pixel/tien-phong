@@ -86,6 +86,7 @@ function renderSaved() {
   document.querySelectorAll("[data-save]").forEach((b) => b.setAttribute("aria-pressed", saved.includes(b.dataset.save)));
   const on = saved.includes($("mSave").dataset.save);
   $("mSave").lastElementChild.textContent = on ? "Đã lưu" : "Lưu biển";
+  if ($("pSave")) $("pSave").lastElementChild.textContent = saved.includes(ownPlate) ? "Đã lưu" : "Lưu biển";
 
   const gone = DATA.length ? saved.length - list.length : 0;
   $("savedNote").textContent = [
@@ -120,6 +121,7 @@ function renderBulk() {
   $("bulk").hidden = !shown.length || !filtering;
   $("bulkSave").dataset.on = shown.every((p) => saved.includes(p.plate)) ? "" : "1";
   $("bulkSave").textContent = $("bulkSave").dataset.on ? `Lưu tất cả ${shown.length} biển` : `Bỏ lưu ${shown.length} biển này`;
+  $("bulkText").textContent = `Lưu hoặc tạo ảnh cả ${shown.length} biển`;
 }
 
 function clearSaved() {
@@ -735,16 +737,21 @@ if ($("namForm")) {
 }
 
 /* ====== TẤT CẢ BIỂN ====== */
-// Danh sách được tạo sẵn (tools/build-plates.mjs); ở đây chỉ ẩn các biển không khớp lọc nhanh
+// Danh sách được tạo sẵn (tools/build-plates.mjs); ở đây cập nhật giá và ẩn các biển không khớp lọc nhanh
 let allShown = null; // null = chưa lọc
 function renderAll() {
   if (!$("ds") || !DATA.length) return;
   const list = fastFilter(DATA), plates = new Set(list.map((p) => p.plate));
+  const now = new Map(DATA.map((p) => [p.plate, p]));
   allShown = FAST.some((g) => picked[g].size) ? list : null;
   $("ds").querySelectorAll(".all").forEach((box) => {
-    const links = [...box.querySelectorAll("a")];
-    links.forEach((a) => (a.hidden = !!allShown && !plates.has(a.textContent)));
-    const n = links.filter((a) => !a.hidden).length;
+    const rows = [...box.querySelectorAll(":scope>div>div")];
+    rows.forEach((row) => {
+      const p = now.get(row.lastElementChild.dataset.save);
+      row.hidden = !p || (!!allShown && !plates.has(p.plate)); // biển vừa xoá khỏi kho thì ẩn
+      if (p) row.querySelector("span").textContent = priceText(p);
+    });
+    const n = rows.filter((row) => !row.hidden).length;
     box.hidden = !n;
     box.querySelector("small").textContent = `${n} biển`;
   });
@@ -759,8 +766,8 @@ function renderPlatePage() {
   if (!ownPlate) return;
   const p = DATA.find((x) => x.plate === ownPlate);
   $("pGone").hidden = !!p;
-  $("pBuy").hidden = $("pPrice").hidden = $("pOwn").hidden = !p;
-  if (p) { $("pPrice").textContent = priceText(p); setZalo($("pZalo"), plateMessage(p)); addSeen(p.plate); tick("xem", p.plate); }
+  $("pBuy").hidden = $("pSave").hidden = $("pPrice").hidden = $("pBar").hidden = $("pOwn").hidden = !p;
+  if (p) { $("pPrice").textContent = $("pBar").textContent = priceText(p); setZalo($("pZalo"), plateMessage(p)); addSeen(p.plate); tick("xem", p.plate); }
   document.querySelectorAll("#pSimilar [data-plate]").forEach((a) => {
     const x = DATA.find((y) => y.plate === a.dataset.plate);
     if (x) a.querySelector("b").textContent = priceText(x);
@@ -769,7 +776,7 @@ function renderPlatePage() {
 }
 if (ownPlate) {
   const p = parsePlateInput(ownPlate);
-  setZalo($("pZalo"), plateMessage(p));
+  document.querySelectorAll("[data-zalo]").forEach((a) => setZalo(a, plateMessage(p))); // mọi nút Zalo trên trang đều hỏi biển này
   resetCall($("bien"), ownPlate);
   let poem = 0;
   $("pPoemNext").addEventListener("click", () => { $("pPoem").innerHTML = poemHTML(p.digits, ++poem); });
@@ -1201,8 +1208,16 @@ function drawFast(all, poolOf) {
 
 // Trang có danh sách riêng (tất cả biển, năm sinh, hợp mệnh): vẽ lọc nhanh cho danh sách đó, trả về các biển khớp
 function fastFilter(all) {
+  const u = new URLSearchParams(location.search);
+  if (!fastFilter.read) { // mở một biển rồi quay lại thì lựa chọn vẫn còn; tải lại trang thì bỏ
+    fastFilter.read = true;
+    if (!reloaded) for (const g of FAST) { const ok = GROUPS[g].options(DATA); picked[g] = new Set((u.get(GROUPS[g].param) || "").split("|").filter((v) => ok.includes(v))); }
+  }
   if (all.length && !all.some((p) => passes(p))) FAST.forEach((g) => picked[g].clear()); // đổi năm, đổi mệnh mà lựa chọn cũ không còn biển nào
   drawFast(all, (g) => all.filter((p) => passes(p, g)));
+  for (const g of FAST) if (picked[g].size) u.set(GROUPS[g].param, [...picked[g]].join("|")); else u.delete(GROUPS[g].param);
+  const qs = u.toString();
+  if (`${qs && "?"}${qs}` !== location.search) history.replaceState(history.state, "", location.pathname + (qs ? `?${qs}` : "") + location.hash);
   return all.filter((p) => passes(p));
 }
 const fastQuery = () => FAST.filter((g) => picked[g].size).map((g) => `&${GROUPS[g].param}=${encodeURIComponent([...picked[g]].join("|"))}`).join("");
@@ -1272,6 +1287,22 @@ function forgetFilters() {
 }
 if (reloaded && $("list")) forgetFilters();
 
+// Đã bấm "Xem thêm" rồi sang trang khác, bấm quay lại thì hiện đủ số biển cũ và về đúng chỗ đang xem
+const placeKey = () => `cho-dang-xem:${location.pathname}${location.search}`; // mỗi trang nhớ riêng
+let cameBack = null;
+if (!reloaded && performance.getEntriesByType?.("navigation")[0]?.type !== "navigate") {
+  try { cameBack = JSON.parse(sessionStorage.getItem(placeKey())); } catch { /* chế độ riêng tư */ }
+}
+addEventListener("pagehide", () => { try { sessionStorage.setItem(placeKey(), JSON.stringify({ n: $("list") ? visible : 0, y: scrollY })); } catch { /* chế độ riêng tư */ } });
+function backToPlace() {
+  const at = cameBack;
+  cameBack = null;
+  if (!at || location.hash || Math.abs(scrollY - at.y) < 60) return;
+  const go = () => scrollTo({ top: at.y, behavior: "instant" });
+  go();
+  if (document.readyState !== "complete") addEventListener("load", () => setTimeout(() => { if (Math.abs(scrollY - at.y) < innerHeight) go(); }), { once: true });
+}
+
 function readURL() {
   const u = new URLSearchParams(location.search);
   $("q").value = u.get("q") || "";
@@ -1299,21 +1330,23 @@ function apply() {
   const order = sorts[$("sort").value || match.conds.order];
   shown = order ? shown.sort(order) : suggest(shown);
   near = shown.length ? [] : nearest(match.conds);
+  const other = !shown.length && !near.length; // không có biển nào gần giống thì giới thiệu biển đang có
+  if (other) near = suggest(POOL).slice(0, 8);
 
-  visible = PAGE_SIZE;
+  visible = Math.max(PAGE_SIZE, cameBack?.n || 0);
   $("count").textContent = shown.length === POOL.length ? `${POOL.length} biển` : `${shown.length} trong ${POOL.length} biển`;
   $("qClear").hidden = !$("q").value;
-  $("filtersGo").textContent = shown.length ? `Xem ${shown.length} biển` : near.length ? `Không có, xem ${near.length} biển gần giống` : "Không có, gửi yêu cầu tìm";
+  $("filtersGo").textContent = shown.length ? `Xem ${shown.length} biển` : near.length ? `Không có, xem ${near.length} biển ${other ? "khác" : "gần giống"}` : "Không có, gửi yêu cầu tìm";
   renderGroups(match);
   renderTags();
   renderList();
   renderBulk();
   saveURL();
   if (!$("filters").hidden && !floating) pinFinder(); // danh sách vừa đổi: quay về đầu kết quả, thanh tìm kiếm vẫn ở trên cùng
-  showNotice(shown.length ? "" : `<p>Kho chưa có biển khớp với lựa chọn của bạn. ${near.length ? "Bạn xem các biển gần giống bên dưới, hoặc để" : "Để"} lại yêu cầu, chúng tôi tìm giúp.</p>
+  showNotice(shown.length ? "" : `<p>Kho chưa có biển khớp với lựa chọn của bạn. ${near.length ? `Bạn xem các biển ${other ? "khác đang có" : "gần giống"} bên dưới, hoặc để` : "Để"} lại yêu cầu, chúng tôi tìm giúp.</p>
     <button class="btn btn--gold" type="button" data-request>Gửi yêu cầu tìm biển</button>
     <button class="btn btn--line" type="button" data-reset>Xoá lọc</button>${near.length ? `
-    <h3>Biển gần giống</h3><div class="list">${near.map(cardHTML).join("")}</div>` : ""}`);
+    <h3>${other ? "Biển khác đang có" : "Biển gần giống"}</h3><div class="list">${near.map(cardHTML).join("")}</div>` : ""}`);
 }
 
 function toggle(key) {
@@ -1463,10 +1496,10 @@ function addSeen(plate) {
 
 /* ====== CHI TIẾT ====== */
 // Chuyển sang biển trước, biển sau trong danh sách đang xem
-let stepAt = -1;
-const stepList = () => (shown.length ? shown : near); // không có biển khớp thì lướt trong các biển gần giống
+let stepAt = -1, stepPlates = []; // chốt danh sách lúc mở khung, bỏ lưu giữa chừng cũng không lệch thứ tự
+const stepList = () => ($("savedBox").open ? savedPlates() : shown.length ? shown : near); // không có biển khớp thì lướt trong các biển gần giống
 function step(by) {
-  const p = stepList()[stepAt + by];
+  const p = stepPlates[stepAt + by];
   if (stepAt >= 0 && p) openPlate(p.plate);
 }
 
@@ -1508,9 +1541,10 @@ function openPlate(plate) {
   $("mPlate").innerHTML = moto ? "" : plateHTML(p);
   $("mBike").innerHTML = moto ? bikeHTML(p) : "";
   $("modal").classList.toggle("modal--moto", moto);
-  stepAt = stepList().indexOf(p);
+  if (!$("modal").open) stepPlates = stepList();
+  stepAt = stepPlates.indexOf(p);
   $("mPrev").hidden = stepAt < 1;
-  $("mNext").hidden = stepAt < 0 || stepAt >= stepList().length - 1;
+  $("mNext").hidden = stepAt < 0 || stepAt >= stepPlates.length - 1;
   addSeen(p.plate);
   tick("xem", p.plate);
   $("mTitle").textContent = `Biển số ${p.plate}`;
@@ -1810,6 +1844,7 @@ async function load() {
     apply();
     renderSaved();
     renderSeen();
+    backToPlace();
     openFromHash();
     if (list && location.hash === "#loc") openFinder();
   } catch (err) {
@@ -1830,6 +1865,7 @@ async function load() {
 }
 
 document.querySelectorAll("[data-zalo]").forEach((a) => {
+  if (a.dataset.msg) return; // trang riêng của một biển: đã soạn sẵn tin hỏi biển đó
   a.href = ZALO_URL;
   a.target = "_blank";
   a.rel = "noopener";
@@ -1845,7 +1881,7 @@ document.addEventListener("click", (e) => {
   const unsave = e.target.closest("[data-unsave]");
   if (save) toast(toggleSaved(save.dataset.save) ? "Đã lưu biển. Bấm hình trái tim ở đầu trang để xem lại." : "Đã bỏ lưu biển.");
   else if (unsave) { toggleSaved(unsave.dataset.unsave); $("savedX").focus(); }
-  else if (view) { if ($("savedBox").open) $("savedBox").close(); openPlate(view.dataset.view); }
+  else if (view) openPlate(view.dataset.view); // mở từ danh sách đã lưu thì danh sách vẫn nằm dưới, đóng biển là thấy lại
   else if (e.target.closest("[data-reset]")) { clearAll(); apply(); }
   else if (e.target.closest("[data-reload]")) load();
   else if (e.target.closest("[data-request]")) askPlate();

@@ -298,7 +298,7 @@ function roundRect(g, x, y, w, h, r) { // ctx.roundRect chưa có trên iOS cũ
 
 /* ====== HIỂU CÂU TÌM KIẾM ====== */
 // Khách gõ "đuôi 68", "tứ quý 8 Hà Nội", "dưới 100 triệu", "99B 888" hay "*68" đều được.
-// Mỗi điều kiện: { t: kiểm tra một biển, d: dãy số cần có, gia: [từ, đến] }; d và gia dùng để tìm biển gần giống.
+// Mỗi điều kiện: { t: kiểm tra một biển, d: dãy số cần có, gia: [từ, đến], gan: điểm gần giống }; ba mục sau dùng để tìm biển gần giống.
 const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
 // Tỉnh cũ giữ đúng mã biển của tỉnh đó, ví dụ "bắc giang" chỉ tìm biển 98
 const PLACES = Object.entries({
@@ -316,7 +316,10 @@ const SAY = [ // cách gọi dạng số, cụm dài đứng trước
   ["so to", KINDS["so-to"]], ["phat tai", KINDS["phat-tai"]], ["ong dia", KINDS["ong-dia"]], ["tai loc", KINDS["tai-loc"]], ["sinh loc", KINDS["sinh-loc"]],
   ["nam sinh", KINDS["nam-sinh"]], ["doi xung|so doi", LOOKS["Đối xứng"][0]],
 ];
-const SAY_VEHICLE = [["bien vang|mau vang", (v) => v === "Biển vàng"], ["bien trang|mau trang", (v) => v !== "Biển vàng"], ["o to|oto|xe hoi|xe con|xe tai|xe ban tai", (v) => v === "Ô tô"], ["xe may|mo to|moto", (v) => v === "Xe máy"]];
+const SAY_VEHICLE = [["bien vang|mau vang", (v) => v === "Biển vàng"], ["bien trang|mau trang", (v) => v !== "Biển vàng"], ["o to|oto|xe hoi|xe con|xe tai|xe ban tai", (v) => v === "Ô tô"], ["xe may|mo to|moto|xe ga|tay ga", (v) => v === "Xe máy"]];
+
+// Kho chưa có đầu biển 30K thì gợi ý biển khác cùng tỉnh
+const sameRegion = (head) => { const name = REGION_BY_CODE[head.slice(0, 2)]; return (p) => (name && p.region === name ? 3 : 0); };
 
 function readQuery(raw) {
   // "dưới" và "đuôi" bỏ dấu giống nhau nên tách ra trước
@@ -325,15 +328,17 @@ function readQuery(raw) {
   const take = (re, make) => { s = s.replace(re, (...m) => { const c = make(m); if (!c) return m[0]; out.push(c); return " "; }); };
   const num = "(\\d+(?:[.,]\\d+)?)", unit = "(trieu|tr|ty|ti|cu)\\b";
   const money = (n, u) => Number(n.replace(",", ".")) * (u === "ty" || u === "ti" ? 1000 : 1);
-  const price = (lo, hi) => ({ t: (p) => p.price === undefined || (p.price >= lo && p.price <= hi && p.price > 0), gia: [lo, hi] }); // biển đấu giá chưa có giá thì bỏ qua điều kiện này
+  const price = (lo, hi, loai) => ({ t: (p) => p.price === undefined || (p.price >= lo && p.price <= hi && p.price > 0 && p.price !== loai), gia: [lo, hi] }); // loai: mức bị loại, "dưới 100" không lấy đúng 100; biển đấu giá chưa có giá thì bỏ qua điều kiện này
 
   // "3 trăm triệu", "hai trăm rưỡi triệu"
   const COUNT = { mot: 1, hai: 2, ba: 3, bon: 4, tu: 4, nam: 5, sau: 6, bay: 7, tam: 8, chin: 9 }, many = (x) => COUNT[x] || Number(x);
   s = s.replace(/\b(\d|mot|hai|ba|bon|nam|sau|bay|tam|chin)\s*tram(?:\s*(\d\d|ruoi))?(?=\s*(?:trieu|tr|cu)\b)/g, (m, a, b) => many(a) * 100 + (b === "ruoi" ? 50 : Number(b || 0)));
   take(new RegExp(`\\b(?:tu\\s+|gia\\s+|tam\\s+|khoang\\s+)*${num}\\s*(?:trieu|tr|ty|ti|cu)?\\s*(?:-|–|den|toi)\\s*${num}\\s*${unit}`), (m) => price(money(m[1], m[3] === "ty" && Number(m[1]) >= 20 ? "" : m[3]), money(m[2], m[3])));
-  take(new RegExp(`\\b(?:nho hon|duoi|toi da|khong qua|re hon)\\s*${num}\\s*${unit}`), (m) => price(0, money(m[1], m[2])));
-  take(new RegExp(`\\bnho hon\\s*${num}`), (m) => price(0, money(m[1])));
-  take(new RegExp(`\\b(?:tren|hon|lon hon|tu)\\s*${num}\\s*${unit}`), (m) => price(money(m[1], m[2]), Infinity));
+  take(new RegExp(`\\b(?:toi da|khong qua)\\s*${num}\\s*${unit}`), (m) => price(0, money(m[1], m[2])));
+  take(new RegExp(`\\b(?:nho hon|duoi|re hon)\\s*${num}\\s*${unit}`), (m) => price(0, money(m[1], m[2]), money(m[1], m[2])));
+  take(new RegExp(`\\bnho hon\\s*${num}`), (m) => price(0, money(m[1]), money(m[1])));
+  take(new RegExp(`\\btu\\s*${num}\\s*${unit}`), (m) => price(money(m[1], m[2]), Infinity));
+  take(new RegExp(`\\b(?:tren|lon hon|hon)\\s*${num}\\s*${unit}`), (m) => price(money(m[1], m[2]), Infinity, money(m[1], m[2])));
   take(new RegExp(`\\b${num}\\s*${unit}`), (m) => { const n = money(m[1], m[2]); return price(n * 0.9, n * 1.1); }); // "100 triệu" là khoảng 100 triệu
   take(new RegExp(`\\b(?:gia|tam|khoang|ngan sach|tai chinh)\\s+(?:khoang\\s+|tam\\s+|la\\s+)?${num}\\b(?![.,]?\\d)`), (m) => { const n = money(m[1]); return n >= 20 && n < 2000 && price(n * 0.9, n * 1.1); });
   // Hỏi rẻ nhất, đắt nhất là hỏi cách xếp
@@ -359,7 +364,8 @@ function readQuery(raw) {
   take(/\b(?:hop\s+)?(?:menh|hanh)\s*(kim|moc|thuy|hoa|tho)\b/, (m) => { const name = MENH.find((x) => fold(x.toLowerCase()) === m[1]); return { t: (p) => hopMenh(p.digits).includes(name) }; });
   take(/\b(ngu quy|tu quy|tam hoa)(?:\s*(\d)\b)?/, (m) => {
     const name = { "ngu quy": "Ngũ quý", "tu quy": "Tứ quý", "tam hoa": "Tam hoa" }[m[1]], run = m[2]?.repeat({ "ngu quy": 5, "tu quy": 4, "tam hoa": 3 }[m[1]]);
-    return run ? { t: (p) => p.digits.includes(run), d: run } : { t: (p) => beautyTags(p.digits).includes(name) };
+    const gan = (p) => (name === "Ngũ quý" && BEAUTY["Tứ quý"][0].test(p.digits) ? 3 : name !== "Tam hoa" && BEAUTY["Tam hoa"][0].test(p.digits) ? 2 : 0);
+    return run ? { t: (p) => p.digits.includes(run), d: run } : { t: (p) => beautyTags(p.digits).includes(name), gan };
   });
   for (const [names, test] of SAY_VEHICLE) take(new RegExp(`\\b(?:${names})\\b`), () => ({ t: (p) => test(p.vehicle), xe: true }));
   for (const [names, re] of SAY) take(new RegExp(`\\b(?:${names})\\b`), () => ({ t: (p) => re.test(p.digits) }));
@@ -367,7 +373,7 @@ function readQuery(raw) {
     const tails = m[1].split(/[^\d.]+/).map((x) => x.replace(/\./g, "")).filter(Boolean);
     return { t: (p) => tails.some((x) => p.digits.endsWith(x)), d: tails[0] };
   });
-  take(/\b(?:bat dau|dau|ma tinh|ma vung|ma)\s*(?:so|bien|la|bang)?\s*(\d{2}[a-z]{1,2}\d?|\d+)\b/, (m) => (/[a-z]/.test(m[1]) || REGION_BY_CODE[m[1]] ? { t: (p) => p.head.toLowerCase().startsWith(m[1]) } : { t: (p) => p.digits.startsWith(m[1]), d: m[1] }));
+  take(/\b(?:bat dau|dau|ma tinh|ma vung|ma)\s*(?:so|bien|la|bang)?\s*(\d{2}[a-z]{1,2}\d?|\d+)\b/, (m) => (/[a-z]/.test(m[1]) || REGION_BY_CODE[m[1]] ? { t: (p) => p.head.toLowerCase().startsWith(m[1]), gan: sameRegion(m[1]) } : { t: (p) => p.digits.startsWith(m[1]), d: m[1] }));
 
   s = s.replace(/\b(?:bien so|bien|so|xe|tim|mua|can|co|chua|cho|toi|minh|muon|dep|gia|re|la|va|o|tai|tinh|thanh pho|tp|dang|loai|mau|cua|em|anh|chi|giup|ban|vip|nao|duoc|hop|nhung|cac|mot|con|kho|voi|thich|hoac|hay|duoi|dau|cuoi|giua|nhat|dien|ngan sach|tai chinh|khoang|tam|phong thuy|chinh chu|toan quoc)\b/g, " ");
   let words = s.split(/\s+/).map(searchKey).filter((w) => w.replace(/\*/g, ""));
@@ -385,7 +391,7 @@ function readQuery(raw) {
   const all = words.join("");
   if (words.length === 1 || /^\d{2}[a-z]{1,2}\d?\d{5}$/.test(all)) {
     const [, head, tail] = all.match(/^(\d{2}[a-z]{1,2})(\d*)$/) || [];
-    return [...out, { t: (p) => p.key.includes(all), d: head ? tail : /^\d+$/.test(all) ? all : "" }];
+    return [...out, { t: (p) => p.key.includes(all), d: head ? tail : /^\d+$/.test(all) ? all : "", gan: head && !tail ? sameRegion(head) : null }];
   }
   // Nhiều cụm rời như "99B 888": đầu biển là 99B và dãy số có 888
   const lettered = words.some((w) => /[a-z]/.test(w));
@@ -401,6 +407,7 @@ function closeness(p, conds) {
   return conds.reduce((sum, c) => {
     if (c.t(p)) return sum + 4;
     if (c.xe) return sum - 6; // tìm ô tô thì không gợi ý xe máy
+    if (c.gan) return sum + c.gan(p);
     if (c.gia) { const limit = p.price < c.gia[0] ? c.gia[0] : c.gia[1]; return sum + (p.price && limit ? 3 * Math.max(0, 1 - Math.abs(p.price - limit) / limit) : 0); }
     for (let n = (c.d || "").length - 1; n >= 2; n--) {
       for (let i = c.d.length - n; i >= 0; i--) {

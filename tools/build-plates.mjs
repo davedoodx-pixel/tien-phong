@@ -63,18 +63,20 @@ for (const p of stock) {
     <div class="wrap lead-in__in">
       <div>
         ${crumb(p.plate, parent)}
-        <h1>Biển số ${p.plate}</h1>
-        <p class="own__price" id="pPrice">${K.priceText(p)}</p>
+        <div class="buyhead">
+          <div><h1>Biển số ${p.plate}</h1><p class="own__price" id="pPrice">${K.priceText(p)}</p></div>
+          <button type="button" class="btn btn--line heart" id="pSave" data-save="${p.plate}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg><span>Lưu biển</span></button>
+        </div>
         <p class="own__note" id="pOwn">${OWN}</p>
         <dl>${[["Dạng biển", p.tags.join(", ")], ["Loại biển", p.vehicle], place && ["Tỉnh thành", p.region], ["Số nút", `${nut} nút (tổng ${sum})`], menh.length && ["Hợp mệnh", menh.join(", ")]].filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
         <p class="own__gone" id="pGone" role="status" hidden>Biển này không còn trong kho. Bạn xem các biển tương tự bên dưới, hoặc nhắn Zalo để chúng tôi tìm giúp.</p>
         <div class="own__btns">
+          <b id="pBar">${K.priceText(p)}</b>
           <a class="btn btn--zalo" id="pZalo" data-zalo>Hỏi biển này qua Zalo</a>
           <a class="btn btn--gold btn--call" href="tel:0396298999" aria-label="Gọi 0396.298.999"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg>Gọi</a>
         </div>
         ${GOI_LAI}
         <div class="own__more" id="pBuy">
-          <button type="button" class="heart" data-save="${p.plate}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg>Lưu biển</button>
           <button type="button" id="pShare">Tạo ảnh chia sẻ</button>
           <button type="button" id="pCopy">Sao chép link</button>
         </div>
@@ -136,8 +138,9 @@ page({
   </section>
 
   <section class="prose" id="ds">
+    <svg width="0" height="0" class="sr" aria-hidden="true"><path id="tim" d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg>
     <div class="wrap"><div class="fast" id="fast" role="group" aria-label="Lọc nhanh"></div><p class="all__count" id="allCount" role="status"></p></div>
-${Object.entries(groups).sort((a, b) => (a[0] === "Khác") - (b[0] === "Khác") || size(b[1]) - size(a[1])).map(([region, kinds]) => Object.entries(kinds).map(([kind, list]) => `    <div class="wrap all"><h2>${kind} ${region} <small>${list.length} biển</small></h2><div>${[...list].sort((a, b) => a.plate.localeCompare(b.plate)).map((p) => `<a href="${link(p)}">${p.plate}</a>`).join("")}</div></div>`).join("\n")).join("\n")}
+${Object.entries(groups).sort((a, b) => (a[0] === "Khác") - (b[0] === "Khác") || size(b[1]) - size(a[1])).map(([region, kinds]) => Object.entries(kinds).map(([kind, list]) => `    <div class="wrap all"><h2>${kind} ${region} <small>${list.length} biển</small></h2><div>${[...list].sort((a, b) => a.plate.localeCompare(b.plate)).map((p) => `<div><a href="${link(p)}">${p.plate}<span>${K.priceText(p)}</span></a><button type="button" class="heart" data-save="${p.plate}" aria-pressed="false" aria-label="Lưu biển ${p.plate}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#tim"/></svg></button></div>`).join("")}</div></div>`).join("\n")).join("\n")}
   </section>`,
 });
 writeFileSync(at("sitemap-bien.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["danh-sach-bien", ...stock.map(link)].map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join("\n")}\n</urlset>\n`);

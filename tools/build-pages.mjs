@@ -264,7 +264,7 @@ page({
     <div class="wrap">
       <h2 id="namTitle">Đang tìm biển năm sinh…</h2>
       <p class="decoded__note" id="namNote" hidden></p>
-      <div class="decoded__btns" id="namTools" hidden><button class="btn btn--line" id="namImage" type="button">Tạo ảnh</button><button class="btn btn--line" id="namPdf" type="button">Tạo PDF</button></div>
+      <details class="bulk" id="namTools" hidden><summary>Tạo ảnh hoặc PDF các biển này</summary><div><button class="btn btn--line" id="namImage" type="button">Tạo ảnh</button><button class="btn btn--line" id="namPdf" type="button">Tạo PDF</button></div></details>
       <div class="fast" id="fast" role="group" aria-label="Lọc nhanh"></div>
       <div class="years__list" id="namList"></div>
       <div class="decoded__btns"><a class="btn btn--zalo" id="namZalo" data-zalo>Nhờ tìm biển theo năm</a></div>

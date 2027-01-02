@@ -67,7 +67,7 @@
   })(window, document);
   </script>
   <!-- /dau-banner -->
-  <link rel="stylesheet" href="style.css?v=20270115a" />
+  <link rel="stylesheet" href="style.css?v=20270116a" />
 
   <script type="application/ld+json">
   {
@@ -167,10 +167,10 @@
           <button class="btn btn--gold" type="submit">Tìm biển</button>
         </form>
         <p class="hero__try">Tìm nhanh:
-          <button type="button" data-find="*68">đuôi 68</button>
-          <button type="button" data-find="*79">đuôi 79</button>
-          <button type="button" data-find="*99">đuôi 99</button>
-          <button type="button" data-find="888">có 888</button>
+          <button type="button" data-find="đuôi 68">đuôi 68</button>
+          <button type="button" data-find="đuôi 79">đuôi 79</button>
+          <button type="button" data-find="đuôi 99">đuôi 99</button>
+          <button type="button" data-find="có 888">có 888</button>
         </p>
         <a class="hero__bid" href="bien-sap-dau-gia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.500 4 6 6M11 6.500l6 6M15 5.500 12.500 8m6 1L16 11.500M13 9.500 4 18.500l1.700 1.700 9-9M13 20.500h7"/></svg><span><b>Biển sắp đấu giá</b><small id="heroBid">Xem lịch, nhờ Tiên Phong đấu giá hộ</small></span><i aria-hidden="true"></i></a>
       </div>
@@ -337,11 +337,11 @@
         <div class="filters" id="filters" role="group" aria-label="Bộ lọc" hidden>
           <div class="filters__in">
             <p class="filters__try">Tìm nhanh:
-              <button type="button" data-find="*68">đuôi 68</button>
-              <button type="button" data-find="*79">đuôi 79</button>
-              <button type="button" data-find="*99">đuôi 99</button>
-              <button type="button" data-find="*888">đuôi 888</button>
-              <button type="button" data-find="666">có 666</button>
+              <button type="button" data-find="đuôi 68">đuôi 68</button>
+              <button type="button" data-find="đuôi 79">đuôi 79</button>
+              <button type="button" data-find="đuôi 99">đuôi 99</button>
+              <button type="button" data-find="đuôi 888">đuôi 888</button>
+              <button type="button" data-find="có 666">có 666</button>
             </p>
             <div id="groups"></div>
             <p class="tools__tip">Gõ <b>*68</b> để tìm đuôi 68, <b>30*99</b> để tìm đầu 30 đuôi 99.</p>
@@ -365,11 +365,14 @@
           </select>
         </div>
         <div class="tags" id="tags" hidden></div>
-        <div class="bulk" id="bulk" hidden>
+        <details class="bulk" id="bulk" hidden>
+          <summary id="bulkText"></summary>
+          <div>
           <button class="btn btn--line" id="bulkSave" type="button"></button>
           <button class="btn btn--line" id="bulkImage" type="button">Tạo ảnh</button>
           <button class="btn btn--line" id="bulkPdf" type="button">Tạo PDF</button>
-        </div>
+          </div>
+        </details>
         <div class="list" id="list" aria-busy="true"></div>
         <div class="notice" id="notice" hidden></div>
         <button class="btn btn--line more" id="more" type="button" hidden></button>
@@ -612,8 +615,10 @@
   <div class="modal__plate"><div class="car"><img src="assets/xe.webp" width="645" height="386" alt="" loading="lazy" /><div class="car__plate" id="mPlate"></div></div><div id="mBike"></div><small>Hình minh hoạ biển trên xe</small>
     <button class="step step--prev" id="mPrev" type="button" aria-label="Biển trước">‹</button><button class="step step--next" id="mNext" type="button" aria-label="Biển kế tiếp">›</button></div>
   <div class="modal__body">
-    <h2 id="mTitle"></h2>
-    <p class="modal__price" id="mPrice"></p>
+    <div class="buyhead">
+      <div><h2 id="mTitle"></h2><p class="modal__price" id="mPrice"></p></div>
+      <button class="btn btn--line heart" id="mSave" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg><span>Lưu biển</span></button>
+    </div>
     <dl id="mMeta"></dl>
     <div class="modal__ask"><a class="btn btn--zalo" id="mZalo">Hỏi biển này qua Zalo</a><a class="btn btn--gold btn--call" href="tel:0396298999" aria-label="Gọi 0396.298.999"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg>Gọi</a></div>
     <p class="own__note">Biển thuộc kho chính chủ của Tiên Phong. Thấy giá khác ở nơi khác, bạn gọi <a href="tel:0396298999">0396.298.999</a> để xác nhận trước khi đặt cọc.</p>
@@ -633,7 +638,6 @@
     <div class="callme__done lead__done" role="status" hidden></div>
     <!-- /goi-lai -->
     <div class="modal__row">
-      <button class="btn btn--line heart" id="mSave" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg><span>Lưu biển</span></button>
       <button class="btn btn--line" id="mShare" type="button">Tạo ảnh chia sẻ</button>
       <button class="btn btn--line" id="mCopy" type="button">Sao chép link</button>
     </div>
@@ -703,8 +707,8 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script fetchpriority="high" src="y-nghia.js?v=20270115a"></script>
-<script fetchpriority="high" src="kho.js?v=20270115a"></script>
-<script fetchpriority="high" src="script.js?v=20270115a"></script>
+<script fetchpriority="high" src="y-nghia.js?v=20270116a"></script>
+<script fetchpriority="high" src="kho.js?v=20270116a"></script>
+<script fetchpriority="high" src="script.js?v=20270116a"></script>
 </body>
 </html>
