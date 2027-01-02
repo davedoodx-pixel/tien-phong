@@ -13,72 +13,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   const groupOf = (p) => p.ngay || `phien-${p.phien}`; // một ngày đấu, hoặc cả phiên chưa xếp ngày
   const num = (n) => n.toLocaleString("vi-VN");
 
-  /* ====== GIÁ CŨ ====== */
-  // gia-cu/0.csv đến 9.csv, chia theo số cuối của biển để khách chỉ tải phần cần xem. Mỗi dòng: biển, giá trúng (triệu), ngày đấu
-  // (có dòng chỉ biết năm). Thêm kết quả mới thì thêm dòng vào tệp cùng số cuối.
-  const oldFiles = {};
-  const loadOld = async (last) => {
-    const res = await fetch(`gia-cu/${last}.csv`, { cache: "no-cache" });
-    if (!res.ok) throw new Error(`Giá cũ trả về ${res.status}`);
-    return (await res.text()).trim().split("\n").map((line) => {
-      const [plate, price, day] = line.trim().split(","), [head, serial] = plate.split("-");
-      return { plate, head, serial, digits: serial.replace(".", ""), price: +price, day };
-    });
-  };
-  // Biển trùng cả 5 số; không có thì cùng 4 số cuối, rồi 3 số cuối. Chính biển đó, rồi cùng màu biển, cùng tỉnh và mới đấu xếp trước.
-  // Người trúng bỏ cọc thì biển được đấu lại: mỗi biển là một dòng, giá lần sau cùng kèm giá các lần bỏ cọc trước đó.
-  const oldPrices = async (p, ngay) => {
-    const all = await (oldFiles[p.digits[4]] ||= loadOld(p.digits[4]).catch((err) => { delete oldFiles[p.digits[4]]; throw err; }));
-    for (const n of [5, 4, 3]) {
-      const by = {};
-      for (const r of all) if (r.digits.endsWith(p.digits.slice(-n))) (by[r.plate] ||= []).push(r);
-      const rows = Object.values(by).map((times) => {
-        times.sort((a, b) => (a.day < b.day ? 1 : -1));
-        const again = times[0].plate === p.plate && !(ngay && times[0].day >= ngay); // sắp đấu lại nên lần trúng gần nhất cũng đã bỏ cọc
-        return { ...times[0], times, again, region: REGION_BY_CODE[times[0].head.slice(0, 2)] || "", vehicle: vehicleOf(times[0].head) };
-      });
-      if (rows.length) return { n, rows: rows.sort((a, b) => b.again - a.again || (b.vehicle === p.vehicle) - (a.vehicle === p.vehicle) || (b.region === p.region) - (a.region === p.region) || (a.day < b.day ? 1 : a.day > b.day ? -1 : b.price - a.price)) };
-    }
-    return { n: 0, rows: [] };
-  };
-  const money = (n) => (n < 1000 ? `${n} triệu` : `${(n / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 3 })} tỷ`);
-  const oldDay = (day) => (day.length > 4 ? `${dayText(day)}/${day.slice(0, 4)}` : `năm ${day}`);
-  let oldFor = ""; // biển đang mở bảng giá: khách bấm nhanh sang biển khác thì bỏ kết quả về muộn
-  const openOld = async (p) => {
-    const most = 6, msg = bidMessage(p, plan);
-    oldFor = p.plate;
-    $("gcTitle").textContent = `Giá tham khảo cho ${p.plate}`;
-    $("gcNote").textContent = "Đang tìm biển cùng số đã trúng…";
-    $("gcTable").hidden = $("gcAgain").hidden = true;
-    Object.assign($("gcZalo"), { href: zaloLink(msg) }).dataset.msg = msg;
-    $("gcVpa").dataset.so = p.head + p.digits;
-    $("giaCu").showModal();
-    $("giaCu").scrollTop = 0;
-    let found;
-    try { found = await oldPrices(p, plan.ngay); } catch (err) { console.error(err); }
-    if (oldFor !== p.plate) return;
-    const { n, rows } = found || {};
-    $("gcNote").textContent = !found ? "Chưa tải được giá cũ. Bạn đóng bảng rồi bấm lại nhé." : !n ? "Chưa có biển nào giống số này trong các kết quả đã có."
-      : `${n === 5 ? `Các biển cùng số ${p.serial} đã trúng đấu giá` : `Chưa có biển trùng cả 5 số. Các biển cùng ${n} số cuối ${p.digits.slice(-n)} đã trúng`}${rows.length > most ? `, hiện ${most} trong ${rows.length} biển` : ""}:`;
-    $("gcAgain").hidden = !rows?.[0]?.again;
-    $("gcAgain").textContent = "Biển này từng có người trúng nhưng bỏ cọc, nên được đưa ra đấu lại.";
-    if (!n) return;
-    const lost = (r) => `<small class="old__lost">Bỏ cọc ${oldDay(r.day)}: ${money(r.price)}</small>`;
-    $("gcList").innerHTML = rows.slice(0, most).map((r) => `<tr><td>${plateHTML(r)}<small>${esc(r.region)}</small></td><td>${r.again ? r.times.map(lost).join("") : `<b>${money(r.price)}</b><small>${r.times.length > 1 ? "Đấu lại" : "Đấu"} ${oldDay(r.day)}</small>${r.times.slice(1).map(lost).join("")}`}</td></tr>`).join("");
-    $("gcTable").hidden = false;
-  };
-
-  const bidHTML = (p, i) => {
+  const bidHTML = (p) => {
     const [first, , vip] = MONEY[plan.xe];
     const msg = bidMessage(p, plan);
     return `<article class="item item--bid">
       <div class="item__view">${plateHTML(p)}</div>
-      <div class="item__body">${p.vehicle !== "Xe máy" ? `<button class="item__old" type="button" data-gia="${i}" aria-label="Xem giá cũ của biển cùng số ${esc(p.serial)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-4M11 20v-7M17 20V11M4 10.500 9.500 6l3.500 2.500L20 3.500M15.500 3.500H20V8"/></svg></button>` : ""}<b>${esc(p.region)}</b><small class="item__meta">${esc(p.tags[0])} · ${soNut(p.digits).nut} nút</small><small class="item__meta">${plan.ngay ? `Đấu lúc ${p.at}, ${dayText(plan.ngay)}` : `Phiên ${plan.phien}, chưa xếp ngày`}</small>${auctionVip(p.digits) ? `<small class="item__vip">Biển VIP, đặt trước ${first.replace(" triệu", "")} hoặc ${vip}</small>` : ""}</div>
+      <div class="item__body"><b>${esc(p.region)}</b><small class="item__meta">${esc(p.tags[0])} · ${soNut(p.digits).nut} nút</small><small class="item__meta">${plan.ngay ? `Đấu lúc ${p.at}, ${dayText(plan.ngay)}` : `Phiên ${plan.phien}, chưa xếp ngày`}</small>${auctionVip(p.digits) ? `<small class="item__vip">Biển VIP, đặt trước ${first.replace(" triệu", "")} hoặc ${vip}</small>` : ""}</div>
       <a class="item__bid" href="${esc(zaloLink(msg))}" data-msg="${esc(msg)}" target="_blank" rel="noopener" aria-label="Nhờ đấu giá hộ biển ${esc(p.plate)}">Nhờ đấu giá hộ</a>
     </article>`;
   };
   const render = () => {
-    $("dgList").innerHTML = found.slice(0, showing).map((i) => { const p = list.at(i); return bidHTML({ ...p, tags: beautyTags(p.digits) }, i); }).join("");
+    $("dgList").innerHTML = found.slice(0, showing).map((i) => { const p = list.at(i); return bidHTML({ ...p, tags: beautyTags(p.digits) }); }).join("");
     const left = found.length - showing;
     $("dgMore").hidden = left <= 0;
     $("dgMore").textContent = `Xem thêm ${Math.min(left, PAGE_SIZE)} biển`;
@@ -120,7 +65,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (plan !== next) return; // khách đã chuyển sang phiên khác
     }
     list = cache[plan.tep];
-    $("dgOld").hidden = plan.xe === "Xe máy"; // mới có giá cũ của ô tô
     const keep = $("dgTinh").value, regions = {};
     let gold = 0;
     for (const h of list.heads) { regions[h.region] = (regions[h.region] || 0) + h.n; if (h.vehicle === "Biển vàng") gold += h.n; }
@@ -139,11 +83,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("dgWait").hidden = true;
   if (!plans.length) { $("dgNone").hidden = false; return; }
 
-  $("dgList").addEventListener("click", (e) => { const b = e.target.closest("[data-gia]"); if (b) openOld(list.at(+b.dataset.gia)); });
-  $("gcX").addEventListener("click", () => $("giaCu").close());
-  closeOnBackdrop($("giaCu"));
-  // Danh sách biển của VPA có bảng giá tham khảo mới nhất, nhưng link không lọc sẵn được: chép số để khách dán vào ô tìm
-  $("gcVpa").addEventListener("click", () => copy($("gcVpa").dataset.so));
   const u = new URLSearchParams(location.search);
   $("dgQ").value = u.get("q") || "";
   $("dgDang").value = KINDS_BID.includes(u.get("dang")) ? u.get("dang") : "";
