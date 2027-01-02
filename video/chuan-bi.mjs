@@ -16,9 +16,9 @@ fs.mkdirSync('public', {recursive: true});
 for (const f of ['xe.webp', 'xe-may.webp', 'logo.webp']) fs.copyFileSync(`../assets/${f}`, `public/${f}`);
 const canh = kb.canh.map((c, i) => {
   const n = String(i).padStart(2, '0'), vao = `.cache/${so}/${n}.wav`, ra = `public/${n}.wav`;
-  // Cắt khoảng lặng hai đầu, đọc nhanh hơn 10% cho gọn, đưa về cùng âm lượng
+  // Cắt khoảng lặng hai đầu, đọc nhanh hơn 5% cho gọn, đưa về cùng âm lượng
   const cat = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse';
-  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', vao, '-af', `${cat},${cat},atempo=1.1,loudnorm=I=-15:TP=-1.5:LRA=7`, '-ar', '48000', ra]);
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', vao, '-af', `${cat},${cat},atempo=1.05,loudnorm=I=-15:TP=-1.5:LRA=7`, '-ar', '48000', ra]);
   const giay = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', ra]);
   // Độ to của giọng theo từng khung hình (0 đến 1), để miệng nhân vật cử động đúng lời
   const pcm = execFileSync('ffmpeg', ['-v', 'error', '-i', ra, '-ac', '1', '-ar', '6000', '-f', 's16le', '-'], {maxBuffer: 1e8}), mieng = [];
