@@ -25,40 +25,46 @@ document.addEventListener("DOMContentLoaded", async () => {
       return { plate, head, serial, digits: serial.replace(".", ""), price: +price, day };
     });
   };
-  // Biển trùng cả 5 số; không có thì cùng 4 số cuối, rồi 3 số cuối. Cùng tỉnh và mới đấu xếp trước.
-  const oldPrices = async (p) => {
+  // Biển trùng cả 5 số; không có thì cùng 4 số cuối, rồi 3 số cuối. Chính biển đó, rồi cùng màu biển, cùng tỉnh và mới đấu xếp trước.
+  // Người trúng bỏ cọc thì biển được đấu lại: mỗi biển là một dòng, giá lần sau cùng kèm giá các lần bỏ cọc trước đó.
+  const oldPrices = async (p, ngay) => {
     const all = await (oldFiles[p.digits[4]] ||= loadOld(p.digits[4]).catch((err) => { delete oldFiles[p.digits[4]]; throw err; }));
     for (const n of [5, 4, 3]) {
-      const rows = all.filter((r) => r.digits.endsWith(p.digits.slice(-n)));
-      if (!rows.length) continue;
-      const last = {}; // biển đấu nhiều lần: chỉ lần sau cùng có thể còn giá trị
-      for (const r of rows) if (!(last[r.plate] > r.day)) last[r.plate] = r.day;
-      for (const r of rows) Object.assign(r, { region: REGION_BY_CODE[r.head.slice(0, 2)] || "", vehicle: vehicleOf(r.head), again: last[r.plate] > r.day });
-      return { n, rows: rows.sort((a, b) => (b.region === p.region) - (a.region === p.region) || (a.day < b.day ? 1 : a.day > b.day ? -1 : b.price - a.price)) };
+      const by = {};
+      for (const r of all) if (r.digits.endsWith(p.digits.slice(-n))) (by[r.plate] ||= []).push(r);
+      const rows = Object.values(by).map((times) => {
+        times.sort((a, b) => (a.day < b.day ? 1 : -1));
+        const again = times[0].plate === p.plate && !(ngay && times[0].day >= ngay); // sắp đấu lại nên lần trúng gần nhất cũng đã bỏ cọc
+        return { ...times[0], times, again, region: REGION_BY_CODE[times[0].head.slice(0, 2)] || "", vehicle: vehicleOf(times[0].head) };
+      });
+      if (rows.length) return { n, rows: rows.sort((a, b) => b.again - a.again || (b.vehicle === p.vehicle) - (a.vehicle === p.vehicle) || (b.region === p.region) - (a.region === p.region) || (a.day < b.day ? 1 : a.day > b.day ? -1 : b.price - a.price)) };
     }
     return { n: 0, rows: [] };
   };
   const money = (n) => (n < 1000 ? `${n} triệu` : `${(n / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 3 })} tỷ`);
-  const oldDay = (day) => (day.length > 4 ? `${dayText(day)}/${day.slice(0, 4)}` : `Năm ${day}`);
+  const oldDay = (day) => (day.length > 4 ? `${dayText(day)}/${day.slice(0, 4)}` : `năm ${day}`);
   let oldFor = ""; // biển đang mở bảng giá: khách bấm nhanh sang biển khác thì bỏ kết quả về muộn
   const openOld = async (p) => {
     const most = 6, msg = bidMessage(p, plan);
     oldFor = p.plate;
     $("gcTitle").textContent = `Giá tham khảo cho ${p.plate}`;
     $("gcNote").textContent = "Đang tìm biển cùng số đã trúng…";
-    $("gcTable").hidden = true;
+    $("gcTable").hidden = $("gcAgain").hidden = true;
     Object.assign($("gcZalo"), { href: zaloLink(msg) }).dataset.msg = msg;
     $("gcVpa").dataset.so = p.plate;
     $("giaCu").showModal();
     $("giaCu").scrollTop = 0;
     let found;
-    try { found = await oldPrices(p); } catch (err) { console.error(err); }
+    try { found = await oldPrices(p, plan.ngay); } catch (err) { console.error(err); }
     if (oldFor !== p.plate) return;
     const { n, rows } = found || {};
     $("gcNote").textContent = !found ? "Chưa tải được giá cũ. Bạn đóng bảng rồi bấm lại nhé." : !n ? "Chưa có biển nào giống số này trong các kết quả đã có."
-      : `${n === 5 ? `Các biển cùng số ${p.serial} đã trúng đấu giá` : `Chưa có biển trùng cả 5 số. Các biển cùng ${n} số cuối ${p.digits.slice(-n)} đã trúng`}${rows.length > most ? `, hiện ${most} trong ${rows.length} lần` : ""}:`;
+      : `${n === 5 ? `Các biển cùng số ${p.serial} đã trúng đấu giá` : `Chưa có biển trùng cả 5 số. Các biển cùng ${n} số cuối ${p.digits.slice(-n)} đã trúng`}${rows.length > most ? `, hiện ${most} trong ${rows.length} biển` : ""}:`;
+    $("gcAgain").hidden = !rows?.[0]?.again;
+    $("gcAgain").textContent = "Biển này từng có người trúng nhưng bỏ cọc, nên được đưa ra đấu lại.";
     if (!n) return;
-    $("gcList").innerHTML = rows.slice(0, most).map((r) => `<tr><td>${plateHTML(r)}<small>${esc(r.region)}</small></td><td><b>${money(r.price)}</b><small>${oldDay(r.day)}${r.again ? ", sau đó đấu lại" : ""}</small></td></tr>`).join("");
+    const lost = (r) => `<small class="old__lost">Bỏ cọc ${oldDay(r.day)}: <s>${money(r.price)}</s></small>`;
+    $("gcList").innerHTML = rows.slice(0, most).map((r) => `<tr><td>${plateHTML(r)}<small>${esc(r.region)}</small></td><td>${r.again ? r.times.map(lost).join("") : `<b>${money(r.price)}</b><small>${r.times.length > 1 ? "Đấu lại" : "Đấu"} ${oldDay(r.day)}</small>${r.times.slice(1).map(lost).join("")}`}</td></tr>`).join("");
     $("gcTable").hidden = false;
   };
 

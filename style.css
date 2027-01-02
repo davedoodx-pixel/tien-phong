@@ -990,3 +990,5 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
 .old__note{font-size:14px;line-height:1.5;color:var(--soft)}
 .old__note a,.old__vpa{color:var(--gold-hi);text-decoration:underline;text-underline-offset:4px}
 .old__vpa{display:grid;place-items:center;min-height:44px;text-align:center;font-size:15px}
+.old td .old__lost{color:var(--muted)}
+.old__again{padding:10px 14px;border-left:3px solid var(--gold);border-radius:6px;background:rgb(var(--shade)/.35);font-weight:500}
