@@ -922,9 +922,11 @@ let slideAt = 0, slideReady = [slides[0]];
 // Nhóm biển cho từng banner; banner không đủ biển thì bỏ qua
 const SLIDE_PLATES = {
   lon: (p) => KINDS["so-to"].test(p.digits),
-  den: (p) => p.tags.includes("Lộc phát"),
+  tam: (p) => p.tags.some((b) => b.startsWith("Tam hoa")),
+  bien: (p) => p.tags.includes("Lộc phát"),
+  ngay: (p) => p.tags.includes("Thần tài"),
   phong: (p) => p.price >= 150,
-  trang: () => true,
+  ho: () => true,
   tuong: () => true,
 };
 function fillSlides() {

@@ -162,10 +162,20 @@ button.car__plate::before{content:"";position:absolute;inset:-14px -8px}
 .slide--phong .car__plate:nth-of-type(n+4){--l:75%}
 .slide--phong .car__plate:nth-of-type(5){--t:58%}
 .slide.slide--phong .car__plate:nth-of-type(1){--l:43.87%;--t:69.46%;--w:12.04%;--h:7.46%;--f:2.17cqw;filter:none}
-.slide.slide--trang .car__plate{--l:16.03%;--t:62.58%;--w:9.49%;--h:6.90%;--f:1.71cqw;filter:none}
-.slide.slide--trang .car__plate+.car__plate{--l:66.80%;--t:70.22%;--w:15.88%;--h:9.83%;--f:2.86cqw}
-.slide.slide--den .car__plate{--l:73.18%;--t:62.57%;--w:10.47%;--h:7.00%;--f:1.89cqw;filter:none}
-.slide.slide--den .car__plate+.car__plate{--l:16.79%;--t:65.68%;--w:15.88%;--h:9.83%;--f:2.86cqw}
+/* Bốn ảnh xe chụp chéo: biển nghiêng theo đúng mặt biển trong ảnh */
+.slide.slide--ho .car__plate:nth-of-type(1){--l:37.45%;--t:70.70%;--w:7.85%;--h:4.95%;--f:1.40cqw;transform:matrix(0.9992,0.0406,0.0056,1.0000,0,0)}
+.slide.slide--ho .car__plate:nth-of-type(2){--l:82.84%;--t:49.88%;--w:4.51%;--h:3.00%;--f:0.81cqw;transform:matrix(1.0000,-0.0070,0.0119,0.9999,0,0)}
+.slide.slide--ho .car__plate:nth-of-type(3){--l:12.81%;--t:57.07%;--w:5.68%;--h:3.69%;--f:1.02cqw;transform:matrix(1.0000,0.0062,-0.0189,0.9998,0,0)}
+.slide.slide--tam .car__plate:nth-of-type(1){--l:45.69%;--t:70.53%;--w:7.41%;--h:5.45%;--f:1.33cqw;transform:matrix(0.9982,0.0606,0.0054,1.0000,0,0)}
+.slide.slide--tam .car__plate:nth-of-type(2){--l:38.94%;--t:33.37%;--w:3.43%;--h:2.64%;--f:0.61cqw;transform:matrix(1.0000,-0.0023,-0.0076,1.0000,0,0)}
+.slide.slide--tam .car__plate:nth-of-type(3){--l:30.38%;--t:46.33%;--w:5.21%;--h:3.41%;--f:0.93cqw;transform:matrix(1.0000,-0.0015,0.0000,1.0000,0,0)}
+.slide.slide--bien .car__plate:nth-of-type(1){--l:55.09%;--t:75.14%;--w:9.16%;--h:6.29%;--f:1.64cqw;transform:matrix(0.9989,0.0477,-0.0373,0.9993,0,0)}
+.slide.slide--bien .car__plate:nth-of-type(2){--l:47.73%;--t:40.91%;--w:3.97%;--h:2.62%;--f:0.71cqw;transform:matrix(1.0000,0.0034,0.0323,0.9995,0,0)}
+.slide.slide--bien .car__plate:nth-of-type(3){--l:14.73%;--t:38.56%;--w:5.12%;--h:3.29%;--f:0.92cqw;transform:matrix(1.0000,0.0051,-0.1019,0.9948,0,0)}
+.slide.slide--ngay .car__plate:nth-of-type(1){--l:48.07%;--t:74.14%;--w:8.95%;--h:6.18%;--f:1.60cqw;transform:matrix(0.9974,0.0727,0.0294,0.9996,0,0)}
+.slide.slide--ngay .car__plate:nth-of-type(2){--l:39.65%;--t:35.05%;--w:4.23%;--h:2.46%;--f:0.76cqw;transform:matrix(0.9999,-0.0113,0.0027,1.0000,0,0)}
+.slide.slide--ngay .car__plate:nth-of-type(3){--l:13.75%;--t:57.55%;--w:5.72%;--h:3.40%;--f:1.02cqw;transform:matrix(0.9998,0.0221,-0.0788,0.9969,0,0)}
+:is(.slide--ho,.slide--tam,.slide--bien,.slide--ngay) .car__plate{filter:none!important}
 .slide--tuong{--k:17.5}
 .slide--tuong .car__plate{--l:20.5%;--t:43%}
 .slide--tuong .car__plate:nth-of-type(3n+2){--l:41.25%}
@@ -705,10 +715,16 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
   .scene__mid{--l:39.29%;--t:64.32%;--w:21.43%;--h:7.09%;--f:3.86cqw}
   .scene__left,.scene__right{display:none}
   .slide [data-slot].car__plate{--h:calc(var(--k)*.3309%);--f:calc(var(--k)*.18cqw)}
-  .slide--phong .car__plate+.car__plate,.slide--trang .car__plate+.car__plate,.slide--den .car__plate+.car__plate{display:none}
+  .slide--phong .car__plate+.car__plate,:is(.slide--ho,.slide--tam,.slide--bien,.slide--ngay) .car__plate:nth-of-type(3){display:none}
+  .slide.slide--ho .car__plate:nth-of-type(1){--l:8.78%;--t:69.54%;--w:13.43%;--h:4.53%;--f:2.40cqw;transform:matrix(0.9992,0.0406,0.0056,1.0000,0,0)}
+  .slide.slide--ho .car__plate:nth-of-type(2){--l:86.50%;--t:50.48%;--w:7.72%;--h:2.75%;--f:1.38cqw;transform:matrix(1.0000,-0.0070,0.0119,0.9999,0,0)}
+  .slide.slide--tam .car__plate:nth-of-type(1){--l:15.10%;--t:71.74%;--w:13.49%;--h:5.31%;--f:2.41cqw;transform:matrix(0.9982,0.0606,0.0054,1.0000,0,0)}
+  .slide.slide--tam .car__plate:nth-of-type(2){--l:2.81%;--t:35.56%;--w:6.25%;--h:2.57%;--f:1.12cqw;transform:matrix(1.0000,-0.0023,-0.0076,1.0000,0,0)}
+  .slide.slide--bien .car__plate:nth-of-type(1){--l:32.21%;--t:76.23%;--w:16.68%;--h:6.12%;--f:2.99cqw;transform:matrix(0.9989,0.0477,-0.0373,0.9993,0,0)}
+  .slide.slide--bien .car__plate:nth-of-type(2){--l:18.82%;--t:42.90%;--w:7.23%;--h:2.55%;--f:1.29cqw;transform:matrix(1.0000,0.0034,0.0323,0.9995,0,0)}
+  .slide.slide--ngay .car__plate:nth-of-type(1){--l:19.44%;--t:74.63%;--w:16.29%;--h:6.02%;--f:2.92cqw;transform:matrix(0.9974,0.0727,0.0294,0.9996,0,0)}
+  .slide.slide--ngay .car__plate:nth-of-type(2){--l:4.10%;--t:36.59%;--w:7.71%;--h:2.40%;--f:1.38cqw;transform:matrix(0.9999,-0.0113,0.0027,1.0000,0,0)}
   .slide.slide--phong .car__plate:nth-of-type(1){--l:37.15%;--t:68.73%;--w:25.36%;--h:8.40%;--f:4.58cqw}
-  .slide.slide--trang .car__plate{--l:33.02%;--t:58.34%;--w:19.55%;--h:7.60%;--f:3.52cqw}
-  .slide.slide--den .car__plate{--l:44.77%;--t:58.33%;--w:21.56%;--h:7.72%;--f:3.89cqw}
   .slide--tuong{--k:38}
   .slide--tuong .car__plate:nth-of-type(n){--l:10%;--t:36%}
   .slide--tuong .car__plate:nth-of-type(even){--l:52%}
