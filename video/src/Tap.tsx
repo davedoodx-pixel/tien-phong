@@ -129,7 +129,7 @@ const LuoiBien: FC<{ds: Canh[]; top: number; to?: boolean}> = ({ds, top, to}) =>
       {ds.map((c, i) => (
         <div key={c.bien} style={{display: 'flex', alignItems: 'center', gap: hai ? 16 : 36, ...hien(f, i * 4)}}>
           <span style={{fontFamily: HEAD, fontWeight: 800, fontSize: hai ? 46 : 70, color: GOLD_HI, width: hai ? 34 : 60, textAlign: 'center'}}>{i + 1}</span>
-          <Bien bien={c.bien!} xe={c.xe!} co={may ? (ds.length > 6 ? 70 : ds.length < 4 ? 120 : 92) : hai ? 72 : to ? 104 : 96} />
+          <Bien bien={c.bien!} xe={c.xe!} co={may ? (ds.length > 6 ? 70 : ds.length < 4 ? 100 : 92) : hai ? 72 : to ? 104 : 96} />
         </div>
       ))}
     </div>
@@ -149,8 +149,8 @@ const VanDe: FC<{tap: TapProps['tap']; c: Canh}> = ({tap, c}) => {
       <div style={{position: 'absolute', left: 70, right: 70, top: 330, fontFamily: HEAD, fontWeight: 800, fontSize: 72, lineHeight: 1.25, color: INK, ...hien(f, 0)}}>
         {chung && !c.tieuDe ? <>Cùng đuôi {b},<br /><span style={{color: GOLD_HI}}>khác ba số đầu</span></> : c.tieuDe ? <>{c.tieuDe[0]}<br /><span style={{color: GOLD_HI}}>{c.tieuDe[1]}</span></> : tap.nhan}
       </div>
-      <div style={{position: 'absolute', left: 70, right: 70, top: 660, height: 360, borderRadius: 28, background: 'linear-gradient(170deg,#fff 30%,#e6e6e3)', boxShadow: 'inset 0 0 0 9px #fff, inset 0 0 0 18px #2a2a2a, 0 30px 80px rgba(0,0,0,.6)', overflow: 'hidden', display: 'flex', justifyContent: 'center', alignItems: 'center', fontFamily: '"Barlow Semi Condensed"', fontWeight: 700, fontSize: 285, lineHeight: 1, color: '#121212', fontVariantNumeric: 'tabular-nums'}}>
-        <span style={{display: 'inline-block', translate: `0px ${interpolate(lat, [0, 5], [70, 0], {...clamp, easing: em})}px`, opacity: interpolate(lat, [0, 4], [0.15, 1], clamp)}}>{a}</span><span>.</span><span style={{color: '#9a6a2b'}}>{b}</span>
+      <div style={{position: 'absolute', left: 70, right: 70, top: 660, height: 360, borderRadius: 28, background: x.xe === 'Biển vàng' ? 'linear-gradient(170deg,#ffd84a 30%,#edb91f)' : 'linear-gradient(170deg,#fff 30%,#e6e6e3)', boxShadow: 'inset 0 0 0 9px #fff, inset 0 0 0 18px #2a2a2a, 0 30px 80px rgba(0,0,0,.6)', overflow: 'hidden', display: 'flex', justifyContent: 'center', alignItems: 'center', fontFamily: '"Barlow Semi Condensed"', fontWeight: 700, fontSize: 285, lineHeight: 1, color: '#121212', fontVariantNumeric: 'tabular-nums'}}>
+        <span style={{display: 'inline-block', translate: `0px ${interpolate(lat, [0, 5], [70, 0], {...clamp, easing: em})}px`, opacity: interpolate(lat, [0, 4], [0.15, 1], clamp)}}>{a}</span><span>.</span><span style={{color: chung && !c.tieuDe ? '#9a6a2b' : undefined}}>{b}</span>
       </div>
       <div style={{position: 'absolute', left: 70, right: 70, top: 1100, display: 'flex', justifyContent: 'center', ...hien(f, c.moc[c.moc.length - 1] * FPS)}}>
         <span style={{fontFamily: HEAD, fontWeight: 800, fontSize: 48, color: '#1d1408', ...vang, borderRadius: 16, padding: '14px 36px', whiteSpace: 'nowrap'}}>{ds.length} biển, các bác chọn biển nào?</span>

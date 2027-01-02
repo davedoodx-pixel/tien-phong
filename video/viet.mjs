@@ -83,7 +83,7 @@ for (const t of tap) {
     {loai: 'loi-the', y: [`Kho chính chủ, hơn ${toiDa} biển`, 'Giá tại kho', 'Dịch vụ trọn gói'], cau: [...KHO[t.so % 2], ...LUAT]},
     {loai: 'keu-goi', cau: [['Các bác thích biển nào,', 'Các bác thích biển nào,'], [`cứ bình luận từ một đến ${SO[n]}.`, `cứ bình luận từ 1 đến ${n}.`], ['Em là Tiên Phong, các bác cứ nhắn cho em nhé.', 'Em là Tiên Phong, các bác cứ nhắn cho em nhé.']]},
   ];
-  const nhan = hoa(t.ten.replace(/, (ô tô|xe máy)/, (_, x) => ` · ${hoa(x)}`));
+  const nhan = hoa((t.ten === 'Tứ quý' ? 'Tứ quý, xe máy' : t.ten).replace(/, (ô tô|xe máy)/, (_, x) => ` · ${hoa(x)}`));
   fs.writeFileSync(`kich-ban/${t.so}.json`, JSON.stringify({tap: t.so, hook, nhan, canh}, null, 1).replace(/\[\s+("[^\]]*?")\s+\]/g, (_, x) => `[${x.replace(/\s*\n\s*/g, ' ')}]`) + '\n');
   const tag = /xe máy/.test(t.ten) || ds[0].vehicle === 'Xe máy' ? ['xemay'] : ['oto'], vung = [...new Set(ds.map((p) => p.region))];
   if (vung.length === 1 && {'Bắc Ninh': 1, 'Hà Nội': 1}[vung[0]]) tag.unshift({'Bắc Ninh': 'bacninh', 'Hà Nội': 'hanoi'}[vung[0]]);

@@ -1,7 +1,7 @@
 {
  "tap": 1,
  "hook": ["Xe máy có", "*5555*", "các bác thấy", "bao giờ chưa?"],
- "nhan": "Tứ quý",
+ "nhan": "Tứ quý · Xe máy",
  "canh": [
   {
    "loai": "hook",
