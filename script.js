@@ -1307,6 +1307,19 @@ if (!reloaded && performance.getEntriesByType?.("navigation")[0]?.type !== "navi
   try { cameBack = JSON.parse(sessionStorage.getItem(placeKey())); } catch { /* chế độ riêng tư */ }
 }
 addEventListener("pagehide", () => { try { sessionStorage.setItem(placeKey(), JSON.stringify({ n: $("list") ? visible : 0, y: scrollY })); } catch { /* chế độ riêng tư */ } });
+// Bấm So sánh trong danh sách đã lưu rồi quay lại thì danh sách mở lại như cũ
+const SAVED_OPEN = "mo-da-luu";
+$("savedCompare").addEventListener("click", () => { try { sessionStorage.setItem(SAVED_OPEN, location.pathname); } catch { /* chế độ riêng tư */ } });
+function backToSaved() {
+  try {
+    const at = sessionStorage.getItem(SAVED_OPEN), back = performance.getEntriesByType?.("navigation")[0]?.type === "back_forward";
+    if (at !== location.pathname) return;
+    sessionStorage.removeItem(SAVED_OPEN);
+    if (!back || $("savedBox").open) return;
+    renderSaved();
+    $("savedBox").showModal();
+  } catch { /* chế độ riêng tư */ }
+}
 function backToPlace() {
   const at = cameBack;
   cameBack = null;
@@ -1316,12 +1329,16 @@ function backToPlace() {
   if (document.readyState !== "complete") addEventListener("load", () => setTimeout(() => { if (Math.abs(scrollY - at.y) < innerHeight) go(); }), { once: true });
 }
 
+let early = false; // khách đã gõ hay chọn khi kho còn đang tải: giữ nguyên, không lấy lại từ địa chỉ trang
+const markEarly = () => { if (!DATA.length) early = true; };
 function readURL() {
-  const u = new URLSearchParams(location.search);
-  $("q").value = u.get("q") || "";
-  $("sort").value = u.get("sapxep") || "";
+  const u = new URLSearchParams(location.search), keep = early;
+  early = false;
+  if (!keep || !$("q").value) $("q").value = u.get("q") || "";
+  if (!keep || !$("sort").value) $("sort").value = u.get("sapxep") || "";
   if ($("sort").selectedIndex < 0) $("sort").value = "";
   for (const g in GROUPS) {
+    if (keep && picked[g].size) continue;
     const ok = GROUPS[g].options();
     picked[g] = new Set((u.get(GROUPS[g].param) || "").split("|").filter((v) => ok.includes(v)));
   }
@@ -1384,6 +1401,7 @@ function clearAll() {
 }
 
 function find(q, key) {
+  markEarly();
   clearAll();
   $("q").value = q;
   if (key) toggle(key);
@@ -1398,6 +1416,7 @@ const root = document.documentElement;
 const small = matchMedia("(max-width:640px)");
 if (small.matches && $("q")) $("q").placeholder = innerWidth < 360 ? "Đuôi 68" : "Đuôi 68, tứ quý"; // câu dài bị cắt giữa chữ
 if (innerWidth < 360 && $("heroQ")) $("heroQ").placeholder = "Đuôi 68, tứ quý";
+const low = matchMedia("(max-height:500px) and (orientation:landscape)");
 const setBar = (hide) => root.classList.toggle("bar-off", hide);
 
 function pinFinder() {
@@ -1426,7 +1445,7 @@ function openFinder(focusQ) {
     loc.classList.add("open");
     root.classList.add("finding");
     $("filtersOpen").setAttribute("aria-expanded", true);
-    if (small.matches) setBar(true); // nhường chỗ cho bảng lọc trên điện thoại
+    if (small.matches || low.matches) setBar(true); // nhường chỗ cho bảng lọc trên điện thoại
     $("filters").querySelector(".filters__in").scrollTop = 0;
   }
   if (focusQ) $("q").focus({ preventScroll: true });
@@ -1849,6 +1868,11 @@ async function load() {
     renderAll();
     renderPlatePage();
     renderLost();
+    if ($("postStock")) {
+      const [g, v] = $("postStock").dataset.stock.split(":"), fit = DATA.filter((p) => (g === "tail" ? p.digits.endsWith(v) : GROUPS[g].test(p, new Set([v]))));
+      $("postStock").hidden = !fit.length;
+      $("postStock").querySelector(".list").innerHTML = suggest(fit).slice(0, 4).map(cardHTML).join("");
+    }
     // Trang sắp đấu giá lúc chưa có phiên mới: giới thiệu biển có sẵn
     if ($("dgStock")) { $("dgStockList").innerHTML = suggest(DATA).slice(0, 8).map(cardHTML).join(""); }
     renderShow();
@@ -1864,6 +1888,7 @@ async function load() {
     apply();
     renderSaved();
     renderSeen();
+    backToSaved();
     backToPlace();
     openFromHash();
     if (list && location.hash === "#loc") openFinder();
@@ -1873,6 +1898,7 @@ async function load() {
     if ($("setNote")) $("setNote").textContent = "Chưa tải được kho biển. Bạn tải lại trang hoặc nhắn Zalo giúp chúng tôi nhé.";
     if ($("fast")) $("fast").hidden = true;
     if ($("dgStock")) $("dgStock").hidden = true;
+    if ($("postStock")) $("postStock").hidden = true;
     if (!list) return;
     list.innerHTML = "";
     $("count").textContent = "";
@@ -1950,6 +1976,7 @@ $("heroQ")?.addEventListener("click", openFromHero);
 if ($("list")) {
   $("searchForm").addEventListener("submit", (e) => { e.preventDefault(); apply(); showResults(); });
   $("q").addEventListener("input", () => {
+    markEarly();
     openFinder();
     $("filters").querySelector(".filters__in").scrollTop = 0; // thấy ngay các biển khớp
     $("qClear").hidden = !$("q").value;

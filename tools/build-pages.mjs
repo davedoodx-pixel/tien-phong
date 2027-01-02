@@ -634,6 +634,8 @@ page({
   </section>`,
 });
 
+// Khung biển trong kho ở giữa bài, lấy theo trang đầu tiên trong links của bài; script.js điền biển và giá
+const inPost = (a) => { const x = PAGES.find((y) => y.slug === a.links[0]); return `<aside class="inpost" id="postStock" data-stock="${x.scope}" aria-label="Biển đang có trong kho"><b>${x.name} đang có trong kho</b><div class="list">${'<div class="item item--wait"></div>'.repeat(4)}</div><a href="${x.slug}">Xem tất cả ${x.name.replace(/^./, (c) => c.toLowerCase())}</a></aside>`; };
 for (const a of ARTICLES) {
   const date = a.date || UPDATED, day = date.split("-").reverse().join("/");
   const others = ARTICLES.filter((x) => x !== a);
@@ -659,7 +661,7 @@ for (const a of ARTICLES) {
   <section class="prose post" id="bai">
     <div class="wrap post__in">
       <article>
-${parts.map(([h, html], i) => `        <h2 id="muc-${i + 1}">${h}</h2>\n        ${html}`).join("\n")}
+${parts.map(([h, html], i) => `        <h2 id="muc-${i + 1}">${h}</h2>\n        ${html}${i === Math.min(1, parts.length - 1) ? `\n        ${inPost(a)}` : ""}`).join("\n")}
       </article>
       <aside>
         <nav aria-labelledby="mucluc"><b id="mucluc">Trong bài này</b><ol>${parts.map(([h], i) => `<li><a href="#muc-${i + 1}">${h}</a></li>`).join("")}</ol></nav>
