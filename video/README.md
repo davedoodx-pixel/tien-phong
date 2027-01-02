@@ -14,7 +14,7 @@ Bộ dựng video giới thiệu toàn bộ biển trong kho, mỗi tập 3 đ�
 - `lich-dang.md`: lịch đăng đề xuất, tạo bằng `node lich.mjs`.
 - `kich-ban/<số>.json`: lời thoại. Mỗi vế là `[chữ để đọc, chữ hiện trên phụ đề]`; số viết bằng chữ ở phần đọc.
 - Giọng này hay đọc "Tiên Phong" thành "Tiền Phong" khi tên đứng cuối câu. Câu "Em là Tiên Phong, ..." đọc đúng nhất.
-- `noi-dung/<số>.md`: nội dung đăng và danh sách biển để dán link vào Google Sheet.
+- `noi-dung/<số>.md`: nội dung đăng.
 - `src/`: hình (Remotion). Biển vẽ theo `style.css` của website, biển đầu H tự hiện màu vàng.
 
 ## Làm một tập
