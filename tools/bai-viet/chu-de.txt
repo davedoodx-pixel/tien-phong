@@ -2,7 +2,7 @@ CHỦ ĐỀ BÀI HẰNG NGÀY (làm từ trên xuống; (luật) là bài phải
 
 [x] 2027-01-01 Cách tính số nút biển số xe, biển mấy nút là đẹp
 [x] 2027-01-02 Checklist trước khi đặt cọc mua biển số đẹp: kiểm tra những gì
-[ ] Biển số sảnh tiến: đủ sáu biển sảnh, sảnh ba số, sảnh bốn số, cách tìm
+[x] 2027-01-02 Biển số sảnh tiến: đủ sáu biển sảnh, sảnh ba số, sảnh bốn số, cách tìm
 [ ] (luật) Mất biển số xe thì làm lại thế nào, có giữ được số cũ không
 [ ] Biển số ông địa 38, 78: ý nghĩa dân gian và số lượng thật
 [ ] (luật) Khung viền, ốp biển số: thế nào thì bị phạt
