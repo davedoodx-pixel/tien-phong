@@ -362,6 +362,8 @@ async function openShare(plates, kind) {
   $("sharePriceText").textContent = pdf ? "Ghi giá trong danh sách" : "Ghi giá trên ảnh";
   $("shareTitle").textContent = pdf ? "Danh sách PDF" : many ? "Ảnh tổng hợp" : "Ảnh chia sẻ";
   $("shareImg").removeAttribute("src");
+  $("shareImg").hidden = false;
+  $("shareSave").dataset.again = "";
   $("shareImg").height = pdf ? 1527 : tall ? TALL : 1080; // khổ A4 là 1080 x 1527
   $("shareImg").classList.toggle("share__img--tall", tall);
   $("shareImg").classList.toggle("share__img--page", pdf);
@@ -410,7 +412,12 @@ async function openShare(plates, kind) {
     ].filter(Boolean).join(" ");
   } catch (err) {
     console.error(err);
-    $("shareNote").textContent = `Chưa tạo được ${pdf ? "danh sách" : "ảnh"}. Bạn đóng khung này rồi thử lại nhé.`;
+    if (stale()) return;
+    $("shareImg").hidden = true;
+    $("shareNote").textContent = `Chưa tạo được ${pdf ? "danh sách" : "ảnh"}. Bạn kiểm tra mạng rồi bấm Thử lại nhé.`;
+    $("shareSave").textContent = "Thử lại";
+    $("shareSave").dataset.again = "1";
+    $("shareSave").hidden = false;
   }
 }
 
@@ -1651,7 +1658,8 @@ function leadDone(title, msg, sms, box = $("leadDone")) {
   box.scrollIntoView({ block: "nearest" });
 }
 
-const goodPhone = (s) => /^(0|\+?84)\d{9}$/.test(s.replace(/[\s.\-()]/g, ""));
+// Di động đầu 03, 05, 07, 08, 09 đủ 10 số; máy bàn đầu 02 đủ 11 số
+const goodPhone = (s) => /^(0|\+?840?)([35789]\d{8}|2\d{9})$/.test(s.replace(/[\s.\-()]/g, ""));
 
 // Gửi thông tin khách về email; báo lỗi thì nơi gọi tự chuyển sang Zalo, SMS
 async function sendLead(subject, fields, raw) {
@@ -2070,7 +2078,7 @@ $("savedImage").addEventListener("click", () => openShare(savedPlates()));
 $("savedClear").addEventListener("click", clearSaved);
 $("freshAll")?.addEventListener("click", () => { clearAll(); $("sort").value = "moi"; apply(); showResults(); });
 for (const id of ["sharePrice", "shareWide", "shareTall", "sharePdf"]) $(id).addEventListener("change", () => openShare(sharing));
-$("shareSave").addEventListener("click", saveSheets);
+$("shareSave").addEventListener("click", (e) => (e.currentTarget.dataset.again ? openShare(sharing) : saveSheets(e)));
 $("sharePrev").addEventListener("click", () => showSheet(shareAt - 1));
 $("shareNext").addEventListener("click", () => showSheet(shareAt + 1));
 $("bulkSave")?.addEventListener("click", () => {

@@ -1324,3 +1324,5 @@ p.lead__error[id]{color:#ff9d8e}
 @container (max-width:139px){.item__zalo{display:none}}
 dd{min-width:0;overflow-wrap:anywhere}
 dd a[href^=mailto]{white-space:normal;word-break:break-all}
+/* Tên tiện ích ở trang chủ dễ bấm trúng hơn trên điện thoại */
+.utils h3 a{display:inline-block;padding:9px 0;margin:-9px 0}
