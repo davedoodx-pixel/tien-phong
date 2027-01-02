@@ -2,7 +2,7 @@
   /opt/giong/bin/python giong.py                 thu hết câu còn thiếu, theo thứ tự lịch đăng
   /opt/giong/bin/python giong.py --phan 0/2      chia việc cho 2 tiến trình chạy song song
   /opt/giong/bin/python giong.py --lai "câu"     thu lại một câu
-Câu nào cũng được máy nghe lại; sai số hoặc sai "bác", "Tiên Phong" thì thu lại. Kết quả ở .cache/cau/."""
+Câu nào cũng được máy nghe lại; sai số hoặc sai "bác", "biển", "Bắc Ninh", "Tiên Phong" thì thu lại. Kết quả ở .cache/cau/."""
 import sys, json, re, subprocess, os, unicodedata, hashlib, glob
 import numpy as np
 from difflib import SequenceMatcher
@@ -18,7 +18,7 @@ def chuan(t):
     return re.sub(r'[^\w\s]', ' ', t).split()
 # Giọng Bắc đọc tr/ch, s/x, d/gi/r như nhau, máy nghe ghi lẫn lộn thì không tính là sai
 bac = lambda ds: [re.sub(r'^(d|gi|r)(?=[^h])', 'z', re.sub(r'^s', 'x', re.sub(r'^tr', 'ch', x))) for x in ds]
-quan = lambda ds: [x for x in ds if x in SO or x in ('bác', 'tiên', 'phong')]
+quan = lambda ds: [x for x in ds if x in SO or x in ('bác', 'tiên', 'phong', 'biển', 'bắc', 'ninh')]
 def cau_cua(kb): return [x.strip() for c in kb['canh'] for x in re.findall(r'[^.?!]+[.?!]', ' '.join(y[0] for y in c['cau']))]
 def thu_tu():
     lich = [int(x) for x in re.findall(r'^\| [^|]+ \| (\d+) \|', open('lich-dang.md').read(), re.M)] if os.path.exists('lich-dang.md') else []
