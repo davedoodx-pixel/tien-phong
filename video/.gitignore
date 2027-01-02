@@ -1,0 +1,10 @@
+# package.json và package-lock.json bị .gitignore ở gốc repo loại ra, nhưng bộ làm video cần có
+!package.json
+!package-lock.json
+node_modules/
+out/
+public/
+.cache/
+*.mp4
+*.wav
+*.csv
