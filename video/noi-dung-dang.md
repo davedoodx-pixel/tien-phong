@@ -145,7 +145,7 @@ Tiên Phong trong video là nhân vật hoạt hình. Giọng đọc do máy t�
 ## 15. T6 19/2 – Tập 29: Đuôi 68, ô tô Bắc Ninh (3/6)
 
 ```
-Bắc Ninh đuôi 68, bác nào thích số sáu thì vào đây. 669.68, 655.68, 661.68, 665.68, 777.68: các bác chọn số mấy, 1 đến 5?
+Đuôi 68 Bắc Ninh, có bác nào thích số sáu không? 669.68, 655.68, 661.68, 665.68, 777.68: các bác chọn số mấy, 1 đến 5?
 Biển trúng đấu giá chỉ chuyển nhượng kèm theo xe đã gắn biển, không bán rời.
 Nhắn tin cho kênh để hỏi tình trạng và giá.
 Tiên Phong trong video là nhân vật hoạt hình. Giọng đọc do máy tạo (AI)
