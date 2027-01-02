@@ -1840,6 +1840,27 @@ const closeOnBackdrop = (dlg) => dlg.addEventListener("click", (e) => {
   if (dlg.open && e.target === dlg && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) dlg.close();
 });
 
+/* ====== CÀI LÊN MÀN HÌNH CHÍNH ====== mở từ biểu tượng thì website tràn màn hình, không còn thanh địa chỉ */
+// Android: trình duyệt báo khi cài được. iPhone, iPad: chỉ có thể chỉ cách làm. Mở trong Zalo, Facebook thì không cài được nên ẩn.
+if (!matchMedia("(display-mode: standalone)").matches && !navigator.standalone) {
+  let ask = null;
+  const show = (on) => { $("setup").hidden = !on; };
+  addEventListener("beforeinstallprompt", (e) => {
+    if (!matchMedia("(pointer: coarse)").matches) return; // máy tính: để trình duyệt tự hiện nút cài
+    e.preventDefault();
+    ask = e;
+    show(true);
+  });
+  addEventListener("appinstalled", () => show(false));
+  show("standalone" in navigator && navigator.maxTouchPoints > 0 && !/Zalo|FBAN|FBAV|Instagram|TikTok|musical_ly|Line\//i.test(navigator.userAgent));
+  $("setupGo").addEventListener("click", () => {
+    if (!ask) { $("setupHow").hidden = false; $("setupHow").scrollIntoView({ block: "nearest" }); return; }
+    ask.prompt();
+    ask = null; // lời mời chỉ dùng được một lần
+    show(false);
+  });
+}
+
 /* ====== MENU & LIÊN HỆ ====== */
 $("menuOpen").addEventListener("click", () => $("menu").showModal());
 $("menuX").addEventListener("click", () => $("menu").close());

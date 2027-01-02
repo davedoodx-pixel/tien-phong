@@ -14,6 +14,10 @@
 
   <link rel="icon" href="assets/favicon-64.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="app.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Biển Tiên Phong" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
 
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="vi_VN" />
@@ -30,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20270112a" />
+  <link rel="stylesheet" href="style.css?v=20270113a" />
   <script>
   // Giao diện Tết tự bật từ 15/12 đến hết 15/1 âm lịch (22/1 đến 20/2/2027, giờ Việt Nam) rồi tự về như cũ.
   // Xem trước: mở trang với ?xemtet=1, tắt bằng ?xemtet=0
@@ -246,6 +250,10 @@
     <!-- menu --><div><b>Dạng biển</b><a href="bien-so-tu-quy">Biển tứ quý</a><a href="bien-so-tam-hoa">Biển tam hoa</a><a href="bien-so-ganh">Biển số gánh</a><a href="bien-so-to">Biển số to 6789</a><a href="bien-so-lap-kep">Biển lặp kép</a><a href="bien-so-nam-sinh">Biển năm sinh</a></div><div><b>Ý nghĩa số</b><a href="bien-so-loc-phat">Biển lộc phát 68, 86</a><a href="bien-so-than-tai">Biển thần tài 39, 79</a><a href="bien-so-phat-tai" aria-current="true">Biển phát tài 83, 38</a><a href="bien-so-ong-dia">Biển Ông Địa 38, 78</a><a href="bien-so-tai-loc">Biển tài lộc 36, 63</a><a href="bien-so-sinh-loc">Biển sinh lộc 56, 58</a></div><div><b>Loại xe</b><a href="bien-so-o-to-dep">Biển ô tô</a><a href="bien-so-xe-may-dep">Biển xe máy</a></div><div><b>Tỉnh thành</b><a href="bien-so-dep-ha-noi">Biển số Hà Nội</a><a href="bien-so-dep-bac-ninh">Biển số Bắc Ninh</a><a href="bien-so-dep-tp-hcm">Biển số TP HCM</a></div><div><b>Ngân sách</b><a href="bien-so-86-90-trieu">Biển 86 – 90 triệu</a><a href="bien-so-100-110-trieu">Biển 100 – 110 triệu</a><a href="bien-so-tren-110-trieu">Biển trên 110 triệu</a><a href="bien-so-tu-150-trieu">Biển từ 150 triệu</a></div><div><b>Đuôi số</b><a href="bien-so-duoi-99">Biển đuôi 99</a><a href="bien-so-duoi-88">Biển đuôi 88</a><a href="bien-so-duoi-79">Biển đuôi 79</a><a href="bien-so-duoi-68">Biển đuôi 68</a><a href="bien-so-duoi-86">Biển đuôi 86</a><a href="bien-so-duoi-66">Biển đuôi 66</a><a href="bien-so-duoi-89">Biển đuôi 89</a><a href="bien-so-duoi-98">Biển đuôi 98</a><a href="bien-so-duoi-55">Biển đuôi 55</a><a href="bien-so-duoi-39">Biển đuôi 39</a></div><div><b>Bài viết</b><a href="quy-trinh-giao-dich-bien-so">Quy trình giao dịch tại Tiên Phong</a><a href="cac-dang-bien-so-dep">Các dạng biển số đẹp</a><a href="chon-bien-so-theo-ngan-sach">Chọn biển số theo ngân sách</a><a href="ky-hieu-bien-so-34-tinh-thanh">Ký hiệu biển số 34 tỉnh thành</a><a href="bien-so-dinh-danh">Biển số định danh là gì</a><a href="mua-ban-xe-kem-bien-so-trung-dau-gia">Mua bán xe kèm biển trúng đấu giá</a><a href="dau-gia-bien-so-xe">Đấu giá biển số xe</a><a href="mau-bien-so-xe">Ý nghĩa màu biển số xe</a></div><!-- /menu -->
   </nav>
   <button class="btn btn--gold" type="button" data-contact>Liên hệ</button>
+  <div class="setup" id="setup" hidden>
+    <button class="btn btn--line" id="setupGo" type="button">Thêm vào màn hình chính</button>
+    <p id="setupHow" role="status" hidden>Bấm nút Chia sẻ của trình duyệt (có máy nằm trong nút ba chấm), rồi chọn <b>Thêm vào MH chính</b>. Lần sau bạn mở từ biểu tượng TP, website hiện tràn màn hình.</p>
+  </div>
 </dialog>
 
 <dialog class="modal" id="modal" aria-labelledby="mTitle">
@@ -339,9 +347,9 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="y-nghia.js?v=20270112a"></script>
-<script src="kho.js?v=20270112a"></script>
-<script src="tho.js?v=20270112a"></script>
-<script src="script.js?v=20270112a"></script>
+<script src="y-nghia.js?v=20270113a"></script>
+<script src="kho.js?v=20270113a"></script>
+<script src="tho.js?v=20270113a"></script>
+<script src="script.js?v=20270113a"></script>
 </body>
 </html>

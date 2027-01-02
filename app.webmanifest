@@ -1,0 +1,44 @@
+{
+  "id": "/",
+  "name": "Biển số đẹp Tiên Phong",
+  "short_name": "Biển Tiên Phong",
+  "description": "Kho biển số đẹp ô tô, xe máy chính chủ của Tiên Phong.",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c0b0a",
+  "theme_color": "#0c0b0a",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon-512-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kho biển số",
+      "url": "/#kho"
+    },
+    {
+      "name": "Biển sắp đấu giá",
+      "url": "/bien-sap-dau-gia"
+    },
+    {
+      "name": "Dịch biển số",
+      "url": "/dich-bien-so"
+    }
+  ]
+}

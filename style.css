@@ -1120,3 +1120,48 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
   .hero__try a:nth-of-type(n+3),.hero__try button:nth-of-type(n+3){display:none}
   .dock{font-size:11px}.dock a,.dock button{font-size:11px}
 }
+
+/* ====== ĐIỆN THOẠI: CÁC KHUNG TRÀN MÀN HÌNH NHƯ ỨNG DỤNG ====== */
+.setup{margin-top:10px}
+.setup .btn{width:100%}
+.setup p{margin-top:10px;font-size:15px;line-height:1.5;color:var(--soft)}
+@media (max-width:640px),(max-height:500px) and (orientation:landscape){
+  .modal:not(.call),.modal:not(.call,.modal--box){width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border-radius:0;box-shadow:none}
+  .modal::backdrop{background:rgba(0,0,0,.6)}
+  .modal__x{z-index:3}
+  /* Liên hệ: tấm trượt lên từ mép dưới */
+  .call{width:min(520px,100%);max-width:none;margin:auto auto 0;border-radius:20px 20px 0 0}
+  .call .modal__body{padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+  /* Biển đã lưu, ảnh chia sẻ: tiêu đề nằm trên thanh đầu, nút bấm nằm ở mép dưới */
+  .modal--box .modal__body,.modal--box:not(.call) .modal__body{display:flex;flex-direction:column;min-height:100%;padding:0 max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px))}
+  .modal--box .modal__body>*{flex:none}
+  .modal--box:not(.call) h2{position:sticky;top:0;z-index:2;margin-inline:-18px;padding:calc(13px + env(safe-area-inset-top,0px)) 64px 13px 18px;font-size:19px;line-height:30px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .modal--box .modal__x{top:calc(6px + env(safe-area-inset-top,0px));margin:calc(6px + env(safe-area-inset-top,0px)) 8px calc(-50px - env(safe-area-inset-top,0px)) auto;background:none}
+  .saved__send,#shareBox .modal__row{position:sticky;bottom:0;margin:auto -18px 0;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
+  .saved__send .modal__row{margin:0;padding:0;border:0}
+  .filters{border-radius:0}
+}
+@media (max-width:640px) and (min-height:501px),(max-width:640px) and (orientation:portrait){
+  /* Chi tiết biển: ảnh sát mép, Zalo và Gọi luôn nằm ở mép dưới */
+  .modal:not(.call,.modal--box) .modal__plate{height:clamp(200px,35vh,340px)}
+  #modalX{top:calc(10px + env(safe-area-inset-top,0px));margin:calc(10px + env(safe-area-inset-top,0px)) 10px calc(-54px - env(safe-area-inset-top,0px)) auto}
+  .modal__plate>small{top:calc(12px + env(safe-area-inset-top,0px))}
+  #modal .modal__body{padding-bottom:0}
+  #modal .modal__ask{order:9;position:sticky;bottom:0;z-index:2;margin:6px -18px 0;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
+  #modal .modal__ask .btn{min-height:52px}
+  #modal{scroll-padding-bottom:90px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .modal:not(.call,.modal--box) .modal__plate{height:100vh;height:100dvh}
+  #modalX{top:10px;right:max(10px,env(safe-area-inset-right,0px))}
+  .saved__send{gap:8px;padding-block:8px}
+  .saved__send .modal__row{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .saved__send .btn{min-height:44px;padding-inline:4px;font-size:14px}
+  #modal .modal__body{padding-right:max(20px,env(safe-area-inset-right,0px))}
+}
+@media (max-width:350px){#modal .modal__ask .btn{padding-inline:12px;font-size:15px}}
+@media (prefers-reduced-motion:no-preference) and (max-width:640px){
+  .modal[open]{animation:len .28s cubic-bezier(.2,.8,.25,1)}
+  .modal[open]::backdrop{animation:hien .28s ease-out}
+}
+@keyframes len{from{transform:translateY(100%)}}
