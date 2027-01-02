@@ -577,7 +577,7 @@ page({
         <p>Phiên trước đã đấu xong. Danh sách mới thường có trước ngày đấu khoảng một tháng và sẽ tự hiện ở đây.</p>
         <a class="btn btn--gold" href="#datso">Gửi trước số bạn thích</a>
         <a class="btn btn--line" href="./#kho">Xem biển có sẵn</a>
-        <div id="dgStock" hidden><h3>Biển trong kho, không phải chờ đấu</h3><div class="list" id="dgStockList"></div></div>
+        <div id="dgStock"><h3>Biển trong kho, không phải chờ đấu</h3><div class="list" id="dgStockList">${'<div class="item item--wait"></div>'.repeat(8)}</div></div>
       </div>
       <div id="dgBox" hidden>
         <div class="chips bids__plans" id="dgPlans" role="group" aria-label="Chọn phiên hoặc ngày đấu"></div>

@@ -308,15 +308,15 @@ const PLACES = Object.entries({
   "nam dinh": "18", "ha nam": "90", "hai duong": "34", "quang binh": "73", "quang nam": "92", "kon tum": "82", "binh dinh": "77", "phu yen": "78",
   "dak nong|dac nong": "48", "ninh thuan": "85", "binh thuan": "86", "binh phuoc": "93", "binh duong": "61", "ba ria vung tau|vung tau|ba ria": "72",
   "long an": "62", "tien giang": "63", "ben tre": "71", "tra vinh": "84", "hau giang": "95", "soc trang": "83", "kien giang": "68", "bac lieu": "94",
-}).flatMap(([names, codes]) => names.split("|").map((n) => [n, codes.split(" ")])).sort((a, b) => b[0].length - a[0].length);
+}).flatMap(([names, codes]) => names.split("|").flatMap((n) => (n.includes(" ") ? [n, n.replace(/ /g, "")] : [n])).map((n) => [n, codes.split(" ")])).sort((a, b) => b[0].length - a[0].length);
 
 const SAY = [ // cách gọi dạng số, cụm dài đứng trước
-  ["loc phat|phat loc", BEAUTY["Lộc phát"][0]], ["than tai", BEAUTY["Thần tài"][0]], ["so ganh|ganh", BEAUTY["Gánh"][0]],
+  ["loc phat|phat loc", BEAUTY["Lộc phát"][0]], ["than tai", BEAUTY["Thần tài"][0]], ["so ganh|ganh", BEAUTY["Gánh"][0]], ["duoi kep", LOOKS["Đuôi kép"][0]],
   ["sanh tien|so tien|sanh", LOOKS["Số tiến"][0]], ["lap kep|kep lap", KINDS["lap-kep"]], ["so lap|lap", KINDS.lap], ["so kep|kep", KINDS.kep],
   ["so to", KINDS["so-to"]], ["phat tai", KINDS["phat-tai"]], ["ong dia", KINDS["ong-dia"]], ["tai loc", KINDS["tai-loc"]], ["sinh loc", KINDS["sinh-loc"]],
   ["nam sinh", KINDS["nam-sinh"]], ["doi xung|so doi", LOOKS["Đối xứng"][0]],
 ];
-const SAY_VEHICLE = [["bien vang|mau vang", (v) => v === "Biển vàng"], ["bien trang|mau trang", (v) => v !== "Biển vàng"], ["o to|oto|xe hoi|xe con", (v) => v === "Ô tô"], ["xe may|mo to|moto", (v) => v === "Xe máy"]];
+const SAY_VEHICLE = [["bien vang|mau vang", (v) => v === "Biển vàng"], ["bien trang|mau trang", (v) => v !== "Biển vàng"], ["o to|oto|xe hoi|xe con|xe tai|xe ban tai", (v) => v === "Ô tô"], ["xe may|mo to|moto", (v) => v === "Xe máy"]];
 
 function readQuery(raw) {
   // "dưới" và "đuôi" bỏ dấu giống nhau nên tách ra trước
@@ -327,13 +327,33 @@ function readQuery(raw) {
   const money = (n, u) => Number(n.replace(",", ".")) * (u === "ty" || u === "ti" ? 1000 : 1);
   const price = (lo, hi) => ({ t: (p) => p.price === undefined || (p.price >= lo && p.price <= hi && p.price > 0), gia: [lo, hi] }); // biển đấu giá chưa có giá thì bỏ qua điều kiện này
 
+  // "3 trăm triệu", "hai trăm rưỡi triệu"
+  const COUNT = { mot: 1, hai: 2, ba: 3, bon: 4, tu: 4, nam: 5, sau: 6, bay: 7, tam: 8, chin: 9 }, many = (x) => COUNT[x] || Number(x);
+  s = s.replace(/\b(\d|mot|hai|ba|bon|nam|sau|bay|tam|chin)\s*tram(?:\s*(\d\d|ruoi))?(?=\s*(?:trieu|tr|cu)\b)/g, (m, a, b) => many(a) * 100 + (b === "ruoi" ? 50 : Number(b || 0)));
   take(new RegExp(`\\b(?:tu\\s+|gia\\s+|tam\\s+|khoang\\s+)*${num}\\s*(?:trieu|tr|ty|ti|cu)?\\s*(?:-|–|den|toi)\\s*${num}\\s*${unit}`), (m) => price(money(m[1], m[3] === "ty" && Number(m[1]) >= 20 ? "" : m[3]), money(m[2], m[3])));
   take(new RegExp(`\\b(?:nho hon|duoi|toi da|khong qua|re hon)\\s*${num}\\s*${unit}`), (m) => price(0, money(m[1], m[2])));
   take(new RegExp(`\\bnho hon\\s*${num}`), (m) => price(0, money(m[1])));
   take(new RegExp(`\\b(?:tren|hon|lon hon|tu)\\s*${num}\\s*${unit}`), (m) => price(money(m[1], m[2]), Infinity));
-  take(new RegExp(`\\b${num}\\s*${unit}`), (m) => { const n = money(m[1], m[2]); return price(n * 0.85, n * 1.15); }); // "100 triệu" là khoảng 100 triệu
+  take(new RegExp(`\\b${num}\\s*${unit}`), (m) => { const n = money(m[1], m[2]); return price(n * 0.9, n * 1.1); }); // "100 triệu" là khoảng 100 triệu
+  take(new RegExp(`\\b(?:gia|tam|khoang|ngan sach|tai chinh)\\s+(?:khoang\\s+|tam\\s+|la\\s+)?${num}\\b(?![.,]?\\d)`), (m) => { const n = money(m[1]); return n >= 20 && n < 2000 && price(n * 0.9, n * 1.1); });
+  // Hỏi rẻ nhất, đắt nhất là hỏi cách xếp
+  s = s.replace(/\b(?:re nhat|gia re|thap nhat|re)\b/, () => { out.order = "priceAsc"; return " "; }).replace(/\b(?:dat nhat|cao nhat|dat tien|dep nhat|xin nhat)\b/, () => { out.order = "priceDesc"; return " "; });
 
+  const codes = []; // nêu hai tỉnh là tìm ở cả hai
+  for (const [name, list] of PLACES) if (s.includes(name)) s = s.replace(new RegExp(`\\b${name}\\b`), () => { codes.push(...list); return " "; });
+  if (codes.length) out.push({ t: (p) => codes.includes(p.head.slice(0, 2)) });
+  // Ngày sinh 15/08/1990: biển có 1508, 0890 hoặc 1990
+  take(/\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d\d)\b/, (m) => {
+    if (Number(m[1]) > 31 || Number(m[2]) > 12) return null;
+    const [day, month] = [m[1], m[2]].map((x) => x.padStart(2, "0")), year = m[3].length === 4 ? m[3] : `${Number(m[3]) < 30 ? 20 : 19}${m[3]}`;
+    return { t: (p) => [day + month, month + year.slice(2), year].some((x) => p.digits.includes(x)), d: year };
+  });
+  // "hợp tuổi 1990": đổi năm sinh ra mệnh
+  take(/\b(?:hop\s+)?(?:tuoi|menh)\s*((?:19|20)\d\d)\b/, (m) => { const { menh } = menhCuaNam(Number(m[1])); return { t: (p) => hopMenh(p.digits).includes(menh) }; });
   take(/\b(?:nam sinh|sinh nam|nam|sn)\s*((?:19|20)\d\d)\b/, (m) => ({ t: (p) => p.digits.includes(m[1]), d: m[1] }));
+  take(/\b(?:nam sinh|sinh nam|nam|sn)\s*(\d\d)\b/, (m) => ({ t: (p) => p.digits.includes(m[1]) }));
+  // "ba số 8", "4 số 9": có ít nhất chừng ấy số đó
+  take(/\b([2-5]|hai|ba|bon|tu|nam)\s*(?:con\s*)?so\s*(\d)\b/, (m) => ({ t: (p) => p.digits.split(m[2]).length > many(m[1]), d: m[2].repeat(many(m[1])) }));
   take(/\b(10|[1-9])\s*nut\b/, (m) => ({ t: (p) => soNut(p.digits).nut === Number(m[1]) }));
   take(/\b(?:khong co|khong|tranh|ko)\s*(?:so\s*)?(\d)\b/g, (m) => ({ t: (p) => !p.digits.includes(m[1]) }));
   take(/\b(?:hop\s+)?(?:menh|hanh)\s*(kim|moc|thuy|hoa|tho)\b/, (m) => { const name = MENH.find((x) => fold(x.toLowerCase()) === m[1]); return { t: (p) => hopMenh(p.digits).includes(name) }; });
@@ -342,17 +362,14 @@ function readQuery(raw) {
     return run ? { t: (p) => p.digits.includes(run), d: run } : { t: (p) => beautyTags(p.digits).includes(name) };
   });
   for (const [names, test] of SAY_VEHICLE) take(new RegExp(`\\b(?:${names})\\b`), () => ({ t: (p) => test(p.vehicle), xe: true }));
-  const codes = []; // nêu hai tỉnh là tìm ở cả hai
-  for (const [name, list] of PLACES) if (s.includes(name)) s = s.replace(new RegExp(`\\b${name}\\b`), () => { codes.push(...list); return " "; });
-  if (codes.length) out.push({ t: (p) => codes.includes(p.head.slice(0, 2)) });
   for (const [names, re] of SAY) take(new RegExp(`\\b(?:${names})\\b`), () => ({ t: (p) => re.test(p.digits) }));
   take(/\b(?:duoi|cuoi|tan cung)\s*(?:so|la|bang)?\s*(\d[\d.]*(?:\s*(?:,|\/|hoac|hay|va)\s*\d[\d.]*)*)/, (m) => {
     const tails = m[1].split(/[^\d.]+/).map((x) => x.replace(/\./g, "")).filter(Boolean);
     return { t: (p) => tails.some((x) => p.digits.endsWith(x)), d: tails[0] };
   });
-  take(/\b(?:bat dau|dau)\s*(?:so|bien|la|bang)?\s*(\d{2}[a-z]{1,2}\d?|\d+)\b/, (m) => (/[a-z]/.test(m[1]) || REGION_BY_CODE[m[1]] ? { t: (p) => p.head.toLowerCase().startsWith(m[1]) } : { t: (p) => p.digits.startsWith(m[1]), d: m[1] }));
+  take(/\b(?:bat dau|dau|ma tinh|ma vung|ma)\s*(?:so|bien|la|bang)?\s*(\d{2}[a-z]{1,2}\d?|\d+)\b/, (m) => (/[a-z]/.test(m[1]) || REGION_BY_CODE[m[1]] ? { t: (p) => p.head.toLowerCase().startsWith(m[1]) } : { t: (p) => p.digits.startsWith(m[1]), d: m[1] }));
 
-  s = s.replace(/\b(?:bien so|bien|so|xe|tim|mua|can|co|chua|cho|toi|minh|muon|dep|gia|re|la|va|o|tai|tinh|thanh pho|tp|dang|loai|mau|cua|em|anh|chi|giup|ban|vip|nao|duoc|hop|nhung|cac|mot|con|kho|voi|thich|hoac|hay|duoi|dau|cuoi|giua)\b/g, " ");
+  s = s.replace(/\b(?:bien so|bien|so|xe|tim|mua|can|co|chua|cho|toi|minh|muon|dep|gia|re|la|va|o|tai|tinh|thanh pho|tp|dang|loai|mau|cua|em|anh|chi|giup|ban|vip|nao|duoc|hop|nhung|cac|mot|con|kho|voi|thich|hoac|hay|duoi|dau|cuoi|giua|nhat|dien|ngan sach|tai chinh|khoang|tam|phong thuy|chinh chu|toan quoc)\b/g, " ");
   let words = s.split(/\s+/).map(searchKey).filter((w) => w.replace(/\*/g, ""));
   // Chữ không hiểu thì bỏ qua nếu phần còn lại đã rõ, còn lại thì coi như không có kết quả
   const known = words.filter((w) => !/^[a-z]{3,}$/.test(w));

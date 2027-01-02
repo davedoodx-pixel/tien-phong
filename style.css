@@ -484,7 +484,7 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
 .footer p{font-size:14px;max-width:56ch}
 .footer__us:not(:has(span)){display:none}
 .footer__us span{display:block}
-.footer__us a{color:var(--gold-hi)}
+.footer__us a{color:var(--gold-hi);text-decoration:underline;text-underline-offset:3px}
 
 /* Liên hệ nhanh */
 .corner{position:fixed;right:24px;bottom:24px;z-index:13;display:flex;align-items:center;gap:12px}
@@ -1033,4 +1033,10 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
   .docs__form label:first-child{grid-column:auto}
   #docWho strong{font-size:17px}
   #docWho button{padding-inline:10px}
+}
+/* Máy gập màn ngoài, rộng dưới 300px */
+@media (max-width:300px){
+  .topbar .brand span{display:none}
+  .hero__try a:nth-of-type(n+3),.hero__try button:nth-of-type(n+3){display:none}
+  .dock{font-size:11px}.dock a,.dock button{font-size:11px}
 }

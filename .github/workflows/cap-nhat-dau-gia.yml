@@ -1,9 +1,9 @@
-# Mỗi ngày hai lần đọc danh sách biển sắp đấu giá trên Cổng thông tin Bộ Công an rồi cập nhật mục "Biển sắp đấu giá".
+# Mỗi ngày vài lần (GitHub hay bỏ bớt lượt hẹn giờ nên đặt dư) đọc danh sách biển sắp đấu giá trên Cổng thông tin Bộ Công an rồi cập nhật mục "Biển sắp đấu giá".
 # Chạy tay: tab Actions > Cập nhật biển sắp đấu giá > Run workflow.
 name: Cập nhật biển sắp đấu giá
 on:
   schedule:
-    - cron: "41 0,10 * * *" # 7h41 và 17h41 giờ Việt Nam
+    - cron: "41 0,3,6,9,12 * * *" # 7h41, 10h41, 13h41, 16h41, 19h41 giờ Việt Nam
   workflow_dispatch:
 
 permissions:

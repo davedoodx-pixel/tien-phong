@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20270107a" />
+  <link rel="stylesheet" href="style.css?v=20270108a" />
   <script>
   // Giao diện Tết tự bật từ 15/12 đến hết 15/1 âm lịch (22/1 đến 20/2/2027, giờ Việt Nam) rồi tự về như cũ.
   // Xem trước: mở trang với ?xemtet=1, tắt bằng ?xemtet=0
@@ -122,7 +122,7 @@
         <p>Biển ô tô, xe máy toàn quốc. <span>Tìm theo số bạn thích, tỉnh thành hoặc ngân sách.</span> Ưng biển nào, nhắn Zalo để được tư vấn trực tiếp.</p>
       </div>
       <div class="hero__find">
-        <form class="search" id="heroForm" role="search">
+        <form class="search" id="heroForm" role="search" aria-label="Tìm ở đầu trang">
           <label class="sr" for="heroQ">Nhập số cần tìm</label>
           <input id="heroQ" type="search" aria-controls="filters" autocomplete="off" enterkeyhint="search" placeholder="Ví dụ: đuôi 68, tứ quý" />
           <button class="btn btn--gold" type="submit">Tìm biển</button>
@@ -298,7 +298,7 @@
   <section class="deals" id="bangiao">
     <div class="wrap">
       <h2>Bàn giao biển cho khách</h2>
-      <div class="photos photos--deals">
+      <div class="photos photos--deals" tabindex="0" role="group" aria-label="Ảnh bàn giao biển">
         <figure><img src="assets/giao4.webp" width="748" height="598" loading="lazy" alt="Tiên Phong trao biển 30L-333.31 cho khách tại văn phòng" /><figcaption>30L-333.31</figcaption></figure>
         <figure><img src="assets/giao2.webp" width="1000" height="800" loading="lazy" alt="Tiên Phong bắt tay khách bên xe gắn biển 99B-339.93" /><figcaption>99B-339.93</figcaption></figure>
         <figure><img src="assets/giao3.webp" width="900" height="720" loading="lazy" alt="Tiên Phong trao biển 99B-338.99 cho khách" /><figcaption>99B-338.99</figcaption></figure>
@@ -550,8 +550,8 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="y-nghia.js?v=20270107a"></script>
-<script src="kho.js?v=20270107a"></script>
-<script src="script.js?v=20270107a"></script>
+<script src="y-nghia.js?v=20270108a"></script>
+<script src="kho.js?v=20270108a"></script>
+<script src="script.js?v=20270108a"></script>
 </body>
 </html>

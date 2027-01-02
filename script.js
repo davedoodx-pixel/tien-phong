@@ -458,7 +458,7 @@ async function saveSheets() {
 
 /* ====== HIỂN THỊ ====== */
 let DATA = [];
-let shown = [];
+let near = [], shown = [];
 let visible = PAGE_SIZE;
 
 const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5.2 5.2 0 0 1 7.4-7.4l.4.5.4-.5a5.2 5.2 0 0 1 7.4 7.4z"/></svg>`;
@@ -1146,9 +1146,9 @@ function apply() {
     plateAsc: (a, b) => a.plate.localeCompare(b.plate),
     moi: (a, b) => (b.fresh || "").localeCompare(a.fresh || ""),
   };
-  if (sorts[$("sort").value]) shown.sort(sorts[$("sort").value]);
-  else shown = suggest(shown);
-  const near = shown.length ? [] : nearest(match.conds);
+  const order = sorts[$("sort").value || match.conds.order];
+  shown = order ? shown.sort(order) : suggest(shown);
+  near = shown.length ? [] : nearest(match.conds);
 
   visible = PAGE_SIZE;
   $("count").textContent = shown.length === POOL.length ? `${POOL.length} biển` : `${shown.length} trong ${POOL.length} biển`;
@@ -1314,8 +1314,9 @@ function addSeen(plate) {
 /* ====== CHI TIẾT ====== */
 // Chuyển sang biển trước, biển sau trong danh sách đang xem
 let stepAt = -1;
+const stepList = () => (shown.length ? shown : near); // không có biển khớp thì lướt trong các biển gần giống
 function step(by) {
-  const p = shown[stepAt + by];
+  const p = stepList()[stepAt + by];
   if (stepAt >= 0 && p) openPlate(p.plate);
 }
 
@@ -1326,9 +1327,9 @@ function openPlate(plate) {
   $("mPlate").innerHTML = moto ? "" : plateHTML(p);
   $("mBike").innerHTML = moto ? bikeHTML(p) : "";
   $("modal").classList.toggle("modal--moto", moto);
-  stepAt = shown.indexOf(p);
+  stepAt = stepList().indexOf(p);
   $("mPrev").hidden = stepAt < 1;
-  $("mNext").hidden = stepAt < 0 || stepAt >= shown.length - 1;
+  $("mNext").hidden = stepAt < 0 || stepAt >= stepList().length - 1;
   addSeen(p.plate);
   tick("xem", p.plate);
   $("mTitle").textContent = `Biển số ${p.plate}`;
@@ -1539,7 +1540,7 @@ async function load() {
   }
   try {
     const days = fetch("bien-moi.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const res = await fetch(SHEET_URL, { cache: "no-store" });
+    const res = await fetch(SHEET_URL, { cache: "no-store", priority: "high" });
     if (!res.ok) throw new Error(`Google Sheet trả về ${res.status}`);
     DATA = readStock(await res.text());
     if (!DATA.length) throw new Error("Google Sheet không có biển hợp lệ");
@@ -1555,7 +1556,7 @@ async function load() {
     renderPlatePage();
     renderLost();
     // Trang sắp đấu giá lúc chưa có phiên mới: giới thiệu biển có sẵn
-    if ($("dgStock")) { $("dgStockList").innerHTML = suggest(DATA).slice(0, 8).map(cardHTML).join(""); $("dgStock").hidden = false; }
+    if ($("dgStock")) { $("dgStockList").innerHTML = suggest(DATA).slice(0, 8).map(cardHTML).join(""); }
     renderShow();
     renderMotoTile();
     renderPicks();
@@ -1576,6 +1577,7 @@ async function load() {
     if (lostPlate) $("altNote").textContent = "Chưa kiểm tra được kho. Bạn tải lại trang hoặc nhắn Zalo giúp chúng tôi nhé.";
     if ($("setNote")) $("setNote").textContent = "Chưa tải được kho biển. Bạn tải lại trang hoặc nhắn Zalo giúp chúng tôi nhé.";
     if ($("fast")) $("fast").hidden = true;
+    if ($("dgStock")) $("dgStock").hidden = true;
     if (!list) return;
     list.innerHTML = "";
     $("count").textContent = "";

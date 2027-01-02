@@ -3,7 +3,7 @@
 name: Cập nhật trang biển số
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17,47 * * * *" # đặt hai lượt mỗi giờ vì GitHub hay bỏ bớt
   workflow_dispatch:
     inputs:
       cho_phep_xoa:
