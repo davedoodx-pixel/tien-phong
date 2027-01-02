@@ -19,8 +19,9 @@ for (const key of ["slug", "title", "h1", "name", "desc"]) {
   const seen = new Map();
   for (const a of ARTICLES) { need(!seen.has(a[key]), a.slug, `trùng ${key} với ${seen.get(a[key])}`); seen.set(a[key], a.slug); }
 }
+const MAX_PER_DAY = 2;
 const days = DAILY.map((a) => a.date);
-need(new Set(days).size === days.length, "bai-viet", "có hai bài cùng một ngày");
+for (const d of new Set(days)) { const n = days.filter((x) => x === d).length; need(n <= MAX_PER_DAY, "bai-viet", `ngày ${d} có ${n} bài, tối đa ${MAX_PER_DAY}`); }
 
 const sets = new Map(ARTICLES.map((a) => [a, shingles(a)]));
 for (const a of DAILY) {

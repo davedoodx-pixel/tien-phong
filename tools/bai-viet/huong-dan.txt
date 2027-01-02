@@ -1,6 +1,7 @@
 CÁCH VIẾT BÀI HẰNG NGÀY CHO BIENSODEPTIENPHONG.COM
 
 Mỗi bài là một file: tools/bai-viet/<năm-tháng-ngày>-<đường-dẫn-không-dấu>.mjs (ngày theo giờ Việt Nam).
+Mỗi ngày hai bài: một bài buổi sáng, một bài buổi chiều, khác chủ đề nhau.
 Xem 2027-01-01-cach-tinh-so-nut-bien-so-xe.mjs làm mẫu. Không sửa bài cũ, không sửa file HTML bằng tay.
 
 NGƯỜI ĐỌC: người đang muốn có biển số đẹp hoặc đang làm thủ tục xe. Họ cần câu trả lời, không cần bài dài.
