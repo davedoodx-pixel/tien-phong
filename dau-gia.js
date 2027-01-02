@@ -51,8 +51,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("gcNote").textContent = "Đang tìm biển cùng số đã trúng…";
     $("gcTable").hidden = $("gcAgain").hidden = true;
     Object.assign($("gcZalo"), { href: zaloLink(msg) }).dataset.msg = msg;
-    // Trang kết quả của VPA lọc sẵn theo 5 số của biển (mẫu link lấy từ thanh địa chỉ khi tìm trên trang đó)
-    $("gcVpa").href = `https://dgbs.vpa.com.vn/ket-qua-dau-gia?page=1&limit=5&plateFilter=${p.digits}&fromDate=&toDate=`;
+    $("gcVpa").dataset.so = p.head + p.digits;
     $("giaCu").showModal();
     $("giaCu").scrollTop = 0;
     let found;
@@ -143,6 +142,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("dgList").addEventListener("click", (e) => { const b = e.target.closest("[data-gia]"); if (b) openOld(list.at(+b.dataset.gia)); });
   $("gcX").addEventListener("click", () => $("giaCu").close());
   closeOnBackdrop($("giaCu"));
+  // Danh sách biển của VPA có bảng giá tham khảo mới nhất, nhưng link không lọc sẵn được: chép số để khách dán vào ô tìm
+  $("gcVpa").addEventListener("click", () => copy($("gcVpa").dataset.so));
   const u = new URLSearchParams(location.search);
   $("dgQ").value = u.get("q") || "";
   $("dgDang").value = KINDS_BID.includes(u.get("dang")) ? u.get("dang") : "";
