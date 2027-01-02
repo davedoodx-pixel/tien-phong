@@ -53,7 +53,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     Object.assign($("gcZalo"), { href: zaloLink(msg) }).dataset.msg = msg;
     // Trang kết quả của VPA lọc sẵn theo 5 số của biển (mẫu link lấy từ thanh địa chỉ khi tìm trên trang đó)
     $("gcVpa").href = `https://dgbs.vpa.com.vn/ket-qua-dau-gia?page=1&limit=5&plateFilter=${p.digits}&fromDate=&toDate=`;
-    $("gcVpa").textContent = `Xem kết quả mới của số ${p.serial} trên VPA`;
     $("giaCu").showModal();
     $("giaCu").scrollTop = 0;
     let found;
