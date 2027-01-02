@@ -921,13 +921,16 @@ const slides = [...document.querySelectorAll("#show .slide")];
 let slideAt = 0, slideReady = [slides[0]];
 // Nhóm biển cho từng banner; banner không đủ biển thì bỏ qua
 const SLIDE_PLATES = {
+  top: () => true,
   lon: (p) => KINDS["so-to"].test(p.digits),
+  kep: (p) => KINDS["lap-kep"].test(p.digits),
+  re: (p) => p.price > 0 && p.price < 100,
+  hn: (p) => /^(29|30)/.test(p.head),
   tam: (p) => p.tags.some((b) => b.startsWith("Tam hoa")),
   bien: (p) => p.tags.includes("Lộc phát"),
   ngay: (p) => p.tags.includes("Thần tài"),
   phong: (p) => p.price >= 150,
   ho: () => true,
-  tuong: () => true,
 };
 function fillSlides() {
   const used = new Set(cars.map((b) => b.dataset.view)), byPrice = DATA.filter((p) => p.vehicle === "Ô tô").sort((a, b) => b.price - a.price);
@@ -949,11 +952,13 @@ async function loadSlides() {
   for (const s of slides.slice(1)) {
     if (s.querySelector("img") || (s.querySelector("[data-slot]") && !s.dataset.full)) continue;
     const img = new Image(...(phone.matches ? [980, 733] : [1983, 793])), pic = document.createElement("picture");
-    img.alt = s.dataset.alt || "";
-    pic.innerHTML = `<source media="(max-width:640px)" srcset="assets/${s.dataset.bg}-dt.webp" width="980" height="733" />`;
+    const tet = root.classList.contains("tet") && "tet" in s.dataset, bg = s.dataset.bg + (tet ? "-tet" : ""), title = s.querySelector("[data-tet]");
+    if (tet && title) title.textContent = title.dataset.tet;
+    img.alt = "";
+    pic.innerHTML = `<source media="(max-width:640px)" srcset="assets/${bg}-dt.webp" width="980" height="733" />`;
     pic.append(img);
     s.prepend(pic);
-    img.src = `assets/${s.dataset.bg}.webp`;
+    img.src = `assets/${bg}.webp`;
     try { await img.decode(); } catch { pic.remove(); continue; } // ảnh lỗi thì bỏ banner đó
     slideReady = slides.filter((x) => x === slides[0] || slideReady.includes(x) || x === s);
     drawSlideNav();
