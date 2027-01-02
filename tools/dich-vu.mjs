@@ -54,8 +54,9 @@ export const BID = {
       ["Tiền đặt trước biển VIP đấu lại", "500 triệu", "50 triệu"],
       ["Tiền hồ sơ mỗi biển", "100.000 đ", "50.000 đ"],
       ["Mỗi bước giá", "5 triệu", "500.000 đ"],
+      ["<b>Phí dịch vụ của Tiên Phong</b>", "<b>Từ 5 triệu</b>, tuỳ biển", "<b>Từ 2 triệu</b>, tuỳ biển"],
     ]) + p("Biển VIP là ngũ quý từ 555.55 đến 999.99 và sảnh tiến 567.89. Mức 500 triệu áp dụng khi biển được đưa ra đấu lại sau lần thứ hai.", "Tiền đặt trước được trừ vào tiền trúng. Nếu không trúng, tiền này được hoàn trong 3 ngày làm việc kể từ khi kết thúc cuộc đấu giá.",
-      "<b>Phí dịch vụ</b> của Tiên Phong tuỳ biển và mức giá bạn muốn trả. Chúng tôi báo một số tiền cụ thể, hai bên đồng ý rồi mới đăng ký, sau đó không thu thêm. Bạn nên hỏi rõ khoản phải trả khi trúng và khi không trúng.", "Ngoài ra còn lệ phí đăng ký xe khi bạn gắn biển.")],
+      "<b>Phí dịch vụ tính từ 5 triệu với ô tô, từ 2 triệu với xe máy.</b> Đây là mức thấp nhất, không phải mức cố định: phí của từng biển có thể cao hơn. Chúng tôi báo một số tiền cụ thể cho biển bạn chọn, hai bên đồng ý rồi mới đăng ký, sau đó không thu thêm. Bạn nên hỏi rõ khoản phải trả khi trúng và khi không trúng.", "Ngoài ra còn lệ phí đăng ký xe khi bạn gắn biển.")],
     ["Điều cần biết trước khi nhờ", ul(
       "<b>Không ai chắc trúng.</b> Giá cuối cùng tuỳ vào số người cùng thích biển đó. Nơi nào hứa chắc trúng, bạn nên cẩn thận.",
       "<b>Trúng mà bỏ thì mất tiền.</b> Quá 30 ngày không nộp đủ, số tiền đã nộp không được hoàn và người trúng không được đấu giá trong 12 tháng.")],

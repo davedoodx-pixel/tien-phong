@@ -610,7 +610,7 @@ page({
       <p class="lead__error" id="bidError" role="alert" hidden>Bạn nhập con số hoặc đuôi số muốn tìm.</p>
     </div>
     <div class="wrap prose__in">
-      <article><h2>Nhờ đấu giá hộ thế nào?</h2><p>Bấm “Nhờ đấu giá hộ” ở biển bạn thích để gửi số biển qua Zalo. Hai bên chốt giá cao nhất và phí dịch vụ trước khi đăng ký. Biển trúng đứng tên bạn. <a href="${BID.slug}">Xem sáu bước và chi phí</a></p></article>
+      <article><h2>Nhờ đấu giá hộ thế nào?</h2><p>Bấm “Nhờ đấu giá hộ” ở biển bạn thích để gửi số biển qua Zalo. Phí dịch vụ từ 5 triệu với ô tô, từ 2 triệu với xe máy, tuỳ biển. Hai bên chốt phí và giá cao nhất trước khi đăng ký. Biển trúng đứng tên bạn. <a href="${BID.slug}">Xem sáu bước và chi phí</a></p></article>
       <article><h2>Lịch đấu được công bố thế nào?</h2><p>Bộ Công an công bố danh sách cả phiên trước khoảng một tháng, sau đó đăng lịch từng ngày trước 3 đến 7 ngày. Biển chưa xếp ngày vẫn có thể gửi trước, chúng tôi theo dõi lịch và báo bạn.</p></article>
       <article><h2>Vì sao cần gửi sớm?</h2><p>Tiền hồ sơ và tiền đặt trước phải nộp trước ngày đấu khoảng hai ngày. Quá hạn đó thì không đăng ký được nữa, nên trang này cũng ẩn phiên đã hết hạn.</p></article>
       <article><h2>Phải nộp những khoản nào?</h2><p>Mỗi biển ô tô nộp 40 triệu tiền đặt trước và 100.000 đ tiền hồ sơ, mỗi biển xe máy nộp 5 triệu và 50.000 đ. Biển VIP đấu lại sau lần thứ hai phải đặt trước 500 triệu với ô tô, 50 triệu với xe máy. Tiền đặt trước được trừ vào tiền trúng, không trúng thì được hoàn lại.</p></article>
