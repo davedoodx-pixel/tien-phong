@@ -1,4 +1,11 @@
 /* TIÊN PHONG – đen than & vàng đồng theo bộ nhận diện */
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(assets/font/bvp-400.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:500;font-display:swap;src:url(assets/font/bvp-500.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(assets/font/bvp-600.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(assets/font/bvp-700.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:700;font-display:swap;src:url(assets/font/mont-700.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:800;font-display:swap;src:url(assets/font/mont-800.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(assets/font/barlow-700.woff2) format("woff2")}
 :root{
   color-scheme:dark;
   --shade:12 11 10;
@@ -105,9 +112,9 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .ads{padding-top:14px;background:var(--black)}
 .ads__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border:1px solid #665742;border-radius:14px}
 .ads__track::-webkit-scrollbar{display:none}
-.ad{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:space-between;gap:16px;height:96px;padding:0 28px;background:linear-gradient(90deg,rgb(var(--ad)) 30%,rgb(var(--ad)/.1)),url(assets/dau-trang.webp) right 36%/78% auto rgb(var(--ad));color:var(--ink);text-decoration:none;overflow:hidden}
+.ad{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:space-between;gap:16px;height:96px;padding:0 28px;background:linear-gradient(90deg,rgb(var(--ad)) 30%,rgb(var(--ad)/.1)),url(assets/dai-xe.webp) right 36%/78% auto rgb(var(--ad));color:var(--ink);text-decoration:none;overflow:hidden}
 .ad--alt{background-position:0 0,right 46%;background-size:auto,62% auto}
-.ad--moto{background:linear-gradient(90deg,rgb(var(--ad)) 52%,rgb(var(--ad)/.1)),url(assets/xe-may.webp) right 30%/50% auto rgb(var(--ad))}
+.ad--moto{background:linear-gradient(90deg,rgb(var(--ad)) 52%,rgb(var(--ad)/.1)),url(assets/xe-may-nho.webp) right 30%/50% auto rgb(var(--ad))}
 .ad:focus-visible{outline-offset:-4px;border-radius:13px}
 .ad__text{min-width:0}
 .ad b{display:block;font:800 24px/1.25 var(--head);color:var(--gold-hi)}
@@ -648,10 +655,10 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
   body{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
   .topbar__in{gap:12px;min-height:58px}
   .ads{padding-top:10px}
-  .ad{height:84px;padding:0 14px;gap:10px;background:linear-gradient(90deg,rgb(var(--ad)) 35%,rgb(var(--ad)/.1)),url(assets/dau-trang-dt.webp) right 30%/110% auto rgb(var(--ad))}
+  .ad{height:84px;padding:0 14px;gap:10px;background:linear-gradient(90deg,rgb(var(--ad)) 35%,rgb(var(--ad)/.1)),url(assets/dai-xe-dt.webp) right 30%/110% auto rgb(var(--ad))}
   .ad--alt{background-position:0 0,right 47%;background-size:auto,100% auto}
   .ads__nav button{width:24px}
-  .ad--moto{background:linear-gradient(90deg,rgb(var(--ad)) 42%,rgb(var(--ad)/.1)),url(assets/xe-may.webp) right 30%/62% auto rgb(var(--ad))}
+  .ad--moto{background:linear-gradient(90deg,rgb(var(--ad)) 42%,rgb(var(--ad)/.1)),url(assets/xe-may-nho.webp) right 30%/62% auto rgb(var(--ad))}
   .ad--photo{background:linear-gradient(90deg,rgb(var(--ad)),#1a1613)}
   .ad b{font-size:17px}
   .ad small{margin-top:2px;font-size:14px}
@@ -1165,3 +1172,8 @@ details p{padding-bottom:18px;max-width:68ch;color:var(--muted)}
   .modal[open]::backdrop{animation:hien .28s ease-out}
 }
 @keyframes len{from{transform:translateY(100%)}}
+/* Giữ sẵn chỗ cho phần hiện sau, để trang không bị nhích khi tải xong */
+.hero__note.cho{visibility:hidden}
+.ads:not(.du) .ad--moto{background-image:none}
+@media (max-width:640px){.hero__bid{min-height:81px}}
+@media (max-width:640px){.lead-in .lead-in__stat{min-height:3.2em}}

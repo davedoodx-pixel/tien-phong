@@ -10,7 +10,7 @@ import { ARTICLES, DAILY, GUIDES, UPDATED } from "./articles.mjs";
 
 const root = new URL("../", import.meta.url);
 const { DIGITS, PHRASES, MENH, HANH_SO, SINH, KHAC, soTheoMenh, menhCuaNam } = createRequire(import.meta.url)("../y-nghia.js");
-const { PROVINCES } = createRequire(import.meta.url)("../kho.js");
+const { PROVINCES, SHEET_URL } = createRequire(import.meta.url)("../kho.js");
 const SITE = "https://biensodeptienphong.com/";
 const TOOLS = "Tiện ích";
 const DECODE = { slug: "dich-bien-so", name: "Dịch biển số", group: TOOLS };
@@ -60,6 +60,10 @@ home = home.replace(/("@type": "Organization",\n)[\s\S]*?( {4}"name": )/, (m, a,
   C.address && ["address", { "@type": "PostalAddress", streetAddress: C.address, addressCountry: "VN" }],
   (C.facebook || C.tiktok) && ["sameAs", [C.facebook, C.tiktok].filter(Boolean)],
 ].filter(Boolean).map(([k, v]) => `    "${k}": ${JSON.stringify(v)},\n`).join("") + b);
+// Địa chỉ kho và danh sách banner lớn cho đoạn mã ở đầu trang
+const fill = (key, value) => { const re = new RegExp(`/\\*${key}\\*/[\\s\\S]*?/\\*het\\*/`); if (!re.test(home)) throw new Error(`Không thấy /*${key}*/ trong index.html`); home = home.replace(re, () => `/*${key}*/${JSON.stringify(value)}/*het*/`); };
+fill("kho", SHEET_URL);
+fill("ds", [...home.matchAll(/<div class="scene slide slide--(\w+)([^"]*)" data-bg="([\w-]+)"([^>]*)>/g)].map(([, key, cls, bg, rest]) => [key, bg, / data-tet/.test(rest) ? 1 : 0, /tuong|^lon$/.test(cls + key) ? 1 : 0]));
 writeFileSync(new URL("index.html", root), home);
 
 const cut = (from, to) => {
@@ -70,7 +74,7 @@ const cut = (from, to) => {
 // Liên kết tới các mục chỉ có ở trang chủ
 const local = (html) => html.replace(/href="#(top|kho|bangiao|dichvu|hoidap)"/g, (m, id) => `href="./${id === "top" ? "" : `#${id}`}"`);
 
-const head = cut("<head>", "</head>");
+const head = cut("<head>", "</head>").replace(/ *<!-- dau-banner[\s\S]*?<!-- \/dau-banner -->\n/, "");
 const header = cut('<header class="topbar">', "</header>");
 const stock = cut('<section class="stock"', "</section>");
 const contact = cut('<section class="contact"', "</section>");
@@ -109,7 +113,7 @@ ${main}
   ${contact}
 </main>
 
-${here(local(js ? tail.replace(/(<script src=")(script\.js)(\?v=\w+)/, `$1${js}$3"></script>\n$1$2$3`) : tail), slug, parent)}`;
+${here(local(js ? tail.replace(/(<script fetchpriority="high" src=")(script\.js)(\?v=\w+)/, `$1${js}$3"></script>\n$1$2$3`) : tail), slug, parent)}`;
   // Trang nằm trong thư mục con dùng <base>, nên link tới mục trong trang phải kèm tên trang
   writeFileSync(new URL(`${slug}.html`, root), base ? html.replaceAll('href="#', `href="${slug}#`) : html);
 }

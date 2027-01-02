@@ -28,11 +28,12 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://docs.google.com" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20270113a" />
+  <script>
+  // Gọi kho biển ngay từ đầu trang để biển hiện sớm; script.js dùng lại kết quả này. Địa chỉ lấy từ kho.js khi chạy tools/build-pages.mjs
+  window.khoSom = fetch(/*kho*/"https://docs.google.com/spreadsheets/d/e/2PACX-1vQGJYtpEuCETMz-ZDWaOAqComosxmBY3-FcfIgcP8Vo9g6ZehiCJZjquF_CkgLKLUary2_uaYW8ctT_/pub?output=csv"/*het*/, { cache: "no-store", priority: "high" });
+  khoSom.catch(function () {});
+  </script>
   <script>
   // Giao diện Tết tự bật từ 15/12 đến hết 15/1 âm lịch (22/1 đến 20/2/2027, giờ Việt Nam) rồi tự về như cũ.
   // Xem trước: mở trang với ?xemtet=1, tắt bằng ?xemtet=0
@@ -45,6 +46,31 @@
     }
   })(document);
   </script>
+  <!-- dau-banner: chỉ trang chủ -->
+  <script>
+  // Mỗi lần vào trang, banner lớn bắt đầu ở banner kế tiếp banner khách xem gần nhất. Chọn từ đây để ảnh đó được tải trước.
+  // Danh sách lấy từ các khối .slide khi chạy tools/build-pages.mjs: [tên, ảnh, có bản Tết, tường chỉ có biển]
+  (function (w, d) {
+    var ds = /*ds*/[["xe","dau-trang",0,0],["top","lon-tuong",1,1],["tam","lon-tam",0,0],["bien","lon-bien",0,0],["kep","lon-tuong",1,1],["ho","lon-ho",0,0],["ngay","lon-ngay",0,0],["hn","lon-tuong",1,1],["phong","lon-phong",1,0],["re","lon-tuong",1,1],["lon","lon-nen",0,1]]/*het*/, tet = d.documentElement.classList.contains("tet"), truoc = "", i = -1;
+    try { truoc = localStorage.bannerLon || ""; } catch (e) {}
+    ds.forEach(function (x, n) { if (x[0] === truoc) i = n; });
+    if (i >= 0) i = (i + 1) % ds.length;
+    else { do i = Math.floor(Math.random() * ds.length); while (ds[i][3]); } // khách mới: tránh tường còn trống lúc chờ kho
+    w.bannerDau = i;
+    w.tenAnh = function (x) { return "assets/" + x[1] + (tet && x[2] ? "-tet" : ""); };
+    w.dsBanner = ds;
+    [["(max-width:640px)", "-dt"], ["(min-width:640.1px)", ""]].forEach(function (k) {
+      var l = d.createElement("link");
+      l.rel = "preload"; l.as = "image"; l.media = k[0]; l.href = w.tenAnh(ds[i]) + k[1] + ".webp"; l.setAttribute("fetchpriority", "high");
+      d.head.appendChild(l);
+    });
+  })(window, document);
+  </script>
+  <!-- /dau-banner -->
+  <link rel="preload" href="assets/font/mont-800.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/font/bvp-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/font/bvp-600.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="style.css?v=20270114a" />
 
   <script type="application/ld+json">
   {
@@ -106,14 +132,26 @@
         <a class="ad ad--alt" href="bien-so-loc-phat"><span class="ad__text"><b>Biển lộc phát 68,&nbsp;86</b><small>Lời chúc ai nghe cũng hiểu</small></span><span class="ad__plates" data-ad="beauty:Lộc phát" aria-hidden="true"></span></a>
         <a class="ad" href="bien-so-tren-110-trieu"><span class="ad__text"><b>Biển theo ngân sách</b><small>Bốn mức giá cho biển ô tô</small></span><span class="ad__plates" data-ad="budget" aria-hidden="true"></span></a>
         <a class="ad ad--moto" href="bien-so-xe-may-dep"><span class="ad__text"><b>Biển xe máy đẹp</b><small>Tam hoa, tứ quý, thần tài</small></span><span class="ad__plates" data-ad="vehicle:Xe máy" aria-hidden="true"></span></a>
-        <a class="ad ad--photo" href="quy-trinh-giao-dich-bien-so"><span class="ad__text"><b>Giao dịch rõ từng bước</b><small>Xem quy trình tại Tiên Phong</small></span><img src="assets/giao2.webp" width="1000" height="800" loading="lazy" alt="" /></a>
+        <a class="ad ad--photo" href="quy-trinh-giao-dich-bien-so"><span class="ad__text"><b>Giao dịch rõ từng bước</b><small>Xem quy trình tại Tiên Phong</small></span><img src="assets/giao2-nho.webp" width="500" height="400" loading="lazy" alt="" /></a>
         <a class="ad" href="bien-so-nam-sinh"><span class="ad__text"><b>Tìm biển theo năm sinh</b><small>Năm của bạn, của con, năm cưới</small></span><span class="ad__plates" data-ad="kind:nam-sinh" aria-hidden="true"></span></a>
         <a class="ad" href="bien-so-hop-menh"><span class="ad__text"><b>Tìm biển hợp mệnh</b><small>Nhập năm sinh, xem số hợp</small></span><span class="ad__plates" data-ad="menh:Kim" aria-hidden="true"></span></a>
         <a class="ad ad--alt" href="bien-so-than-tai"><span class="ad__text"><b>Biển thần tài 39,&nbsp;79</b><small>Hợp với người kinh doanh</small></span><span class="ad__plates" data-ad="beauty:Thần tài" aria-hidden="true"></span></a>
         <a class="ad ad--alt ad--thuong" href="bien-so-tam-hoa"><span class="ad__text"><b>Biển tam hoa</b><small>Ba số giống nhau liền nhau</small></span><span class="ad__plates" data-ad="beauty:Tam hoa" aria-hidden="true"></span></a>
-        <a class="ad ad--photo" href="dau-gia-ho"><span class="ad__text"><b>Nhận đấu giá hộ</b><small>Bạn chọn số, chúng tôi vào phòng đấu</small></span><img src="assets/giao3.webp" width="900" height="720" loading="lazy" alt="" /></a>
+        <a class="ad ad--photo" href="dau-gia-ho"><span class="ad__text"><b>Nhận đấu giá hộ</b><small>Bạn chọn số, chúng tôi vào phòng đấu</small></span><img src="assets/giao3-nho.webp" width="500" height="400" loading="lazy" alt="" /></a>
       </div>
-      <div class="ads__nav" id="adsNav" hidden></div>
+      <script>
+      // Banner nhỏ cũng bắt đầu ở banner kế tiếp banner khách xem gần nhất
+      (function (t) {
+        var tet = document.documentElement.classList.contains("tet"), truoc = "", i = -1;
+        t.querySelectorAll(tet ? ".ad--thuong" : ".ad--tet").forEach(function (a) { a.remove(); });
+        var ds = [].slice.call(t.children);
+        try { truoc = localStorage.bannerNho || ""; } catch (e) {}
+        ds.forEach(function (a, n) { if (a.getAttribute("href") === truoc) i = n; });
+        i = i < 0 ? Math.floor(Math.random() * ds.length) : (i + 1) % ds.length;
+        t.scrollLeft = i * t.clientWidth;
+      })(document.getElementById("adsTrack"));
+      </script>
+      <div class="ads__nav" id="adsNav"></div>
     </div>
   </section>
 
@@ -140,10 +178,10 @@
         <a class="hero__bid" href="bien-sap-dau-gia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.500 4 6 6M11 6.500l6 6M15 5.500 12.500 8m6 1L16 11.500M13 9.500 4 18.500l1.700 1.700 9-9M13 20.500h7"/></svg><span><b>Biển sắp đấu giá</b><small id="heroBid">Xem lịch, nhờ Tiên Phong đấu giá hộ</small></span><i aria-hidden="true"></i></a>
       </div>
     </div>
-    <!-- Banner lớn tự trượt: mỗi khối .slide là một banner. data-bg là tên ảnh trong assets (mùa Tết thêm -tet nếu có data-tet, bản điện thoại thêm -dt), chỉ tải sau khi trang đã hiện xong -->
+    <!-- Banner lớn tự trượt: mỗi khối .slide là một banner. data-bg là tên ảnh trong assets (mùa Tết thêm -tet nếu có data-tet, bản điện thoại thêm -dt), ảnh tải dần khi sắp tới lượt -->
     <div class="show" id="show" role="group" aria-label="Banner lớn">
-      <div class="scene slide slide--xe now">
-        <picture><source media="(max-width:640px)" srcset="assets/dau-trang-dt.webp" width="980" height="733" /><img src="assets/dau-trang.webp" width="1983" height="793" alt="Dàn xe sang gắn biển số đẹp trước thành phố về đêm" fetchpriority="high" /></picture>
+      <div class="scene slide slide--xe now" data-bg="dau-trang" data-alt="Dàn xe sang gắn biển số đẹp trước thành phố về đêm">
+        <noscript><img src="assets/dau-trang.webp" width="1983" height="793" alt="Dàn xe sang gắn biển số đẹp trước thành phố về đêm" /></noscript>
         <button class="car__plate scene__mid" type="button" data-start="30D-888.68" hidden></button>
         <button class="car__plate scene__left" type="button" data-start="99B-666.58" hidden></button>
         <button class="car__plate scene__right" type="button" data-start="30N-119.95" hidden></button>
@@ -222,8 +260,24 @@
         <p hidden>Biển số to, cả năm số đều từ 6 đến 9. <a href="bien-so-to">Xem biển số to</a></p>
       </div>
     </div>
-    <p class="hero__note" id="showNote" hidden>Biển đang có trong kho, bấm vào biển để xem giá. Hình xe minh hoạ.</p>
-    <div class="ads__nav show__nav" id="showNav" hidden></div>
+    <script>
+    // Dựng ảnh cho một banner lớn; script.js dùng lại cho các banner sau
+    function anhBanner(s, dau) {
+      var ten = tenAnh(dsBanner[[].indexOf.call(s.parentNode.querySelectorAll(".slide"), s)]), p = document.createElement("picture");
+      p.innerHTML = '<source media="(max-width:640px)" srcset="' + ten + '-dt.webp" width="980" height="733" /><img src="' + ten + '.webp" width="1983" height="793" alt=""' + (dau ? ' fetchpriority="high"' : "") + " />";
+      p.lastChild.alt = s.dataset.alt || "";
+      s.insertBefore(p, s.firstChild);
+      return p.lastChild;
+    }
+    (function () {
+      var ds = document.querySelectorAll("#show .slide"), s = ds[bannerDau];
+      ds[0].classList.remove("now");
+      s.classList.add("now");
+      anhBanner(s, true);
+    })();
+    </script>
+    <p class="hero__note cho" id="showNote">Biển đang có trong kho, bấm vào biển để xem giá. Hình xe minh hoạ.</p>
+    <div class="ads__nav show__nav" id="showNav"></div>
   </section>
 
   <section class="quick" aria-label="Chọn nhanh">
@@ -647,8 +701,8 @@
 
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <noscript><p class="notice">Trang cần JavaScript để hiển thị kho biển. Vui lòng gọi 0396.298.999 hoặc 085.226.5555.</p></noscript>
-<script src="y-nghia.js?v=20270113a"></script>
-<script src="kho.js?v=20270113a"></script>
-<script src="script.js?v=20270113a"></script>
+<script fetchpriority="high" src="y-nghia.js?v=20270114a"></script>
+<script fetchpriority="high" src="kho.js?v=20270114a"></script>
+<script fetchpriority="high" src="script.js?v=20270114a"></script>
 </body>
 </html>
