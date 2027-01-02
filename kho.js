@@ -369,7 +369,7 @@ function readQuery(raw) {
   });
   for (const [names, test] of SAY_VEHICLE) take(new RegExp(`\\b(?:${names})\\b`), () => ({ t: (p) => test(p.vehicle), xe: true }));
   for (const [names, re] of SAY) take(new RegExp(`\\b(?:${names})\\b`), () => ({ t: (p) => re.test(p.digits) }));
-  take(/\b(?:duoi|cuoi|tan cung)\s*(?:so|la|bang)?\s*(\d[\d.]*(?:\s*(?:,|\/|hoac|hay|va)\s*\d[\d.]*)*)/, (m) => {
+  take(/\b(?:duoi|cuoi|tan cung)\s*(?:so|la|bang)?\s*(\d[\d.]*(?:\s*(?:,|\/|hoac|hay|va)\s*\d[\d.]*|\s+\d{2}(?![\da-z.]))*)/, (m) => { // "đuôi 39 79" là đuôi 39 hoặc 79
     const tails = m[1].split(/[^\d.]+/).map((x) => x.replace(/\./g, "")).filter(Boolean);
     return { t: (p) => tails.some((x) => p.digits.endsWith(x)), d: tails[0] };
   });

@@ -402,7 +402,8 @@ button.stage:hover{border-color:var(--gold)}
 .prose h3{margin-top:26px;font-size:19px;color:var(--gold-hi)}
 .prose p{margin-top:10px;max-width:68ch;color:var(--soft)}
 .prose>.wrap+.wrap{margin-top:clamp(32px,4vw,52px)}
-.about__facts dd{overflow-wrap:anywhere}
+.about__facts dd{min-width:0;overflow-wrap:anywhere}
+dd a[href^=mailto]{white-space:normal;word-break:break-all}
 .about__facts dd a{white-space:nowrap}
 :is(.prose__in,.about__facts) a{color:var(--gold-hi);text-decoration:underline;text-underline-offset:4px}
 .about__photo{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:14px}
@@ -1243,7 +1244,7 @@ details.bulk[hidden]{display:none}
   #pBar:not([hidden]){display:none}
   .buyhead .heart{padding-inline:10px}
 }
-@media (min-width:1100px){.own .buyhead{justify-content:flex-start;gap:28px}.own .buyhead h1{max-width:none;font-size:42px;white-space:nowrap}}
+@media (min-width:1100px){.own .buyhead{justify-content:flex-start;gap:28px}.own .buyhead h1{max-width:none;font-size:clamp(34px,2.7vw,38px);white-space:nowrap}}
 
 /* ====== BỘ LỌC GỌN, XEM TRƯỚC BIỂN KHỚP ====== */
 #groups select{width:100%;margin:0;cursor:pointer}
@@ -1318,3 +1319,8 @@ p.lead__error[id]{color:#ff9d8e}
 .post article .inpost .item__zalo{color:#8fbcff}
 @media (max-width:350px){.inpost .item__zalo{display:none}}
 @media (max-height:500px) and (orientation:landscape){#groups fieldset:not(:has(select)){order:1}}
+/* Thẻ biển quá hẹp: bỏ chữ Zalo để giá không bị đè, bấm vào thẻ vẫn có nút Zalo */
+.item{container-type:inline-size}
+@container (max-width:139px){.item__zalo{display:none}}
+dd{min-width:0;overflow-wrap:anywhere}
+dd a[href^=mailto]{white-space:normal;word-break:break-all}

@@ -1855,9 +1855,10 @@ async function load() {
     const days = fetch("bien-moi.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const res = await (window.khoSom || fetch(SHEET_URL, { cache: "no-store" })).finally(() => { window.khoSom = null; }); // bấm Tải lại thì gọi mới
     if (!res.ok) throw new Error(`Google Sheet trả về ${res.status}`);
-    DATA = readStock(await res.text());
+    const text = await res.text(), fresh = await days; // có đủ cả hai rồi mới gán, để không có lúc kho đã tải mà chưa vẽ
+    DATA = readStock(text);
     if (!DATA.length) throw new Error("Google Sheet không có biển hợp lệ");
-    markFresh(await days);
+    markFresh(fresh);
     renderFresh();
     POOL = DATA.filter((p) => inScope(p));
     if (list) readURL();
