@@ -10,7 +10,7 @@ const ZALO_URL = "https://zalo.me/0396298999";
 const LEAD_ENDPOINT = "";
 // Gửi biểu mẫu về email: vào web3forms.com, nhập email nhận tin, rồi dán Access Key được gửi về vào đây.
 // Mã này được phép để công khai. Để trống thì biểu mẫu mở Zalo với tin nhắn soạn sẵn.
-const LEAD_KEY = "";
+const LEAD_KEY = "233643c0-1696-447c-b47a-6474c5248166";
 
 const PAGE_SIZE = matchMedia("(min-width:961px)").matches ? 36 : 24;
 
