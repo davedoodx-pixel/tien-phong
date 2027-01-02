@@ -98,6 +98,7 @@ function renderSaved() {
       <button class="saved__del" type="button" data-unsave="${esc(p.plate)}" aria-label="Bỏ lưu biển ${esc(p.plate)}">×</button>
     </li>`).join("");
   $("savedSend").hidden = $("savedClear").hidden = !list.length;
+  $("savedGo").hidden = !!list.length || !DATA.length;
   $("savedCompare").hidden = list.length < 2;
   $("savedCompare").href = setPath(list);
   if (list.length) setZalo($("savedZalo"), savedMessage(list));
@@ -1223,20 +1224,24 @@ function fastFilter(all) {
 const fastQuery = () => FAST.filter((g) => picked[g].size).map((g) => `&${GROUPS[g].param}=${encodeURIComponent([...picked[g]].join("|"))}`).join("");
 
 function renderGroups(match) {
-  const focus = $("groups").contains(document.activeElement) && document.activeElement.dataset.opt;
+  const active = $("groups").contains(document.activeElement) && document.activeElement.dataset, focus = active && (active.add || active.opt?.split(":")[0]), same = active && active.opt;
   const groups = Object.entries(GROUPS).map(([g, def]) => {
     const pool = filtered(match, g);
     const opts = def.options()
       .filter((v) => !(g === scopeGroup && v === scopeValue) && (g === "avoid" || picked[g].has(v) || POOL.some((p) => def.test(p, new Set([v])))))
-      .map((v) => optHTML(g, v, pool.filter((p) => def.test(p, new Set([v]))).length));
+      .map((v) => [v, pool.filter((p) => def.test(p, new Set([v]))).length]);
     return [g, def.title, opts];
   });
   $("groups").innerHTML = groups.map(([g, title, opts]) => {
     const help = g === "menh" ? ` <a href="bien-so-hop-menh">Xem mệnh theo năm sinh</a>` : "";
-    return opts.length ? `<fieldset><legend>${title}</legend><div class="opts">${opts.join(" ")}${help}</div></fieldset>` : "";
+    if (!opts.length) return "";
+    if (opts.length <= 3) return `<fieldset><legend>${title}</legend><div class="opts">${opts.map(([v, n]) => optHTML(g, v, n)).join(" ")}${help}</div></fieldset>`;
+    // Nhiều lựa chọn thì là danh mục sổ xuống; chọn được nhiều mục, mục đã chọn hiện thành nút để bỏ
+    const set = picked[g], rest = opts.filter(([v]) => !set.has(v));
+    return `<fieldset><legend>${title}</legend><select data-add="${g}" aria-label="${title}"><option value="">${set.size ? "Chọn thêm" : "Tất cả"}</option>${rest.map(([v, n]) => `<option value="${esc(v)}"${n ? "" : " disabled"}>${esc(labelOf(g, v))} (${n})</option>`).join("")}</select>${set.size || help ? `<div class="opts">${[...set].map((v) => `<button class="opt" type="button" data-opt="${g}:${esc(v)}" aria-pressed="true" aria-label="Bỏ lọc ${esc(labelOf(g, v))}">${esc(labelOf(g, v))} ×</button>`).join(" ")}${help}</div>` : ""}</fieldset>`;
   }).join("");
   drawFast(POOL, (g) => filtered(match, g));
-  if (focus) [...$("groups").querySelectorAll("[data-opt]")].find((b) => b.dataset.opt === focus)?.focus({ preventScroll: true });
+  if (focus) ([...$("groups").querySelectorAll("[data-opt]")].find((b) => b.dataset.opt === same) || $("groups").querySelector(`[data-add="${focus}"]`))?.focus({ preventScroll: true });
 }
 
 function renderTags() {
@@ -1246,6 +1251,14 @@ function renderTags() {
     (tags.length > 1 ? `<button type="button" data-reset>Xoá tất cả</button>` : "");
   $("tags").hidden = !$("tags").innerHTML;
   $("filtersText").textContent = tags.length ? `Bộ lọc (${tags.length})` : "Bộ lọc";
+}
+
+// Vài biển khớp hiện ngay dưới ô tìm, khách đang gõ hay đang chọn không phải đóng bảng lọc mới thấy
+function renderPeek(other) {
+  const asked = $("q").value.trim() || Object.values(picked).some((s) => s.size), list = (shown.length ? shown : near).slice(0, 8);
+  $("peek").hidden = !asked || !list.length;
+  if ($("peek").hidden) return;
+  $("peek").innerHTML = `<p>${shown.length ? `${shown.length} biển khớp` : other ? "Chưa có biển khớp, biển khác đang có:" : "Chưa có biển khớp, gần giống nhất:"}</p><div>${list.map((p) => `<button type="button" data-view="${esc(p.plate)}" aria-label="Xem biển ${esc(p.plate)}, ${esc(priceText(p))}">${plateHTML(p)}<b>${esc(priceText(p))}</b></button>`).join("")}</div>`;
 }
 
 // Lưu bộ lọc vào địa chỉ trang để khách gửi link, mở biển rồi quay lại không bị mất
@@ -1339,6 +1352,7 @@ function apply() {
   $("filtersGo").textContent = shown.length ? `Xem ${shown.length} biển` : near.length ? `Không có, xem ${near.length} biển ${other ? "khác" : "gần giống"}` : "Không có, gửi yêu cầu tìm";
   renderGroups(match);
   renderTags();
+  renderPeek(other);
   renderList();
   renderBulk();
   saveURL();
@@ -1382,6 +1396,8 @@ function find(q, key) {
 // và tự ẩn khi bấm tìm, bấm ra ngoài hoặc nhấn Esc.
 const root = document.documentElement;
 const small = matchMedia("(max-width:640px)");
+if (small.matches && $("q")) $("q").placeholder = innerWidth < 360 ? "Đuôi 68" : "Đuôi 68, tứ quý"; // câu dài bị cắt giữa chữ
+if (innerWidth < 360 && $("heroQ")) $("heroQ").placeholder = "Đuôi 68, tứ quý";
 const setBar = (hide) => root.classList.toggle("bar-off", hide);
 
 function pinFinder() {
@@ -1697,8 +1713,12 @@ async function submitLead(e) {
   $("leadError").hidden = !(badName || badPhone);
   $("leadDone").hidden = true;
   if (badName || badPhone) {
-    $("leadError").textContent = badName ? "Vui lòng nhập họ tên." : "Số điện thoại chưa đúng. Ví dụ: 0912 345 678.";
-    $(badName ? "leadName" : "leadPhone").focus();
+    const box = $(badName ? "leadName" : "leadPhone");
+    $("leadError").textContent = badName ? "Vui lòng nhập họ tên." : d.phone ? "Số điện thoại chưa đúng. Ví dụ: 0912 345 678." : "Vui lòng nhập số điện thoại.";
+    box.after($("leadError")); // báo ngay dưới ô cần sửa
+    box.focus({ preventScroll: true });
+    const r = box.parentElement.getBoundingClientRect();
+    if (r.top < 90 || r.bottom > (window.visualViewport?.height || innerHeight) - 90) box.parentElement.scrollIntoView({ block: "center" });
     return;
   }
 
@@ -1905,6 +1925,7 @@ document.addEventListener("click", (e) => {
   else if (b.dataset.find) find(b.dataset.find);
   else find("", b.dataset.quick);
 });
+$("groups")?.addEventListener("change", (e) => { if (e.target.value) toggle(`${e.target.dataset.add}:${e.target.value}`); });
 $("fast")?.addEventListener("change", (e) => {
   const set = picked[e.target.dataset.fast];
   set.clear();
@@ -1930,6 +1951,7 @@ if ($("list")) {
   $("searchForm").addEventListener("submit", (e) => { e.preventDefault(); apply(); showResults(); });
   $("q").addEventListener("input", () => {
     openFinder();
+    $("filters").querySelector(".filters__in").scrollTop = 0; // thấy ngay các biển khớp
     $("qClear").hidden = !$("q").value;
     clearTimeout(apply.t);
     apply.t = setTimeout(apply, 200);
@@ -1942,8 +1964,8 @@ if ($("list")) {
   $("filtersOpen").addEventListener("click", () => ($("filters").hidden ? openFinder() : closeFinder()));
   $("filtersGo").addEventListener("click", showResults);
   // Bấm vào lớp nền mờ hoặc chỗ khác trên trang
-  document.addEventListener("pointerdown", (e) => { if (e.target === $("loc") || !$("loc").contains(e.target)) closeFinder(); });
-  $("loc").addEventListener("focusout", (e) => { if (e.relatedTarget && !$("loc").contains(e.relatedTarget)) closeFinder(); });
+  document.addEventListener("pointerdown", (e) => { if (e.target.closest?.("dialog")) return; if (e.target === $("loc") || !$("loc").contains(e.target)) closeFinder(); }); // đang xem biển mở từ bảng lọc thì giữ bảng
+  $("loc").addEventListener("focusout", (e) => { if (e.relatedTarget && !e.relatedTarget.closest("dialog") && !$("loc").contains(e.relatedTarget)) closeFinder(); });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || $("filters").hidden || document.querySelector("dialog[open]")) return;
     e.preventDefault();
@@ -2013,6 +2035,7 @@ pic.addEventListener("touchend", (e) => {
 });
 $("savedOpen").addEventListener("click", () => { saved = readSaved(); renderSaved(); $("savedBox").showModal(); });
 $("savedX").addEventListener("click", () => $("savedBox").close());
+$("savedGo").addEventListener("click", (e) => { $("savedBox").close(); if ($("list")) { e.preventDefault(); showResults(); } });
 $("savedLead").addEventListener("click", () => goLead(savedPlates().map((p) => p.plate).join(", ")));
 $("savedCopy").addEventListener("click", () => copySet(savedPlates()));
 $("savedImage").addEventListener("click", () => openShare(savedPlates()));
@@ -2035,6 +2058,7 @@ $("shareSend").addEventListener("click", sendShare);
 ["menu", "callBox", "modal", "savedBox", "shareBox"].forEach((id) => $(id) && closeOnBackdrop($(id)));
 
 $("leadForm").addEventListener("submit", submitLead);
+$("leadForm").addEventListener("input", (e) => { if (e.target.getAttribute("aria-invalid") === "true") { e.target.removeAttribute("aria-invalid"); $("leadError").hidden = true; } });
 document.querySelectorAll(".callme").forEach((f) => f.addEventListener("submit", submitCall));
 
 $("modalX").addEventListener("click", () => $("modal").close());
